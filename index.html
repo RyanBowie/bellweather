@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Bellweather: Bramble &amp; the Skyfish · Ryan Bowen</title>
+  <meta name="description" content="Play a 3D cat adventure in your browser and see how GPT-6.3 Astra took Bramble from a cat benchmark to a lantern-lit harbour.">
+  <link rel="canonical" href="https://ryanbow230.com/bellweather/">
+  <meta property="og:title" content="Bellweather: Bramble &amp; the Skyfish">
+  <meta property="og:description" content="Five trails, thirty skyfish and a harbour to explore on four paws. A playable world-building case study.">
+  <meta property="og:url" content="https://ryanbow230.com/bellweather/">
+  <meta property="og:image" content="https://ryanbow230.com/bellweather/assets/harbour.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    document.documentElement.dataset.theme = new URLSearchParams(location.search).get('scoutTheme') === 'light' ? 'light' : 'dark';
+  </script>
+  <style>
+    :root {
+      color-scheme:light; --cp-bg:#f2f2f8; --cp-surface:#fff; --cp-text:#102631; --cp-text-muted:#52637a;
+      --cp-border:#ded9e9; --cp-accent:#7653ae; --cp-accent-hover:#58378b; --cp-accent-fg:#fff;
+      --cp-chart-blue:#1265b9; --cp-chart-purple:#7653ae; --cp-chart-magenta:#a43394; --cp-transparent:transparent;
+    }
+    html[data-theme=dark] {
+      color-scheme:dark; --cp-bg:#171717; --cp-surface:#222; --cp-text:#f2f2f2; --cp-text-muted:#bdbdbd;
+      --cp-border:#414141; --cp-accent:#c3a0ef; --cp-accent-hover:#debeff; --cp-accent-fg:#171717;
+      --cp-chart-blue:#86bdff; --cp-chart-purple:#c3a0ef; --cp-chart-magenta:#ed8fea;
+    }
+    * { box-sizing:border-box }
+    body { margin:0; font:1.06rem/1.55 "Segoe UI",Aptos,Calibri,sans-serif; background:var(--cp-bg); color:var(--cp-text) }
+    a { color:var(--cp-accent); text-underline-offset:.25em }
+    a:hover { color:var(--cp-accent-hover) }
+    :focus-visible { outline:3px solid var(--cp-accent); outline-offset:5px }
+    img { display:block; width:100%; height:auto; border-radius:16px }
+    h1,h2,h3,p,figure { margin:0 }
+    h1,h2,h3 { line-height:1.06; letter-spacing:-.042em; text-wrap:balance }
+    h1 { font-size:clamp(3rem,6.25vw,6.6rem); font-weight:760; letter-spacing:-.067em; padding:.05em .06em .12em 0; width:fit-content }
+    h2 { font-size:clamp(2rem,3.45vw,3.7rem) }
+    h3 { font-size:1.42rem; margin:1.15rem 0 .55rem }
+    p { max-width:65ch; text-wrap:pretty }
+    p,figcaption,footer { color:var(--cp-text-muted) }
+    strong,kbd { color:var(--cp-text) }
+    .wrap { width:min(90%,1440px); margin-inline:auto }
+    nav,.actions,.links { display:flex; align-items:center; gap:1.35rem; flex-wrap:wrap }
+    nav { padding-block:1.1rem; border-bottom:1px solid var(--cp-border); font-size:.95rem; font-weight:600 }
+    nav a { color:var(--cp-text); text-decoration:none }
+    nav a:first-child { margin-right:auto }
+    .label,kbd,samp { font-family:Consolas,"Courier New",monospace }
+    .label { color:var(--cp-accent); text-transform:uppercase; letter-spacing:.12em; font-size:.8rem; font-weight:700; margin-bottom:.85rem }
+    .hero { display:grid; grid-template-columns:41% 56%; gap:3%; align-items:center; padding-block:clamp(2.5rem,5vw,6rem) }
+    .hero img { aspect-ratio:1.42; object-fit:cover }
+    .hero h2 { font-size:clamp(1.5rem,2.22vw,2.55rem); margin-bottom:1.3rem }
+    .hero p { max-width:42ch }
+    .actions { margin-block:1.7rem 1rem; font-weight:600; gap:1rem }
+    .play { display:inline-flex; gap:.8rem; align-items:center; background:var(--cp-accent); color:var(--cp-accent-fg); padding:.85em 1.3em; border-radius:.625rem; text-decoration:none; font-weight:700 }
+    .play:hover { background:var(--cp-accent-hover); color:var(--cp-accent-fg) }
+    .play::after { content:""; border-block:.38em solid var(--cp-transparent); border-left:.6em solid currentColor }
+    small { display:block; font-size:.86rem; color:var(--cp-text-muted) }
+    .route { display:block; width:49%; height:1rem; margin:-.2rem 0 .55rem; color:var(--cp-accent) }
+    section[id],footer { border-top:1px solid var(--cp-border); padding:clamp(2.5rem,5vw,5rem) 0 }
+    .split,.strip { display:grid; gap:clamp(1.35rem,2.5vw,2.8rem) }
+    .split { grid-template-columns:2fr 3fr; margin-bottom:2rem }
+    .strip { grid-template-columns:repeat(3,1fr) }
+    .strip img { aspect-ratio:1.6; object-fit:cover }
+    figcaption,.strip p,footer { font-size:.98rem }
+    kbd { display:inline-block; background:var(--cp-surface); border:1px solid var(--cp-border); padding:0 .42rem; border-radius:.3rem; font-size:.94em }
+    .keys { margin-top:1.6rem; max-width:none; line-height:2 }
+    .links { margin:1.4rem 0 }
+    #progress { position:fixed; z-index:5; inset:0 0 auto; height:3px; background:var(--cp-accent); transform:scaleX(0); transform-origin:left }
+    @supports (background-clip:text) {
+      h1 { background:linear-gradient(105deg,var(--cp-chart-blue),var(--cp-chart-purple) 56%,var(--cp-chart-magenta)); background-clip:text; color:var(--cp-transparent) }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .route path { animation:trail 9s linear infinite }
+      @keyframes trail { to { stroke-dashoffset:-80 } }
+    }
+    @media (max-width:850px) {
+      .hero,.split,.strip { grid-template-columns:1fr; gap:1.75rem }
+      .split { gap:1rem }
+      h1 { font-size:clamp(2.6rem,13.7vw,5.8rem) }
+      .hero img { aspect-ratio:1.6 }
+      .hero p { max-width:56ch }
+      nav { gap:.95rem; font-size:.88rem }
+      .strip img { max-height:29rem }
+    }
+    @media (max-width:420px) { nav a:nth-child(2) { display:none } }
+    @media print {
+      html[data-theme=dark] { color-scheme:light; --cp-bg:#fff; --cp-text:#102631; --cp-text-muted:#334155; --cp-accent:#58378b; --cp-surface:#fff }
+      #progress,nav,.actions,.route { display:none }
+      h1 { background:none; color:var(--cp-text) }
+      figure { break-inside:avoid }
+    }
+    @media (forced-colors:active) { h1 { color:CanvasText; -webkit-text-fill-color:CanvasText } #progress { background:Highlight; forced-color-adjust:none } .play { border:1px solid LinkText } }
+  </style>
+</head>
+<body id="top">
+<div id="progress" aria-hidden="true"></div>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a href="/#work" target="_top">Ryan Bowen</a>
+    <a href="#guide">Field guide</a>
+    <a href="#study">Case study</a>
+    <a href="https://github.com/RyanBowie/bellweather" target="_top">GitHub &#8599;</a>
+  </nav>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="label">World building &nbsp; / &nbsp; GPT-6.3 Astra</p>
+        <h1 id="title">Bellweather</h1>
+        <svg class="route" viewBox="0 0 240 16" role="img" aria-labelledby="route-title route-desc">
+          <title id="route-title">A skyfish trail</title><desc id="route-desc">Gold trail markers lead across two jumps to a little fish.</desc>
+          <path d="M4 11H48Q80 -8 109 11H137Q154 -3 169 11H206" fill="none" stroke="currentColor" stroke-linecap="round" stroke-dasharray="1 7" stroke-width="3"/>
+          <g fill="currentColor"><circle cx="4" cy="11" r="4"/><path d="M210 2l9 5q9-9 20 1-11 10-20 1l-9 5Z"/></g>
+        </svg>
+        <h2>Bramble &amp; the Skyfish</h2>
+        <p>Take the rooftops to the harbour. Chase thirty skyfish, ring four wind bells and see what happens to the town after dark.</p>
+        <div class="actions"><a class="play" href="play/" target="_top">Play Bellweather</a><a href="#guide">How to play</a></div>
+        <small>3.84 MiB &middot; WebGL 2 &middot; Keyboard, touch or gamepad</small>
+        <small>Independent community game &middot; <a href="#credits">MIT licence</a></small>
+      </div>
+      <img src="assets/rooftops.webp" alt="Bramble looks down from a tiled roof at the red bridge, boats and cherry trees in the evening sun." width="1440" height="900" fetchpriority="high">
+    </section>
+    <section id="guide">
+      <div class="split">
+        <div><p class="label">01 &nbsp; / &nbsp; Field guide</p><h2>Start on Teahouse Rise.</h2></div>
+        <p>Talk to Stanley on your left with <kbd>E</kbd>. Choose <strong>Light the way</strong> and follow the gold down the steps. When the trail arcs upwards, face the paw and jump. Your sixth catch unlocks a double jump.</p>
+      </div>
+      <div class="strip">
+        <figure><img src="assets/stanley.webp" alt="Stanley resting on his embroidered blue cushion." width="900" height="549" loading="lazy"><figcaption><h3>Ask Stanley</h3>Five trails cross the harbour. Open the chart with <kbd>M</kbd> to ask Stanley for another clue, even from a rooftop.</figcaption></figure>
+        <figure><img src="assets/bear.webp" alt="A pink and blue teddy bear in the paws of a stone cat." width="880" height="550" loading="lazy"><figcaption><h3>Find Button Bear</h3>Talk to Mochi on the steps, then press <kbd>Q</kbd> and <kbd>M</kbd>. Each of the five favours earns up to two missing fish.</figcaption></figure>
+        <figure><img src="assets/night.webp" alt="Bramble crossing the illuminated bridge at the festival." width="880" height="550" loading="lazy"><figcaption><h3>Light the festival</h3>Ring all four bells to bring on the night. Catch all thirty fish too and join Stanley for the lantern tide.</figcaption></figure>
+      </div>
+      <p class="keys"><kbd>WASD</kbd> Move &nbsp; <kbd>Shift</kbd> Run &nbsp; <kbd>Space</kbd> Jump &nbsp; <kbd>Drag</kbd> Look &nbsp; <kbd>V</kbd> Cat's-eye view &nbsp; <kbd>P</kbd> Photo &nbsp; <kbd>Esc</kbd> Settings</p>
+      <p>On touch, push the stick to its rim to sprint, swipe to look and tap the paw to jump. On a controller, use the sticks, RT, A and X.</p>
+    </section>
+    <section id="study">
+      <div class="split">
+        <div><p class="label">02 &nbsp; / &nbsp; Case study</p><h2>What if the cat could leave the benchmark?</h2></div>
+        <div>
+          <p>Bramble began as a standalone 3D cat. For Bellweather, I reused the model and worked with GPT-6.3 Astra in GitHub Copilot to give him a town to explore. This was an iterative build shaped by playtesting, not a scored one-prompt entry.</p>
+          <h3>The view from four paws</h3>
+          <p>On the first flight of steps the camera dropped with every tread. Letting the body follow a slope while each paw still lands on stone cut peak head movement from 25.88 to 1.73 pixels per frame in a matched walk down Lantern Steps.</p>
+          <h3>One file, no installation</h3>
+          <p>Three.js, the painted shop signs, the Blender-sculpted bells and even the sounds travel together. The game saves progress in this browser when storage is available. A downloaded copy has its own save.</p>
+          <div class="links"><a class="play" href="play/" target="_top">Play Bellweather</a><a href="play/index.html" download="Bellweather.html">Download for offline play</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="credits">
+    <strong>More from Ryan Bowen</strong>
+    <div class="links"><a href="/cat-benchmarks/" target="_top">Cat Benchmarks</a><a href="/cathedral-benchmarks/" target="_top">Cathedral Benchmarks</a><a href="/#work" target="_top">All work</a><a href="#top">Back to top &#8593;</a></div>
+    <p>Built with GitHub Copilot and GPT-6.3 Astra. An independent <a href="https://github.com/RyanBowie/bellweather/blob/main/LICENSE" target="_top">MIT-licensed</a> community project, provided as is without warranty. Not a Microsoft product or supported by Microsoft or GitHub. Three.js retains its own MIT notice.</p>
+  </footer>
+</div>
+<script>
+  const progress = document.getElementById('progress');
+  function position() {
+    const span = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${span > 0 ? scrollY / span : 0})`;
+  }
+  addEventListener('scroll', position, {passive:true});
+  addEventListener('resize', position);
+  position();
+  if (document.documentElement.dataset.theme === 'light') {
+    for (const link of document.querySelectorAll('.play')) link.search = '?scoutTheme=light';
+  }
+</script>
+</body>
+</html>
