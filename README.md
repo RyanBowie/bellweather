@@ -27,9 +27,9 @@ On touch, push the stick to its rim to sprint, swipe to look and tap the paw to 
 
 ## Standalone build
 
-This is the public distribution, not the development workspace. Use **[Download for offline play](https://ryanbow230.com/bellweather/#offline)** and open the 3.85 MiB HTML file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Progress is local to the browser when storage is available. The website and a downloaded copy have separate saves.
+This is the public distribution, not the development workspace. Use **[Download for offline play](https://ryanbow230.com/bellweather/#offline)** and open the 4.32 MiB HTML file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Progress is local to the browser when storage is available. The website and a downloaded copy have separate saves.
 
-The [comparison film](https://ryanbow230.com/bellweather/#study), [six matched views](https://ryanbow230.com/bellweather/#changes) and [frame timings](https://ryanbow230.com/bellweather/#performance) belong to the case study, not the game download.
+The [eight matched views](https://ryanbow230.com/bellweather/#changes) open with Vermilion Bridge. Press **V** on the bridge to see the cypress grain, brass edging and carp crests at cat height. The comparisons, [short film](https://ryanbow230.com/bellweather/#study) and [frame timings](https://ryanbow230.com/bellweather/#performance) belong to the case study, not the game download.
 
 ## Credits and licence
 

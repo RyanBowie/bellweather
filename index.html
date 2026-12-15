@@ -90,8 +90,8 @@
     th:first-child { text-align:left; padding-left:0 }
     thead { color:var(--cp-text-muted) }
     tbody th { font-weight:500 }
-    tbody tr:last-child { color:var(--cp-accent) }
-    tbody tr:last-child th,tbody tr:last-child td { font-weight:700 }
+    tbody .current { color:var(--cp-accent) }
+    tbody .current th,tbody .current td { font-weight:700 }
     .method { margin:1rem 0 0; max-width:86ch }
     #offline .split,#offline .links { margin-bottom:0 }
     kbd { display:inline-block; background:var(--cp-surface); border:1px solid var(--cp-border); padding:0 .42rem; border-radius:.3rem; font-size:.94em }
@@ -154,7 +154,7 @@
         <h2>Bramble &amp; the Skyfish</h2>
         <p>Take the rooftops to the harbour. Chase thirty skyfish, ring four wind bells and see what happens to the town after dark.</p>
         <div class="actions"><a class="play" href="play/" target="_top">Play Bellweather</a><a href="#guide">How to play</a></div>
-        <small>3.85 MiB &middot; WebGL 2 &middot; Keyboard, touch or gamepad</small>
+        <small>4.32 MiB &middot; WebGL 2 &middot; Keyboard, touch or gamepad</small>
         <small><a href="#neighbours">Find Solaire and Odin</a> &middot; <a href="#offline">Download the game</a></small>
         <small>Independent community game &middot; <a href="#credits">MIT licence</a></small>
       </div>
@@ -168,7 +168,7 @@
       <div class="strip">
         <figure><img src="assets/stanley.webp" alt="Stanley resting on his embroidered blue cushion." width="900" height="549" loading="lazy"><figcaption><h3>Ask Stanley</h3>Five trails cross the harbour. Open the chart with <kbd>M</kbd> to ask Stanley for another clue, even from a rooftop.</figcaption></figure>
         <figure><img src="assets/bear.webp" alt="A pink and blue teddy bear in the paws of a stone cat." width="880" height="550" loading="lazy"><figcaption><h3>Find Button Bear</h3>Talk to Mochi on the steps, then press <kbd>Q</kbd> and <kbd>M</kbd>. Each of the seven favours earns up to two missing fish.</figcaption></figure>
-        <figure><img src="assets/night.webp" alt="Bramble crossing the illuminated bridge at the festival." width="880" height="550" loading="lazy"><figcaption><h3>Light the festival</h3>Ring all four bells to bring on the night. Catch all thirty fish too and join Stanley for the lantern tide.</figcaption></figure>
+        <figure><img src="assets/night.webp?v=bridge" alt="Bramble between the lanterns on Vermilion Bridge at the festival." width="880" height="550" loading="lazy"><figcaption><h3>Light the festival</h3>Ring all four bells to bring on the night. Catch all thirty fish too and join Stanley for the lantern tide.</figcaption></figure>
       </div>
       <p class="keys"><kbd>WASD</kbd> Move &nbsp; <kbd>Shift</kbd> Run &nbsp; <kbd>Space</kbd> Jump &nbsp; <kbd>Drag</kbd> Look &nbsp; <kbd>V</kbd> Cat's-eye view &nbsp; <kbd>P</kbd> Photo &nbsp; <kbd>Esc</kbd> Settings</p>
       <p>On touch, push the stick to its rim to sprint, swipe to look and tap the paw to jump. On a controller, use the sticks, RT, A and X.</p>
@@ -205,7 +205,7 @@
           <p>Bramble began as a standalone 3D cat. For Bellweather, I reused the model and worked with GPT-6.3 Astra in GitHub Copilot to give him a town to explore. This was an iterative build shaped by playtesting, not a scored one-prompt entry.</p>
           <h3>The view from four paws</h3>
           <p>At first, the camera dropped with every tread. In the harbour update, the body and camera followed a slope while each paw still landed on stone. In a matched walk down Lantern Steps, the largest shift of Bramble’s head fell from <strong>25.88 to 1.73 pixels</strong> per frame, measured at 60 Hz in a 900-pixel-high view.</p>
-          <div class="links"><a href="#changes">Compare six scenes</a><a href="#performance">See frame rates</a></div>
+          <div class="links"><a href="#changes">Compare eight scenes</a><a href="#performance">See frame rates</a></div>
         </div>
       </div>
       <figure class="film">
@@ -219,11 +219,25 @@
     <section id="changes">
       <div class="split">
         <div><p class="label">04 &nbsp; / &nbsp; Matched views</p><h2>From paw to skyline</h2></div>
-        <p>Each pair uses the same viewpoint. The first compares the launch sprint with the current game. The other five show the earlier harbour update. <span id="compare-help" hidden>Drag a slider, use the arrow keys or select a build name to see the whole frame.</span></p>
+        <p>Press <kbd>V</kbd> on Vermilion Bridge and turn towards a lantern post. At Bramble’s eye height, the handrail fills the view. The first two pairs show the bridge rebuild, followed by the sprint and five scenes from the harbour update. <span id="compare-help" hidden>Drag a slider, use the arrow keys or select a build name to see the whole frame.</span></p>
       </div>
       <div class="duo">
         <figure>
-          <div class="views" data-before="Launch" data-after="Current game">
+          <div class="views" data-before="Before" data-after="Cypress">
+            <img src="assets/rail-before.webp" alt="Blurry bands run across the red handrail, with gaps between sections and a mast piercing the gold cap." width="1232" height="770" loading="lazy">
+            <img src="assets/rail-after.webp" alt="Fine grain follows the curve into brass collars either side of a carp crest. A stepped socket holds the lantern mast." width="1232" height="770" loading="lazy">
+          </div>
+          <figcaption><h3>Follow the grain</h3>The old rail was a chain of 28 short tubes. Each one started the grain again, sideways. Now the cypress fibres follow one continuous curve, then run vertically up the posts. Look for the little gold carp under each lantern.</figcaption>
+        </figure>
+        <figure>
+          <div class="views" data-before="Before" data-after="Cypress">
+            <img src="assets/deck-before.webp" alt="The same blurred wood repeats on adjacent boards. Short strips of brass stop at each plank." width="1440" height="900" loading="lazy">
+            <img src="assets/deck-after.webp" alt="Distinct knots and fine fibres on bevelled boards beside continuous brass edging with domed fasteners." width="1440" height="900" loading="lazy">
+          </div>
+          <figcaption><h3>Forty boards underfoot</h3>Each plank takes a different cut from the same timber texture. The bevelled edges meet in shallow grooves. A single strip of brass follows each side of the arch and folds over the ends at the quay.</figcaption>
+        </figure>
+        <figure>
+          <div class="views" data-before="Launch" data-after="Revised sprint">
             <img src="assets/sprint-before.webp" alt="At launch, a running stride stretches Bramble’s foreleg far beyond his chest." width="1152" height="720" loading="lazy">
             <img src="assets/sprint-after.webp" alt="At the same instant in the new sprint, the boot lands much closer to the shoulder." width="1152" height="720" loading="lazy">
           </div>
@@ -281,16 +295,21 @@
           <tr><th scope="row">Harbour update</th><td>52.39</td><td>58.79</td><td>17.7 ms</td></tr>
           <tr><th scope="row">Seven quests, first walk</th><td>60.00</td><td>58.01</td><td>17.4 ms</td></tr>
           <tr><th scope="row">Seven quests, repeat</th><td>60.00</td><td>60.00</td><td>16.9 ms</td></tr>
+          <tr><th scope="row">Previous bridge, first walk</th><td>60.00</td><td>60.00</td><td>16.8 ms</td></tr>
+          <tr class="current"><th scope="row">Cypress bridge, first walk</th><td>60.00</td><td>60.00</td><td>16.8 ms</td></tr>
+          <tr class="current"><th scope="row">Cypress bridge, repeat</th><td>60.00</td><td>59.95</td><td>17.4 ms</td></tr>
+          <tr><th scope="row">Previous bridge, repeat</th><td>60.00</td><td>60.00</td><td>16.9 ms</td></tr>
         </tbody>
       </table>
-      <p class="method">Edge on a Qualcomm Adreno X1-85, WebGL 2, Adaptive graphics. Each run covers a 2.5-second opening and an 8.3-second walk. Walk p95 is the time within which 95% of frames arrived. The two walks with Solaire and Odin held the full 1440 &times; 900 resolution for 482 and 498 frames respectively. Two intervals exceeded 50 ms on the first walk and none on the repeat. These are individual runs on one machine.</p>
-      <p class="method">The original adventure took 3 h 39 min to build and test. The harbour update took another 2 h 07 min. Those timings exclude publication, the two new neighbours and the later sprint work.</p>
+      <p class="method">Edge on a Qualcomm Adreno X1-85, WebGL 2, Adaptive graphics. Each run covers a 2.5-second opening and an 8.3-second walk. Walk p95 is the time within which 95% of frames arrived. The two “Seven quests” walks held the full 1440 &times; 900 resolution for 482 and 498 frames respectively. Two intervals exceeded 50 ms on the first walk and none on the repeat.</p>
+      <p class="method">The final four rows are a separate comparison, in run order. Earlier runs varied even with the previous bridge, so I ran that version on either side of the two cypress walks. All four held 1440 &times; 900 with no intervals over 50 ms. These are individual runs on one machine.</p>
+      <p class="method">The original adventure took 3 h 39 min to build and test. The harbour update took another 2 h 07 min. Those timings exclude publication and the later work on the neighbours, sprint and bridge.</p>
     </section>
     <section id="offline">
       <div class="split">
         <div><p class="label">06 &nbsp; / &nbsp; Take it with you</p><h2>One file, no installation</h2></div>
         <div>
-          <p>The 3.85 MiB game includes Three.js, 27 illustrated shop and tea-room prints, the Blender-sculpted bells and even the sounds. Open the downloaded HTML file in a browser with WebGL 2. Progress saves in this browser when storage is available. A downloaded copy has its own save.</p>
+          <p>The 4.32 MiB game includes Three.js, the bridge’s cypress grain, 27 illustrated shop and tea-room prints, the Blender-sculpted bells and even the sounds. Open the downloaded HTML file in a browser with WebGL 2. Progress saves in this browser when storage is available. A downloaded copy has its own save.</p>
           <div class="links"><a class="play" href="play/" target="_top">Play Bellweather</a><a href="play/index.html" download="Bellweather.html">Download for offline play</a></div>
         </div>
       </div>
