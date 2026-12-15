@@ -6,9 +6,13 @@
 
 ![Bramble on a rooftop above the harbour](assets/harbour.jpg)
 
-Take Bramble over the rooftops, across the canal and up to the shrine. Bring home 30 skyfish and ring four wind bells to light the harbour. Five residents have lost something. Each recovery can earn you two of the fish you still need.
+Take Bramble over the rooftops, across the canal and up to the shrine. Bring home 30 skyfish and ring four wind bells to light the harbour. Seven residents have lost something. Each recovery earns up to two of the fish you still need.
 
 Talk to Stanley on the cushion to your left (**E**), then choose **Light the way**. Follow the gold trail. Face a landing paw and jump. Six catches unlock a second jump in mid-air.
+
+**[Meet Solaire and Odin](https://ryanbow230.com/bellweather/#neighbours)** on the full harbour chart. Solaire, the black cat on the left as you enter Market Square, left his bowl of dry food in the teahouse. Cross the red bridge and turn right at Tide Gate to meet black-and-white Odin. His pink-and-black teddy fish is stranded on the crates.
+
+Press **E** to talk, **Q** for **Side quest**, then **M** to accept. Follow the golden lights to the item. Your previous trail resumes automatically if it still has a target. Choose **Ask for a clue** instead for help with the five main trails. Paw & Thread has outfits for all nine cats.
 
 | Action | Keyboard and mouse |
 | --- | --- |
@@ -23,7 +27,9 @@ On touch, push the stick to its rim to sprint, swipe to look and tap the paw to 
 
 ## Standalone build
 
-This is the public distribution, not the development workspace. Download **[play/index.html](https://ryanbow230.com/bellweather/play/index.html)** and open the file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Progress is local to the browser when storage is available. The website and a downloaded copy have separate saves.
+This is the public distribution, not the development workspace. Use **[Download for offline play](https://ryanbow230.com/bellweather/#offline)** and open the 3.85 MiB HTML file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Progress is local to the browser when storage is available. The website and a downloaded copy have separate saves.
+
+The [comparison film](https://ryanbow230.com/bellweather/#study), [six matched views](https://ryanbow230.com/bellweather/#changes) and [frame timings](https://ryanbow230.com/bellweather/#performance) belong to the case study, not the game download.
 
 ## Credits and licence
 
