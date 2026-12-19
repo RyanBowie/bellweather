@@ -8,7 +8,9 @@
 
 Take Bramble over the rooftops, across the canal and up to the shrine. Bring home 30 skyfish and ring four wind bells to light the harbour. Seven residents have lost something. Each recovery earns up to two of the fish you still need.
 
-Talk to Stanley on the cushion to your left (**E**), then choose **Light the way**. Follow the gold trail. Face a landing paw and jump. Six catches unlock a second jump in mid-air.
+**Lantern Rain** opens on Firefly Lane. Follow the wet street to the drinks machine and turn left for Clocktower Canal. Press **V** for a cat's-eye view. Under **Esc → Sky**, choose from six settings, including **After rain** for puddles without falling drops and **Story** to let the bells change the light.
+
+For the original trails, choose **Esc → Teahouse Rise**. Talk to Stanley on the cushion to your left (**E**), then choose **Light the way**. Follow the gold trail. Face a landing paw and jump. Six catches unlock a second jump in mid-air.
 
 **[Meet Solaire and Odin](https://ryanbow230.com/bellweather/#neighbours)** on the full harbour chart. Solaire, the black cat on the left as you enter Market Square, left his bowl of dry food in the teahouse. Cross the red bridge and turn right at Tide Gate to meet black-and-white Odin. His pink-and-black teddy fish is stranded on the crates.
 
@@ -27,7 +29,7 @@ On touch, push the stick to its rim to sprint, swipe to look and tap the paw to 
 
 ## Standalone build
 
-This is the public distribution, not the development workspace. Use **[Download for offline play](https://ryanbow230.com/bellweather/#offline)** and open the 4.32 MiB HTML file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Progress is local to the browser when storage is available. The website and a downloaded copy have separate saves.
+This is the public distribution, not the development workspace. Use **[Download for offline play](https://ryanbow230.com/bellweather/#offline)** and open the 9.92 MiB HTML file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Lantern Rain picks up your previous harbour save in the same browser without overwriting it. The website and a downloaded copy have separate saves.
 
 The [eight matched views](https://ryanbow230.com/bellweather/#changes) open with Vermilion Bridge. Press **V** on the bridge to see the cypress grain, brass edging and carp crests at cat height. The comparisons, [short film](https://ryanbow230.com/bellweather/#study) and [frame timings](https://ryanbow230.com/bellweather/#performance) belong to the case study, not the game download.
 
