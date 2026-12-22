@@ -27,9 +27,11 @@ Press **E** to talk, **Q** for **Side quest**, then **M** to accept. Follow the 
 
 On touch, push the stick to its rim to sprint, swipe to look and tap the paw to jump. On a standard gamepad use the sticks, RT, A and X. Adaptive graphics are on by default; try Economy on slower devices.
 
+The town's lamp light and shadows are baked in Blender, along with the overhead harbour chart, stone lanterns and other props. The walls, roofs and streets are still generated in the browser, with temporal anti-aliasing at every quality setting.
+
 ## Standalone build
 
-This is the public distribution, not the development workspace. Use **[Download for offline play](https://ryanbow230.com/bellweather/#offline)** and open the 9.92 MiB HTML file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Lantern Rain picks up your previous harbour save in the same browser without overwriting it. The website and a downloaded copy have separate saves.
+This is the public distribution, not the development workspace. Use **[Download for offline play](https://ryanbow230.com/bellweather/#offline)** and open the 25.98 MiB HTML file in a recent hardware-accelerated WebGL 2 browser. The renderer, meshes, textures, sounds and game code are all inside. No server or installation is needed. Lantern Rain picks up your previous harbour save in the same browser without overwriting it. The website and a downloaded copy have separate saves.
 
 The [eight matched views](https://ryanbow230.com/bellweather/#changes) open with Vermilion Bridge. Press **V** on the bridge to see the cypress grain, brass edging and carp crests at cat height. The comparisons, [short film](https://ryanbow230.com/bellweather/#study) and [frame timings](https://ryanbow230.com/bellweather/#performance) belong to the case study, not the game download.
 
