@@ -30,7 +30,11 @@ patch('function P(z){if(Nm)return;', '''story = startWindBell({
 });
 function P(z){if(Nm)return;
 if(story.paused){_=0;requestAnimationFrame(P);return}''')
-patch('r.step(y,O.x,O.z,O.run,c.yaw)', 'story.filming||r.step(y,O.x,O.z,O.run,c.yaw)')
+patch('r.step(y,O.x,O.z,O.run,c.yaw)', 'story.step(y,O)')
+patch('run:P,moving:Cn(E,M)>.04', 'run:P,forward:M,moving:Cn(E,M)>.04')
+patch('t.errand==null&&t.track==null&&r.reset(Zh)', 'r.reset(Zh)')
+patch('if(b==="play"&&story?.command(X))return;', '''if(b==="pause"&&X==="map"){At("play");story.command("map");return}
+if(b==="play"&&story?.command(X))return;''')
 patch('function yt(X){let L=b==="map";', '''function yt(X){
     if(b==="play"){
         story.meet(X,um(e,n,X),()=>V(X.errand),X.errand&&!r.found.has(X.errand.id));

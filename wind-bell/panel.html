@@ -1,4 +1,10 @@
-<style>#wind-hint,#wind-chart{background:#102738f5;color:#fff2ce;border:1px solid #e7b769;font:17px/1.4 Georgia,serif;box-shadow:0 8px 35px #08122366}
+<style>
+#travel,#pause .manual,#interact,#pause [data-act="reset"]{display:none!important}
+@media(hover:hover){
+  .on-walk #hud header{opacity:0;transition:opacity .35s}
+  .on-walk #hud header:hover,.on-walk #hud header:focus-within{opacity:1}
+}
+#wind-hint,#wind-chart{background:#102738f5;color:#fff2ce;border:1px solid #e7b769;font:17px/1.4 Georgia,serif;box-shadow:0 8px 35px #08122366}
 
 #score,#intro,#trial,#trail,#beacon,#journeyLog,#recovery,.filming #hud,.filming #wind-hint{display:none!important}
 #wind-hint{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);width:max-content;max-width:89vw;text-align:center;padding:10px 24px;border-radius:24px;pointer-events:none;white-space:pre-wrap}

@@ -3,16 +3,41 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
                         Fish,fishShape,Shader,vertex,fragment,both,sparks}) {
   const $ = id => document.getElementById(id);
   const chart = $('wind-chart'), hint = $('wind-hint'), fx = sparks(view);
-  const lantern = [55.8,18], notes = ['Low','Middle','High'], melody = [0,2,1];
-  const progress = [0,1,2].includes(stage) ? stage : 0;
+  const lantern=[55.8,18], junction=[56.5,8.43];
+  const progress=[0,1,2,3].includes(stage)?stage:0;
   const memory=$('wind-memory');
-
-  let inputAt = -Infinity;
-  let beat = 0, time = 0, message = '', until = 0, released = -1;
+  let time=0, released=-1, ringing=-Infinity, turned=false, walkingSince=0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shot=null;
+  const radius=1.45, bend=21.6-junction[1]-radius, straight=bend+radius*Math.PI/2;
+  const end=straight+56.5-radius-52.4;
+  const chapters=[0,1.65,8.95,end];
+  let distance=chapters[progress];
+  function heading(d){
+    return Math.PI+Math.max(0,Math.min(Math.PI/2,(d-bend)/radius));
+  }
+  function align(){
+    const angle=heading(distance)-Math.PI;
+    hero.pos.x=56.5-radius*(1-Math.cos(angle))-Math.max(0,distance-straight);
+    hero.pos.z=21.6-Math.min(distance,bend)-radius*Math.sin(angle);
+    turned=distance>bend;
+  }
+  function step(dt,input){
+    if(shot || story.stage===3) return;
+    const yaw=heading(distance), x=hero.pos.x, z=hero.pos.z;
+    const pace=Math.max(-1,Math.min(1,input.forward))*(input.run?1:.68);
+    hero.step(dt,Math.sin(yaw)*pace,Math.cos(yaw)*pace,false,yaw);
+    const travel=(hero.pos.x-x)*Math.sin(yaw)+(hero.pos.z-z)*Math.cos(yaw);
+    const stop=chapters[story.stage+1];
+    distance=Math.max(chapters[story.stage],Math.min(stop,distance+travel));
+    align();
+    follow.yaw+=heading(distance)-yaw;
+    if(phaseAtLimit()) hero.v.x=hero.v.z=0;
+  }
+  function phaseAtLimit(){
+    return distance===chapters[story.stage]||distance===chapters[story.stage+1];
+  }
   const dist = (x,z) => Math.hypot(hero.pos.x-x,hero.pos.z-z,hero.pos.y);
-  const say = (text, duration=3) => { message=text; until=time+duration; };
   const gold=0xffbf55, wood=0x843226, silk=0xffe5aa;
   function place(shape,x,y,z) {
     const obj=shape.finish(view.material);
@@ -58,9 +83,11 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
   const body=new Group();
   body.position.set(lantern[0],.36,lantern[1]);
   const target=body.position.clone();
-  function nearest(){
-    return bells.reduce((a,b)=>dist(a.x,a.z)<dist(b.x,b.z)?a:b);
-  }
+  const shoal=new Fish(pip.geometry,pip.material,14);
+  shoal.layers.set(1);
+  shoal.frustumCulled=false;
+  view.scene.add(shoal);
+  const swimmer=new Group();
   const cinema=$('wind-cinema');
   const scenes={
     opening:[
@@ -70,10 +97,14 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     rescue:[
       ['Pip','The little fish pressed his nose against Bramble’s. “Pip!” he squeaked.'],
       ['Bramble','Bramble looked up. No other fins in the rain. He held out a paw, and Pip tucked himself under it.'],
-      ['Pip','Pip sang three notes towards the chimes. Low, high, then the one in between. Was that how he called his family?','Try Pip’s call']
+      ['Pip','Pip slipped out from under his paw and hovered just ahead. When Bramble stopped, Pip waited.','Walk with Pip']
+    ],
+    canal:[
+      ['Clocktower Canal','The first light skimmed the water. Then a dozen more slipped between the houses.'],
+      ['Bramble','Pip darted after them, then doubled back. This time he waited on Bramble’s side of the bridge.','End the prologue']
     ],
     answer:[
-      ['Firefly Lane','As the last note faded, the rain stopped. Two voices called back from beyond the harbour.','Look up']
+      ['Firefly Lane','A breeze caught the chimes. In the hush that followed, Bramble heard a familiar little squeak. This time it came from the clouds.','Look up']
     ]
   };
   const voices={
@@ -93,7 +124,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     hero.rest=false;
     follow.first=false;
     shot={kind,index:0,start:time,lines:scenes[kind],checkpoint:
-      kind==='rescue'?0:kind==='answer'?1:story?.stage??0,...extra};
+      story?.stage??0,...extra};
     document.body.classList.add('filming');
     cinema.hidden=false;
     present();
@@ -137,6 +168,8 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     cinema.hidden=true;
     document.body.classList.remove('filming');
     if(shot.kind==='opening') opened=true;
+    const ending=shot.kind==='canal';
+    walkingSince=time;
     shot=null;
     ui.input.release();
     view.settings.aperture.value=0;
@@ -144,6 +177,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     view.camera.updateProjectionMatrix();
     $('harbour').focus({preventScroll:true});
     save();
+    if(ending) command('map');
   }
   $('wind-next').onclick=advance;
   $('wind-prev').onclick=previous;
@@ -177,6 +211,11 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       eye.z+=4.6-.9*glide;
       focus.z-=shot.index?2.5:1.15;
       focus.y-=.24;
+    }else if(shot.kind==='canal'){
+      eye.x+=3.05;
+      eye.y+=.68+.64*glide;
+      eye.z+=.52;
+      focus.set(48.6,shot.index?.63:1.6,8.43);
     }else if(shot.kind==='rescue' && shot.index<2){
       focus.lerp(body.position,.4);
       focus.y-=.19;
@@ -194,38 +233,47 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     cam.lookAt(focus);
     cam.updateMatrixWorld();
   }
-  function call(){
-    if(performance.now()-inputAt<100) return true;
-    if(!story.stage && dist(...lantern)<1.95){
-      story.stage=1;
-      follow.first=false;
-      begin('rescue');
-      life.event('boost');
-    } else if(story.stage===1 && dist(nearest().x,11.5)<1.6){
-      const bell=nearest();
-      bell.hit=time;
-      audio.event('greeting',[.78,1,1.28][bell.note]);
-      if(bell.note===melody[beat]){
-        beat++;
-        until=0;
-        if(beat===3){
-          story.stage=2;
-          begin('answer');
-          view.weather='after';
-          life.event('boost');
+  function walk(){
+    if(shot || ui.mode!=='play' || chart.open || !hero.grounded) return;
 
-        }
-      }else{
-        beat=0;
-        say('The echo fades. Start with the lowest chime.',2);
+    if(!story.stage && distance>=chapters[1]){
+      begin('rescue');
+      story.stage=1;
+      released=time;
+      cat.meow();
+      audio.event('meow');
+      life.event('boost');
+    }else if(story.stage===1 && distance>=chapters[2]){
+      begin('answer');
+      story.stage=2;
+      ringing=time;
+      view.weather='after';
+      life.event('boost');
+    }else if(story.stage===2){
+      if(distance>=end){
+        begin('canal');
+        story.stage=3;
       }
-    } else return false;
-    if(story.stage===1 && released<0) released=time;
-    inputAt=performance.now();
-    cat.meow();
-    audio.event('meow');
-    save();
-    return true;
+    }
+  }
+  function procession(t){
+    const active=story.stage>=2 && dist(49,8.43)<23;
+    shoal.visible=active;
+    if(!active) return;
+    for(let i=0;i<shoal.count;i++){
+      const cycle=(t*.088+i*.381966)%1;
+      const arc=Math.sin(Math.PI*cycle);
+      const x=49+.68*Math.sin(6*i+cycle*5);
+      const y=.25+arc*(1.9+.84*Math.cos(i*7))+.13*Math.sin(4*t+i);
+      const z=15-14*cycle;
+      swimmer.position.set(x,y,z);
+      swimmer.rotation.set(0,Math.PI/2+.16*Math.cos(5*cycle+i),.52*Math.cos(Math.PI*cycle));
+      swimmer.scale.setScalar((.19+.07*Math.sin(i*8))*Math.min(1,arc*5));
+      swimmer.updateMatrix();
+      shoal.setMatrixAt(i,swimmer.matrix);
+      fx.dot(x,y,z,1.2,gold,.18*arc,0);
+    }
+    shoal.instanceMatrix.needsUpdate=true;
   }
   function command(action){
     if(memory.open){
@@ -239,13 +287,16 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       return true;
     }
     if(action==='map'){
+      $('wind-close').textContent=story.stage===3?'Watch the canal':'Return';
 
-      $('chapter-status').textContent=['Find the light in the fallen lantern.','Play the chimes in order · low, high, middle','Prologue complete · Explore the harbour freely.'][story.stage];
+      $('chapter-status').textContent=['Find the light in the fallen lantern.','Walk with Pip beneath the chimes.','Walk with Pip to the bridge. The path turns for you.','End of the prologue · Bramble and Pip will cross the bridge together.'][story.stage];
       chart.showModal();
       return true;
     }
 
-    if(action==='call') return call();
+
+    if(['home','alley','locks','moment','chat'].includes(action)) return true;
+    if(story.stage===3 && ['jump','call'].includes(action)) return true;
     return false;
   }
   $('wind-friends').onclick=finish;
@@ -282,7 +333,13 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
   },true);
   function update(t,dt){
     time=t;
+    if(ui.mode==='pause'){
+      $('summary').textContent='The Last Wind Bell  ·  Firefly Lane';
+      $('how').textContent='Hold W or push the stick forward to walk. Bramble follows the path. Drag to look around. Space jumps during walks and advances a scene. Press M for the chapter map.';
+    }
+    walk();
     const phase=story.stage;
+    procession(t);
     lamp.rotation.z=phase ? Math.min(1,(t-released)*2)*1.53 : 0;
     lamp.position.y=phase ? .51*Math.sin(lamp.rotation.z) : 0;
     if(phase){
@@ -290,6 +347,16 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       target.x-=.84*Math.cos(hero.yaw);
       target.z+=.84*Math.sin(hero.yaw);
       target.y+=1.07+.105*Math.sin(3*t);
+      if(!shot && phase===1 && dist(...lantern)<9){
+        target.set(56.5+.42*Math.sin(t*1.7),.96+.17*Math.sin(t*2),Math.max(11.55,hero.pos.z-1.69));
+      }else if(!shot && phase===2 && dist(...junction)<15){
+        target.set(Math.min(56.5,hero.pos.x)-Math.max(0,1.9-Math.abs(hero.pos.z-8.43)),1+.1*Math.sin(t*3),Math.max(8.43,hero.pos.z-1.8));
+      }
+      if(shot?.kind==='canal' && !reduced){
+        const reach=Math.min(1,(time-shot.start)/2.7);
+        target.x-=2.75*Math.sin(Math.PI*reach);
+        target.y+=.52*Math.sin(Math.PI*reach);
+      }
       if(shot?.kind==="rescue"){
         const nuzzle=shot.index===0 ? 1 : .28;
         target.lerp(hero.pos.clone().set(
@@ -301,6 +368,9 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       body.position.lerp(target,body.position.distanceTo(target)>6?1:1-Math.exp(-4*dt));
     }else body.position.y=.36+.047*Math.sin(4*t);
     body.rotation.y=.48*Math.sin(t*1.8)+(phase?hero.yaw+Math.PI/2:0);
+    if(shot?.kind==='canal') body.rotation.y=time-shot.start<1.35?Math.PI:0;
+    if(!shot && phase===1) body.rotation.y=Math.PI/2+.29*Math.sin(t);
+    if(!shot && phase===2) body.rotation.y=turned?Math.PI:Math.PI/2;
     body.rotation.z=.12*Math.sin(t*3);
     body.scale.setScalar(phase ? .265 : .22);
     body.updateMatrix();
@@ -314,29 +384,38 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       fx.dot(x+.38*Math.cos(i*5+t),y+v*.72-.23,z+.24*Math.sin(i+t),.046,silk,1-v,1);
     }
     for(const b of bells){
+      const onset=ringing+.42*b.note;
+      if(Number.isFinite(onset) && t>=onset && b.hit<onset){
+        b.hit=t;
+        audio.event('greeting',[.78,1,1.28][b.note]);
+      }
       const age=t-b.hit;
       b.obj.rotation.z=Math.sin(age*11)*Math.exp(-age*3)*.39;
-      const lit=phase===2 || melody.slice(0,beat).includes(b.note);
+      const lit=phase>=2 && t>=onset;
       fx.dot(b.x,b.y,b.z,lit?1.57:.74,gold,lit?.35:.1,0);
     }
-    if(phase===2) for(let i=0;i<100;i++)
-      fx.dot(56.5+1.85*Math.cos(i*3.72+t*.4),1.5+1.25*Math.sin(i*7.8+t*.6),6+i*.15,.07,gold,.64+.3*Math.cos(i+t*3),1);
+    if(phase>=2) for(let i=0;i<90;i++){
+      const u=((i*.618+t*.084)%1)*12;
+      fx.dot(56.5-Math.max(0,u-4)+.43*Math.sin(i+t),1+.75*Math.sin(i*7+t),8.43+Math.max(0,4-u)+.62*Math.cos(i+t),.062,gold,.61+.23*Math.cos(i+t*3),1);
+    }
     fx.flush();
     direct(dt);
-    const b=nearest();
-    let text;
-    if(t<until) text=message;
-    else if(!phase) text=dist(...lantern)<1.95?'Open the lantern  ·  E':'Approach the lantern   ·   WASD to walk';
-    else if(phase===1) text=(dist(b.x,b.z)<1.6 ? notes[b.note]+' chime  ·  E' : 'Approach the three chimes')+'    /    '+melody.map((n,i)=> (i<beat?'✓ ':'')+notes[n]).join('  ·  ');
-    else text='Prologue complete   ·   M to see the journey ahead';
-    hint.hidden=ui.mode!=='play'||ui.clean||$('hud').hidden||chart.open;
-    if(document.body.classList.contains('touch')) text=text.replace('WASD to walk','Use the stick to walk').replace('  ·  E','  ·  Tap the paw call').replace('M to see','Tap the map to see');
+    document.body.classList.toggle("on-walk",phase<3 && ui.mode==="play");
+    hint.hidden=!!shot||ui.mode!=='play'||ui.clean||$('hud').hidden||chart.open||
+      (phase!==0&&phase!==3)||t-walkingSince>5;
+    const touch=document.body.classList.contains('touch');
+    const text=phase===3?(touch?'Tap the map for the chapter route':'M  ·  Chapter map'):(touch?'Push the stick forward to walk':'Hold W to walk   ·   Drag to look');
     if(hint.textContent!==text) hint.textContent=text;
   }
   follow.first=false;
+  hero.assist=()=>null;
+  align();
+  hero.yaw=heading(distance);
+  follow.reset();
   if(progress) released=-10;
+  if(progress===3) requestAnimationFrame(()=>command('map'));
   if(!progress && !opened) begin('opening');
-  return {stage:progress,command,update,meet,
+  return {stage:progress,command,update,meet,step,
     get opened(){return opened || progress>0 && this.stage>0},
     get checkpoint(){return shot ? shot.checkpoint : this.stage},
     get closeUp(){return !!shot?.camera?.closeUp},
