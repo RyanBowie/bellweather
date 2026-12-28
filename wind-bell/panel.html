@@ -1,9 +1,7 @@
-<style>
+<style>#wind-hint,#wind-chart{background:#102738f5;color:#fff2ce;border:1px solid #e7b769;font:17px/1.4 Georgia,serif;box-shadow:0 8px 35px #08122366}
+
 #score,#intro,#trial,#trail,#beacon,#journeyLog,#recovery,.filming #hud,.filming #wind-hint{display:none!important}
-#wind-hint,#wind-skip,#wind-chart{background:#102738f5;color:#fff2ce;border:1px solid #e7b769;font:17px/1.4 Georgia,serif;box-shadow:0 8px 35px #08122366}
 #wind-hint{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);width:max-content;max-width:89vw;text-align:center;padding:10px 24px;border-radius:24px;pointer-events:none;white-space:pre-wrap}
-#wind-skip{display:none}
-.filming #wind-skip{display:block;position:fixed;bottom:9%;right:4%;border-radius:20px;padding:6px 16px;z-index:30}
 .filming:after,.filming:before{content:"";position:fixed;left:0;right:0;height:6%;background:#061019;pointer-events:none;z-index:25}
 .filming:before{top:0}.filming:after{bottom:0}
 #wind-chart{width:min(94vw,890px);padding:0;border-radius:16px;max-height:94dvh;margin:auto;overflow:auto}
@@ -14,7 +12,6 @@
 @media(pointer:coarse){#wind-hint{bottom:auto;top:16%;font-size:14px}}
 </style>
 <div id="wind-hint" role="status" hidden></div>
-<button id="wind-skip">Skip scene</button>
 <dialog id="wind-chart" aria-label="The Last Wind Bell chapter map">
 <!-- chart -->
 <footer><span id="chapter-status"></span><button id="wind-replay">Replay prologue</button><button id="wind-close">Return</button></footer>
@@ -71,3 +68,20 @@
 #wind-replay{background:#254556;color:#ffebc9}
 @media(prefers-reduced-motion:no-preference){#sky-family{animation:drift 4s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(-10px,6px)}}}
 </style>
+
+<style>
+#wind-cinema{position:fixed;inset:0;z-index:45;background:linear-gradient(transparent 51%,#060e19dd 81%,#060e19 100%);color:#fff5dd;text-align:center;touch-action:manipulation}
+#wind-cinema[hidden],#wind-cinema button[hidden]{display:none!important}
+#wind-cinema section{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:min(94%,750px);max-height:93%;overflow:auto}
+#wind-name{letter-spacing:.18em;text-transform:uppercase;font:700 13px/1.4 system-ui;color:#ffd08a;text-shadow:0 1px 4px black}
+#wind-line{font:clamp(18px,2.35vw,25px)/1.32 Georgia,serif;margin:7px auto 15px;color:#fff5dd;text-shadow:0 1px 4px #000,0 0 14px #000;text-wrap:balance}
+#wind-cinema button{width:auto;height:auto;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;background:#152435;color:#ffe8bf;border:1px solid #c9a471;border-radius:22px;padding:8px 19px;min-height:39px;font:600 14px system-ui}
+#wind-cinema #wind-next{background:#ffda99;color:#192536}
+#wind-cinema nav{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#wind-count{font:13px system-ui;color:#eedfc8}
+@media(max-height:490px){#wind-line{font-size:16px;margin:2px auto 6px}#wind-cinema section{bottom:1%}}
+</style>
+<div id="wind-cinema" hidden role="dialog" aria-label="Story">
+<section><div aria-live="polite"><strong id="wind-name"></strong><p id="wind-line"></p></div>
+<nav><button id="wind-prev">Back</button><span id="wind-count"></span><button id="wind-favour">How can I help?</button><button id="wind-next">Continue</button></nav>
+</section></div>

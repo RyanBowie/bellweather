@@ -35,15 +35,24 @@ The public repository contains a compiled game. The builder checks each integrat
 
 ## Camera and friendship storyboard
 
-Keep Bramble in frame from the first shot. Movement skips the opening, Space skips either shot and reduced motion bypasses both. Use V for optional cat-height exploration. Press M to see the story route or replay the prologue.
+Keep Bramble in frame from the first shot. Movement pauses during story scenes. Advance with Continue, E, Space or the right arrow. Back or the left arrow revisits a line. Reduced motion removes camera drift while retaining every line. Use V for optional cat-height exploration. Press M to see the story route or replay the prologue.
 
 | Moment | Direction | Story purpose |
 |---|---|---|
-| First light · implemented | A four-second third-person descent behind Bramble on the rainy lane. Keep the lantern visible through the handoff. | A tiny stranger needs help. |
+| First light · implemented | A third-person descent behind Bramble on the rainy lane. Keep the lantern visible through the handoff. | A tiny stranger needs help. |
 | Nose to nose · implemented | Open the cage with E. Move to the side for a brief two-shot. Pip swims towards Bramble’s whiskers and settles at his shoulder. | A rescue becomes a friendship. |
-| Two lights · implemented | After the three chimes, hold a hand-drawn story card until dismissed. Two adult skyfish appear above the ridge. | Pip recognises his parents. Bramble offers a paw. |
+| Two lights · implemented | After the three chimes, hold a hand-drawn story card until the player chooses to help Pip. Two adult skyfish appear above the ridge. | Pip recognises his parents. Bramble offers a paw. |
 | The way back · planned | Solaire lends a strip of festival ribbon. Odin knots it to the boat. Each friend leaves a matching ribbon along the return route. | Friends keep a way home open for both travellers. |
 | Above the clouds · planned | A pre-rendered wide shot can show the full migration. Stay behind Bramble’s shoulder as Pip swims away, hesitates and returns to touch noses. | Echo the first meeting before the ride home. |
 | Home · planned | Match the first frame on Firefly Lane. The lantern now holds a little nest. Pip curls into it and Bramble settles alongside. | Pip can visit both homes. |
 
 For optional pre-rendered shots, use the same character models and framing as gameplay. Match weather and wardrobe or cut to a distant silhouette. Provide captions, a skip control, and an illustrated fallback so a missing video never blocks play.
+
+
+## Conversation rules
+
+Keep narration, clues and requests in dedicated scenes. Let the player linger on each shot and read at their own pace. Only objectives and interaction prompts belong in the walking view. Pause Bramble’s movement and release held inputs. Do not switch back to exploration between a line and its illustration.
+
+The resident camera frames both cats or cuts to a close-up at short distances. Let a resident finish speaking before offering a favour. Keep the request in the same camera setup. Use **How can I help?** or Q to hear the request and **I’ll help** to accept. The prologue uses subtitles and character sounds without spoken voice-over.
+
+Checkpoints advance after the last line. Reloading during the rescue or family reveal restores the preceding playable stage. The player can retry the interaction to see the whole scene again.
