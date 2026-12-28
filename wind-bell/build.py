@@ -1,5 +1,7 @@
 """Assemble an offline preview without editing the original release."""
 from pathlib import Path
+import base64
+import json
 
 root = Path(__file__).resolve().parent
 game = (root.parent / 'play/index.html').read_text(encoding='utf8')
@@ -13,6 +15,12 @@ def patch(old, new):
 
 
 patch('async function I6(){', (root / 'story.js').read_text(encoding='utf8') + '\nasync function I6(){')
+recordings = {}
+for cue in ('hello', 'walk', 'listen', 'promise'):
+    wav = root / 'voice' / f'{cue}.wav'
+    if wav.exists():
+        recordings[cue] = 'data:audio/wav;base64,' + base64.b64encode(wav.read_bytes()).decode('ascii')
+patch('__PIP_RECORDINGS__', json.dumps(recordings))
 patch('</body>', (root / 'panel.html').read_text(encoding='utf8').replace(
     '<!-- chart -->', (root / 'route.svg').read_text(encoding='utf8')) + '</body>')
 patch('localStorage.getItem(Xm)??localStorage.getItem("bellweather.rain.journey.1")??localStorage.getItem("bellweather.journey.1")',
@@ -24,7 +32,7 @@ patch('l=pm(i,e,o)', 'l=()=>{}')
 patch('h.step(y,yt)', 'h.elapsed+=y,!story.filming&&h.recover()')
 patch('function I(X){if(b==="scene")', 'function I(X){if(b==="play"&&story?.command(X))return;if(b==="scene")')
 patch('function P(z){if(Nm)return;', '''story = startWindBell({
-    view:a, hero:r, cat:l, life:x, audio:p, ui:g, save:v, stage:t.wind, opened:t.opened,
+    view:a, hero:r, life:x, audio:p, ui:g, save:v, stage:t.wind, opened:t.opened,
     Group:wn, Shapes:Ye, follow:c,
     Fish:Po, fishShape:t6, Shader:ge, vertex:e6, fragment:n6, both:sn, sparks:p6
 });

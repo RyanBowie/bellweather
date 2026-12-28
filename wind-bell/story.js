@@ -1,5 +1,5 @@
 let story;
-function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shapes,follow,
+function startWindBell({view,hero,life,audio,ui,save,stage,opened,Group,Shapes,follow,
                         Fish,fishShape,Shader,vertex,fragment,both,sparks}) {
   const $ = id => document.getElementById(id);
   const chart = $('wind-chart'), hint = $('wind-hint'), fx = sparks(view);
@@ -95,18 +95,30 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       ['Bramble','A tiny tail flickered inside a fallen lantern. Bramble heard a tap. Then two more.','Go to the lantern']
     ],
     rescue:[
-      ['Pip','The little fish pressed his nose against Bramble’s. “Pip!” he squeaked.'],
-      ['Bramble','Bramble looked up. No other fins in the rain. He held out a paw, and Pip tucked himself under it.'],
-      ['Pip','Pip slipped out from under his paw and hovered just ahead. When Bramble stopped, Pip waited.','Walk with Pip']
+      ['Pip','Oh! You heard me. I’m Pip. What’s your name?',null,'hello'],
+      ['Bramble','Pip read the little brass tag beneath his chin. Bramble.'],
+      ['Pip','I lost my family in the rain. Will you walk with me?','Walk with Pip','walk']
     ],
     canal:[
       ['Clocktower Canal','The first light skimmed the water. Then a dozen more slipped between the houses.'],
-      ['Bramble','Pip darted after them, then doubled back. This time he waited on Bramble’s side of the bridge.','End the prologue']
+      ['Pip','Don’t worry, Bramble. I’ll wait for you. I promise.','End the prologue','promise']
     ],
     answer:[
-      ['Firefly Lane','A breeze caught the chimes. In the hush that followed, Bramble heard a familiar little squeak. This time it came from the clouds.','Look up']
+      ['Pip','Bramble, listen! That’s my mum! She’s calling me!','Look up','listen']
     ]
   };
+  const recordings=__PIP_RECORDINGS__;
+  let speech;
+  function playLine(id){
+    speech?.pause();
+    speech=null;
+    if(!recordings[id] || !audio.enabled) return;
+    speech=new Audio(recordings[id]);
+    speech.play().catch(()=>{});
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) speech?.pause();
+  });
   const voices={
     Stanley:['I used to sit on this very cushion and count the lights with my sister.','She always counted the reflections too. Said no little light should be left out.'],
     Solaire:['See that warm patch on the roof? I saved it for a friend.','There’s room for two more if we tuck our tails in.'],
@@ -136,7 +148,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     begin('resident',{lines,camera,person,request:available?request:null});
   }
   function present(){
-    const {lines,index,person}=shot;
+    const {lines,index}=shot;
     const [name,line,label]=lines[index];
     const last=index===lines.length-1;
     $('wind-name').textContent=name;
@@ -146,10 +158,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     $('wind-favour').hidden=!(last&&shot.request);
     $('wind-favour').textContent=shot.favour?'I’ll help':'How can I help?';
     $('wind-count').textContent=lines.length>1?(index+1)+' / '+lines.length:'';
-    if(person){
-      person.rig.meow();
-      audio.event('greeting',person.look.pitch);
-    }
+    playLine(shot.lines[index][3]);
   }
   function previous(){
     if(shot.index){shot.index--;present();}
@@ -159,11 +168,13 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       shot.index++;
       present();
     }else if(shot.kind==='answer'){
+      playLine();
       cinema.hidden=true;
       memory.showModal();
     }else finish();
   }
   function finish(){
+    playLine();
     if(memory.open) memory.close();
     cinema.hidden=true;
     document.body.classList.remove('filming');
@@ -202,7 +213,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
     }
     const cam=view.camera, focus=hero.pos.clone();
     const glide=reduced?1:1-Math.exp(-1.35*(time-shot.start));
-    const side=hero.pos.x>56.5?-1:1;
+
     focus.y+=.49;
     const eye=focus.clone();
     if(shot.kind==='opening'){
@@ -217,12 +228,9 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       eye.z+=.52;
       focus.set(48.6,shot.index?.63:1.6,8.43);
     }else if(shot.kind==='rescue' && shot.index<2){
-      focus.lerp(body.position,.4);
-      focus.y-=.19;
-      eye.copy(focus);
-      eye.x+=side*(2.36-.43*glide);
-      eye.z+=shot.index?1.28:.48;
-      eye.y+=.45;
+      // Stay inside the kerb even while Pip is crossing the shot.
+      focus.set(56.55,.51,19.58);
+      eye.set(58.02-.12*glide,1.04,shot.index?20.84:20.08);
     }else{
       eye.z+=3.45;
       eye.y+=.85;
@@ -240,8 +248,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       begin('rescue');
       story.stage=1;
       released=time;
-      cat.meow();
-      audio.event('meow');
+
       life.event('boost');
     }else if(story.stage===1 && distance>=chapters[2]){
       begin('answer');
@@ -296,7 +303,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
 
 
     if(['home','alley','locks','moment','chat'].includes(action)) return true;
-    if(story.stage===3 && ['jump','call'].includes(action)) return true;
+    if(action==='call' || (story.stage===3 && action==='jump')) return true;
     return false;
   }
   $('wind-friends').onclick=finish;
@@ -387,7 +394,7 @@ function startWindBell({view,hero,cat,life,audio,ui,save,stage,opened,Group,Shap
       const onset=ringing+.42*b.note;
       if(Number.isFinite(onset) && t>=onset && b.hit<onset){
         b.hit=t;
-        audio.event('greeting',[.78,1,1.28][b.note]);
+        if(audio.ctx && audio.enabled) audio.chime([622,830,932][b.note],.023,0,.76);
       }
       const age=t-b.hit;
       b.obj.rotation.z=Math.sin(age*11)*Math.exp(-age*3)*.39;

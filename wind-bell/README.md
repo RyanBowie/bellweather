@@ -58,3 +58,14 @@ Keep narration, clues and requests in dedicated scenes. Let the player linger on
 Future resident scenes should begin automatically on the route. Frame both cats or cut to a close-up at short distances. Let each act of kindness happen within the scene without opening a quest menu. The prologue uses subtitles and character sounds without spoken voice-over.
 
 Checkpoints advance after the last line. Reloading during the rescue or family reveal restores the preceding playable stage. Walking back to the landmark replays the scene.
+
+## Pip dialogue
+
+The preview has subtitles for four lines. No voice recordings are bundled yet. The builder embeds any matching WAV files in `wind-bell/voice/`. Playback follows the sound setting and stops on a page change.
+
+| File | Line |
+|---|---|
+| hello.wav | Oh! You heard me. I’m Pip. What’s your name? |
+| walk.wav | I lost my family in the rain. Will you walk with me? |
+| listen.wav | Bramble, listen! That’s my mum! She’s calling me! |
+| promise.wav | Don’t worry, Bramble. I’ll wait for you. I promise. |
