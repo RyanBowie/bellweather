@@ -40,3 +40,7 @@ The [eight matched views](https://ryanbow230.com/bellweather/#changes) open with
 This is an iterative follow-up to [Cat Benchmarks](https://ryanbow230.com/cat-benchmarks/), reusing the Bramble model. It is not a scored one-prompt entry. The starting idea came from [a browser world-building demonstration](https://www.youtube.com/watch?v=C0xtVzL2gpw). The setting, characters and artwork were made for these projects; no code, footage or branded assets were taken from the demonstration.
 
 [MIT licence](LICENSE) for this project. The embedded copy of Three.js r180 retains its own MIT licence and copyright notice in the game file. Not affiliated with, endorsed by or supported by Microsoft or GitHub.
+
+## The Last Wind Bell
+
+[Story preview, build instructions and world plan](wind-bell/README.md) · [Illustrated route](wind-bell/route.svg). The original harbour game remains available above.

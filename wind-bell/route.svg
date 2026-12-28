@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 570" role="img" aria-labelledby="chart-name">
+<title id="chart-name">The Last Wind Bell · Bramble and Pip's journey home</title>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#11243b"/><stop offset=".58" stop-color="#43526a"/><stop offset="1" stop-color="#be7565"/></linearGradient>
+ <linearGradient id="sea" x2=".3" y2="1"><stop stop-color="#386470"/><stop offset="1" stop-color="#102c41"/></linearGradient>
+ <pattern id="waves" width="58" height="26" patternUnits="userSpaceOnUse"><path d="M3 8q11-4 22 0m6 11q11-4 22 0" fill="none" stroke="#95ded1" opacity=".21"/></pattern>
+ <pattern id="stars" width="126" height="79" patternUnits="userSpaceOnUse"><path d="M22 15v8m-4-4h8m66 40v4m-2-2h4" stroke="#ffe1ac"/><circle cx="64" cy="31" r="1" fill="white"/></pattern>
+ <g id="pine"><path fill="#233647" d="M-3 0h6v-12h-6z"/><path fill="#205058" d="M0-65L-19-29h7l-14 19h52L12-29h7Z"/><path fill="#528575" d="M0-65l-19 36 19-7-9 8-17 18 26-9Z"/></g>
+ <g id="house"><path fill="#a65039" d="M-26 0v-33h52V0z"/><path fill="#ffc76b" d="M-21-26h9v17h-9zm13 0h9v17h-9zm20 0h9v17h-9z"/><path fill="#172e3a" d="M-38-29Q-12-39 0-56q12 17 38 27Z"/><path stroke="#f7a95b" stroke-width="3" d="M-38-29h76"/></g>
+ <g id="fish"><path fill="#ffca6b" d="M-19 0q17-24 40-3l14-11-4 14 4 14L20 4Q-2 24-19 0"/><circle cx="-7" cy="-2" r="2.7" fill="#372432"/><path d="M3 2q8 7 14 1" stroke="#fff0b1" stroke-width="3" fill="none"/></g>
+ <g id="wind-pin"><circle r="8" fill="#fff0bd" stroke="#542f30" stroke-width="3"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v570H0z"/><path fill="url(#stars)" d="M0 0h960v250H0z"/>
+<circle cx="815" cy="90" r="63" fill="#ffd993" opacity=".12"/><circle cx="815" cy="90" r="48" fill="#ffe6ad"/>
+<path fill="#56657a" d="M0 293L158 149l92 48L390 65l62 66 86-41 83 69 55-46 83 95 85-63 116 51v245H0Z"/>
+<path fill="#35475c" d="M0 339l160-119 110 18L501 42l132 141 103-66 224 187v148H0Z"/>
+<path fill="#b9d5d9" d="M388 138L501 42l83 89-48-23 9 19-44-35-32 30 9-21Z"/>
+<path fill="#1d414c" d="M0 297Q133 200 283 267T520 202Q704 93 960 274v182H0Z"/>
+<path fill="#357068" d="M0 365Q128 259 263 300T566 256Q702 208 960 319v158H0Z"/>
+<path fill="url(#sea)" d="M0 378Q113 325 308 394T574 362Q681 311 758 335T960 319v251H0Z"/>
+<path fill="url(#waves)" d="M0 395Q113 325 308 410T574 379Q681 311 758 349T960 337v233H0Z"/>
+<path fill="#173d43" d="M424 570q-49-72 102-115t197-76q88-42 237 21v170Z"/>
+<g transform="translate(0 4)">
+<use xlink:href="#pine" x="59" y="330"/><use xlink:href="#pine" x="100" y="285"/><use xlink:href="#pine" x="145" y="331"/>
+<use xlink:href="#pine" x="328" y="278"/><use xlink:href="#pine" x="367" y="257"/><use xlink:href="#pine" x="393" y="283"/><use xlink:href="#pine" x="421" y="252"/><use xlink:href="#pine" x="450" y="268"/>
+<use xlink:href="#house" x="164" y="254"/><use xlink:href="#house" x="221" y="255"/><use xlink:href="#house" x="194" y="219"/>
+<path d="M155 184q-14-10 0-21t-1-18m20 39q-9-8 0-13" stroke="#faedd9" stroke-width="4" opacity=".55" fill="none"/>
+<use xlink:href="#house" x="576" y="334"/><use xlink:href="#house" x="625" y="324"/><use xlink:href="#house" x="680" y="333"/>
+<use xlink:href="#house" x="802" y="430"/><use xlink:href="#house" x="864" y="425"/><use xlink:href="#house" x="925" y="442"/>
+<use xlink:href="#pine" x="742" y="447"/><use xlink:href="#pine" x="903" y="313"/>
+<path d="M180 383q65-69 130 0" fill="none" stroke="#8b3932" stroke-width="18"/><path d="M180 375q65-69 130 0" fill="none" stroke="#ffae6a" stroke-width="4"/>
+<path stroke="#c6523b" stroke-width="9" d="M690 139l6-58m39 58-6-58m-52 5h71m-64 15h56"/><path d="M668 75q44 8 89 0" stroke="#152938" stroke-width="9" fill="none"/>
+</g>
+<path d="M839 454C733 509 529 462 613 362S449 331 259 390S271 308 393 295S322 222 192 265S287 142 478 149S590 74 714 144" stroke="#ffd183" stroke-width="3" stroke-dasharray="5 8" stroke-linecap="round" fill="none"/>
+<g fill="#fff3cf" font-family="Georgia,serif" font-size="21" text-anchor="middle" stroke="#122638" paint-order="stroke" stroke-width="6" stroke-linejoin="round">
+<use xlink:href="#wind-pin" x="714" y="144"/><text x="714" y="176">6 · Shrine Above the Clouds</text>
+<use xlink:href="#wind-pin" x="478" y="149"/><text x="478" y="181">5 · Silent Peaks</text>
+<use xlink:href="#wind-pin" x="192" y="265"/><text x="192" y="297">4 · Mountain Bathhouse</text>
+<use xlink:href="#wind-pin" x="393" y="295"/><text x="393" y="325">3 · Whispering Woods</text>
+<use xlink:href="#wind-pin" x="259" y="390"/><text x="259" y="424">2 · Sleeping Canal</text>
+<use xlink:href="#wind-pin" x="613" y="362"/><text x="613" y="397">1 · Lantern Market</text>
+<circle cx="839" cy="454" r="15" fill="#d85138" stroke="#ffda86" stroke-width="3"/><use xlink:href="#wind-pin" x="839" y="454"/><text x="839" y="501" fill="#ffdb89">Firefly Lane</text>
+</g>
+<g transform="translate(42 38)" fill="#ffe8ba"><text font-family="sans-serif" font-size="13" letter-spacing="5">BELLWEATHER</text><text y="43" font-family="Georgia,serif" font-size="35">The Last Wind Bell</text><text y="72" font-family="Georgia,serif" font-style="italic" font-size="19">Two little travellers. One way home.</text></g>
+<g transform="translate(83 504)">
+<path d="M-15 16Q-69 33-56 0" stroke="#d88744" stroke-width="12" stroke-linecap="round" fill="none"/>
+<path d="M-24 21q-2-20 12-32-18-8-13-44l19 14 16-2 16-17q10 32-8 45l7 36Z" fill="#ec9a4c"/>
+<path d="M-4-42l5 13 5-14M-24-26l13 4-11 4" fill="#8e492e"/>
+<circle cx="14" cy="-31" r="3" fill="#212536"/><path d="M-14-11l31-3" stroke="#d14034" stroke-width="7"/>
+<use xlink:href="#fish" transform="translate(59 -40) rotate(13) scale(.8)"/>
+<path d="M35-64q-18-12-7-16 5-1 7 5 4-9 10-3 4 5-10 14" fill="#ff8976"/>
+</g>
+<text x="180" y="499" font-family="Georgia,serif" font-size="20" fill="#ffefcb">Bramble &amp; Pip</text>
+<text x="180" y="525" font-family="sans-serif" font-size="15" fill="#c1dcd8">Play the prologue on Firefly Lane. Chapters 1–6 are planned.</text>
+</svg>
