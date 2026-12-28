@@ -6,7 +6,7 @@ function startWindBell({view,hero,life,audio,ui,save,stage,opened,Group,Shapes,f
   const lantern=[55.8,18], junction=[56.5,8.43];
   const progress=[0,1,2,3].includes(stage)?stage:0;
   const memory=$('wind-memory');
-  let time=0, released=-1, ringing=-Infinity, turned=false, walkingSince=0;
+  let time=0, released=-1, ringing=-Infinity, walkingSince=0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shot=null;
   const radius=1.45, bend=21.6-junction[1]-radius, straight=bend+radius*Math.PI/2;
@@ -20,7 +20,7 @@ function startWindBell({view,hero,life,audio,ui,save,stage,opened,Group,Shapes,f
     const angle=heading(distance)-Math.PI;
     hero.pos.x=56.5-radius*(1-Math.cos(angle))-Math.max(0,distance-straight);
     hero.pos.z=21.6-Math.min(distance,bend)-radius*Math.sin(angle);
-    turned=distance>bend;
+
   }
   function step(dt,input){
     if(shot || story.stage===3) return;
@@ -179,6 +179,7 @@ function startWindBell({view,hero,life,audio,ui,save,stage,opened,Group,Shapes,f
     cinema.hidden=true;
     document.body.classList.remove('filming');
     if(shot.kind==='opening') opened=true;
+
     const ending=shot.kind==='canal';
     walkingSince=time;
     shot=null;
@@ -227,10 +228,10 @@ function startWindBell({view,hero,life,audio,ui,save,stage,opened,Group,Shapes,f
       eye.y+=.68+.64*glide;
       eye.z+=.52;
       focus.set(48.6,shot.index?.63:1.6,8.43);
-    }else if(shot.kind==='rescue' && shot.index<2){
-      // Stay inside the kerb even while Pip is crossing the shot.
-      focus.set(56.55,.51,19.58);
-      eye.set(58.02-.12*glide,1.04,shot.index?20.84:20.08);
+    }else if(shot.kind==='rescue'){
+      const close=smooth((time-shot.start-4.15)/1.45);
+      focus.set(56.5+.16*close,.48,19.95-.55*close);
+      eye.set(57.62+.38*close,2.31-.94*close,22.86-1.64*close);
     }else{
       eye.z+=3.45;
       eye.y+=.85;
@@ -338,6 +339,31 @@ function startWindBell({view,hero,life,audio,ui,save,stage,opened,Group,Shapes,f
       e.stopImmediatePropagation(); e.preventDefault(); chart.close();
     }
   },true);
+  function smooth(u){
+    u=Math.max(0,Math.min(1,u));
+    return u*u*(3-2*u);
+  }
+  function thankYou(elapsed){
+    const rise=smooth(elapsed/.65);
+    const turn=smooth((elapsed-.42)/4.2);
+    const settle=smooth((elapsed-4.15)/1.15);
+    const angle=2*Math.PI*turn-.28+.68*settle;
+    const radius=1.27+.23*settle;
+    const height=1.43+.19*Math.sin(2*angle)+.18*Math.cos(angle)-.56*settle;
+    body.position.set(
+      lantern[0]+rise*(hero.pos.x+radius*Math.sin(angle)-lantern[0]),
+      .36+rise*(height-.36)+.04*Math.sin(5*elapsed),
+      lantern[1]+rise*(hero.pos.z-radius*Math.cos(angle)-lantern[1])
+    );
+    body.rotation.y=-angle-settle*Math.PI/2;
+    body.rotation.z=.4*(1-rise)+.13*Math.cos(angle*2)-.23*Math.sin(settle*Math.PI);
+    for(let j=1;j<=18;j++){
+      const a=angle-j*.051;
+      if(a<-.28) break;
+      fx.dot(hero.pos.x+radius*Math.sin(a),1.43+.19*Math.sin(2*a)+.18*Math.cos(a),
+        hero.pos.z-radius*Math.cos(a),.054,gold,(1-j/19)*(1-settle),1);
+    }
+  }
   function update(t,dt){
     time=t;
     if(ui.mode==='pause'){
@@ -351,35 +377,30 @@ function startWindBell({view,hero,life,audio,ui,save,stage,opened,Group,Shapes,f
     lamp.position.y=phase ? .51*Math.sin(lamp.rotation.z) : 0;
     if(phase){
       target.copy(hero.pos);
-      target.x-=.84*Math.cos(hero.yaw);
-      target.z+=.84*Math.sin(hero.yaw);
-      target.y+=1.07+.105*Math.sin(3*t);
-      if(!shot && phase===1 && dist(...lantern)<9){
-        target.set(56.5+.42*Math.sin(t*1.7),.96+.17*Math.sin(t*2),Math.max(11.55,hero.pos.z-1.69));
-      }else if(!shot && phase===2 && dist(...junction)<15){
-        target.set(Math.min(56.5,hero.pos.x)-Math.max(0,1.9-Math.abs(hero.pos.z-8.43)),1+.1*Math.sin(t*3),Math.max(8.43,hero.pos.z-1.8));
+      target.x-=1.18*Math.cos(hero.yaw);
+      target.z+=1.18*Math.sin(hero.yaw);
+      target.y+=1.27+.105*Math.sin(3*t);
+      if(!shot && (phase===1 || phase===2)){
+        const ahead=distance+2.12;
+        const angle=heading(ahead)-Math.PI;
+        target.set(56.5-radius*(1-Math.cos(angle))-Math.max(0,ahead-straight)+.31*Math.sin(t*1.7),
+          1.19+.12*Math.sin(t*2)+Math.max(0,hero.pos.y),
+          21.6-Math.min(ahead,bend)-radius*Math.sin(angle));
       }
       if(shot?.kind==='canal' && !reduced){
         const reach=Math.min(1,(time-shot.start)/2.7);
         target.x-=2.75*Math.sin(Math.PI*reach);
         target.y+=.52*Math.sin(Math.PI*reach);
       }
-      if(shot?.kind==="rescue"){
-        const nuzzle=shot.index===0 ? 1 : .28;
-        target.lerp(hero.pos.clone().set(
-          hero.pos.x+.82*Math.sin(hero.yaw)-.12*Math.cos(hero.yaw),
-          hero.pos.y+.75,
-          hero.pos.z+.82*Math.cos(hero.yaw)+.12*Math.sin(hero.yaw)
-        ),nuzzle);
-      }
       body.position.lerp(target,body.position.distanceTo(target)>6?1:1-Math.exp(-4*dt));
     }else body.position.y=.36+.047*Math.sin(4*t);
     body.rotation.y=.48*Math.sin(t*1.8)+(phase?hero.yaw+Math.PI/2:0);
     if(shot?.kind==='canal') body.rotation.y=time-shot.start<1.35?Math.PI:0;
     if(!shot && phase===1) body.rotation.y=Math.PI/2+.29*Math.sin(t);
-    if(!shot && phase===2) body.rotation.y=turned?Math.PI:Math.PI/2;
+    if(!shot && phase===2) body.rotation.y=heading(distance+2.12)-Math.PI/2;
     body.rotation.z=.12*Math.sin(t*3);
-    body.scale.setScalar(phase ? .265 : .22);
+    if(shot?.kind==='rescue') thankYou(reduced?6:t-shot.start);
+    body.scale.setScalar(phase ? .235 : .22);
     body.updateMatrix();
     pip.setMatrixAt(0,body.matrix);
     pip.instanceMatrix.needsUpdate=true;

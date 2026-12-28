@@ -42,10 +42,10 @@ Keep Bramble in frame from the first shot. Movement pauses during story scenes. 
 | Moment | Direction | Story purpose |
 |---|---|---|
 | First light · implemented | A third-person descent behind Bramble on the rainy lane. Keep the lantern visible through the handoff. | A tiny stranger needs help. |
-| Nose to nose · implemented | Walk up to the lantern. Move to the side for a brief two-shot. Pip swims towards Bramble’s whiskers and settles at his shoulder. | A rescue becomes a friendship. |
+| A thank-you circle · implemented | Walk up to the lantern. Hold a wide shot as Pip swims one loop around Bramble with a trail of gold sparks. Move closer as he dips in thanks and hovers a little way ahead. Reduced motion opens on the resting pose. | A rescue becomes a friendship. |
 | Two lights · implemented | After the three chimes, hold a hand-drawn story card until the player chooses to help Pip. Two adult skyfish appear above the ridge. | Pip recognises his parents. Bramble offers a paw. |
 | The way back · planned | Solaire lends a strip of festival ribbon. Odin knots it to the boat. Each friend leaves a matching ribbon along the return route. | Friends keep a way home open for both travellers. |
-| Above the clouds · planned | A pre-rendered wide shot can show the full migration. Stay behind Bramble’s shoulder as Pip swims away, hesitates and returns to touch noses. | Echo the first meeting before the ride home. |
+| Above the clouds · planned | A pre-rendered wide shot can show the full migration. Stay behind Bramble’s shoulder as Pip swims away, hesitates and returns to repeat his thank-you circle. | Echo the first meeting before the ride home. |
 | Home · planned | Match the first frame on Firefly Lane. The lantern now holds a little nest. Pip curls into it and Bramble settles alongside. | Pip can visit both homes. |
 
 For optional pre-rendered shots, use the same character models and framing as gameplay. Match weather and wardrobe or cut to a distant silhouette. Provide captions, a skip control, and an illustrated fallback so a missing video never blocks play.
