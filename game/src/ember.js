@@ -13,7 +13,7 @@ function mesher() {
     build(E) { const g = new E.Geometry(); g.setAttribute('position', new E.Attribute(new Float32Array(P), 3)); g.setAttribute('normal', new E.Attribute(new Float32Array(N), 3)); g.setAttribute('st', new E.Attribute(new Float32Array(S), 2)); g.setAttribute('kind', new E.Attribute(new Float32Array(K), 4)); g.setIndex(I); return g; } };
 }
 
-const SWIM = `uniform float phase,beat,turn,flap,snug,lag;
+const SWIM = `uniform float phase,beat,turn,flap,snug,lag,bow;
   // The whole fish bends along one wave, so fins, bow and body never come apart.
   float sway(float x){float k=clamp((.34-x)/1.5,0.,1.);return beat*k*k*2.6*sin(phase+x*2.6)+turn*k*k*1.1+.012*sin(phase*.5);}`;
 const NOISE = `float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -40,9 +40,9 @@ export function makeEmber(E, view, fx) {
   for (const s of [-1, 1]) { fan([.075, -.150, s * .262], [-.80, -.42], .62, .315, 1.05, 5, s); fan([.045, -.318, s * .095], [-.55, -.83], .30, .265, .95, 6, s); }
   fan([-.285, -.205, 0], [-.70, -.71], 0, .215, .95, 7, 1);
 
-  const own = { phase: { value: 0 }, beat: { value: .05 }, turn: { value: 0 }, flap: { value: 0 }, lag: { value: 0 }, snug: { value: 0 }, ail: { value: 0 }, shut: { value: 0 }, joy: { value: 0 }, talk: { value: 0 }, glow: { value: 1 }, gazeL: { value: E.vec(0, 0, 0) }, gazeR: { value: E.vec(0, 0, 0) } }, U = { ...view.u, ...own };
+  const own = { phase: { value: 0 }, beat: { value: .05 }, turn: { value: 0 }, flap: { value: 0 }, lag: { value: 0 }, snug: { value: 0 }, ail: { value: 0 }, shut: { value: 0 }, bow: { value: 1 }, joy: { value: 0 }, talk: { value: 0 }, glow: { value: 1 }, gazeL: { value: E.vec(0, 0, 0) }, gazeR: { value: E.vec(0, 0, 0) } }, U = { ...view.u, ...own };
   const skin = new E.Shader({ uniforms: U, side: E.bothSides, vertexShader: `attribute vec4 kind;attribute vec2 st;varying vec3 P,N,rest;varying vec2 uv_;varying vec4 K;${SWIM}
-    void main(){vec3 q=position;rest=q;uv_=st;K=kind;float w=sway(q.x),d=(sway(q.x+.01)-sway(q.x-.01))/.02;if(kind.x>1.5)q=mix(q,vec3(-.42,0.,0.),snug);q.z+=w;vec3 n=normalize(vec3(normal.x-d*normal.z,normal.y,normal.z+d*normal.x));P=(modelMatrix*vec4(q,1.)).xyz;N=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+    void main(){vec3 q=position;rest=q;uv_=st;K=kind;float w=sway(q.x),d=(sway(q.x+.01)-sway(q.x-.01))/.02;if(kind.x>1.5)q=mix(q,vec3(-.42,0.,0.),max(snug,1.-bow));q.z+=w;vec3 n=normalize(vec3(normal.x-d*normal.z,normal.y,normal.z+d*normal.x));P=(modelMatrix*vec4(q,1.)).xyz;N=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
     fragmentShader: `${E.common}varying vec3 P,N,rest;varying vec2 uv_;varying vec4 K;uniform float ail,shut,joy,talk,glow;uniform vec3 gazeL,gazeR;${NOISE}
     vec3 ailing(vec3 c){float l=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(1.02,.86,.50)*(l*.75+.18),min(1.,ail*2.));return mix(c,vec3(.50,.55,.66)*(l*.55+.10),max(0.,ail*2.-1.));}
     void main(){
@@ -111,7 +111,7 @@ export function makeEmber(E, view, fx) {
     // He beats his tail for speed and otherwise treads water with his front fins.
     phase += dt * (3.4 + Math.min(s, 3) * 5.2) * (1 - .6 * P.ail); flapT += dt * (5.2 + 4 * Math.min(1, s)) * (1 - .6 * P.ail); own.phase.value = phase; own.beat.value = (.030 + .050 * Math.min(1, s / 1.6)) * (1 - .5 * P.ail); own.turn.value = turn; own.flap.value = Math.sin(flapT) * mix(1, .45, Math.min(1, s / 2)) + .12; own.lag.value = ease(own.lag.value, clamp(d ? d.y / Math.max(dt, .001) : 0, -1, 1), 5, dt);
     // Eyes: a blink now and then, sometimes two; and he looks at you, or at whatever has caught his eye.
-    P.blink -= dt; const bl = P.blink < .13 ? Math.sin(Math.max(0, P.blink) / .13 * Math.PI) : 0; if (P.blink < 0) P.blink = Math.random() < .2 ? .30 : 1.6 + Math.random() * 3.4; joy = ease(joy, P.joy, 10, dt); talk = ease(talk, P.talk, 26, dt); shut = ease(shut, P.shut, 6, dt); own.shut.value = Math.max(shut, bl * (1 - joy)); own.joy.value = joy; own.talk.value = talk; own.ail.value = P.ail; own.snug.value = P.snug; own.glow.value = P.light;
+    P.blink -= dt; const bl = P.blink < .13 ? Math.sin(Math.max(0, P.blink) / .13 * Math.PI) : 0; if (P.blink < 0) P.blink = Math.random() < .2 ? .30 : 1.6 + Math.random() * 3.4; joy = ease(joy, P.joy, 10, dt); talk = ease(talk, P.talk, 26, dt); shut = ease(shut, P.shut, 6, dt); own.shut.value = Math.max(shut, bl * (1 - joy)); own.joy.value = joy; own.talk.value = talk; own.ail.value = P.ail; own.snug.value = P.snug; own.glow.value = P.light; own.bow.value = ease(own.bow.value, P.bow ?? 1, 6, dt);
     for (const m of all) m.visible = P.visible; root.position.set(p.x, p.y + .013 * Math.sin(t * 2.3) + .006 * Math.sin(t * 3.7), p.z); root.rotation.set(P.roll - P.bank + .035 * Math.sin(t * 1.7), P.yaw - Math.PI / 2, P.pitch + .045 * Math.sin(t * 2.1)); { const q = 1 + .010 * Math.sin(t * 2.6); root.scale.set(P.size, P.size * q, P.size * q); } root.updateMatrixWorld(true);
     const at = P.look || view.camera.position; inv.set(at.x, at.y, at.z); root.worldToLocal(inv); for (const [k, sd] of [['gazeL', -1], ['gazeR', 1]]) { const dx = inv.x - EYE[0], dy = inv.y - EYE[1], dz = inv.z * sd - EYE[2], l = Math.hypot(dx, dy, dz) || 1, f = clamp((dx * .75 - dz * .66) / l * .85, -.62, .62), g = own[k].value; g.x = ease(g.x, f, 9, dt); g.y = ease(g.y, clamp(dy / l * .95, -.7, .7), 9, dt); }
     P.tail.set(-.47, .11, 0); root.localToWorld(P.tail);

@@ -26,10 +26,10 @@ export class UI {
   hint(t) { $('hint').hidden = !t; if (t) $('hint').textContent = t; }
   prompt(on, text = 'Meow') { $('meow').hidden = !on; $('meow').lastElementChild.textContent = text; }
   end() { $('theend').hidden = false; $('black').style.opacity = 1; $('fromstart').onclick = () => location.reload(); $('look').onclick = () => { $('theend').hidden = true; this.book(CHAPTERS.length - 1); }; }
-  bark(text) { const b = $('bark'); b.hidden = !text; if (text) { b.innerHTML = '<b>Ember</b>'; b.append(text); } }
+  bark(text, who = 'Ember') { const b = $('bark'); b.hidden = !text; if (text) { this.hint(null); b.innerHTML = `<b>${who}</b>`; b.append(text); } }
   // One line of dialogue. Resolves when the player moves on.
   say(text, { who = 'Ember', face = 'pip' } = {}) {
-    return new Promise(done => { const t = $('talk'); t.className = (who ? '' : 'tale') + (this.g.high ? ' high' : ''); $('face').hidden = $('who').hidden = !who; if (who) { $('face').src = `portraits/${face}.webp`; $('who').textContent = who; } $('line').innerHTML = [...text].map(c => `<i>${c === '<' ? '&lt;' : c}</i>`).join(''); $('more').className = ''; t.hidden = false; this.speaking = { who, done, n: 0, at: 0, text, el: [...$('line').children], voice: { Ember: 880, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 }[who] }; if (this.g.prefs.text === '0') this.reveal(); });
+    this.hint(null); return new Promise(done => { const t = $('talk'); t.className = (who ? '' : 'tale') + (this.g.high ? ' high' : ''); $('face').hidden = $('who').hidden = !who; if (who) { $('face').src = `portraits/${face}.webp`; $('who').textContent = who; } $('line').innerHTML = [...text].map(c => `<i>${c === '<' ? '&lt;' : c}</i>`).join(''); $('more').className = ''; t.hidden = false; this.speaking = { who, done, n: 0, at: 0, text, el: [...$('line').children], voice: { Ember: 880, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 }[who] }; if (this.g.prefs.text === '0') this.reveal(); });
   }
   reveal() { const s = this.speaking; s.el.forEach(e => { e.style.opacity = 1; }); s.n = s.text.length; $('more').className = 'on'; }
   next() { const s = this.speaking; if (!s || this.open) return; if (s.n < s.text.length) return this.reveal(); this.speaking = null; $('talk').hidden = true; s.done(); }

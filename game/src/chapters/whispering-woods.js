@@ -45,7 +45,7 @@ export const woods = {
     for (const q of this.leaves) { q.t += dt; if (q.t > 11 || !q.y) { q.t = 0; q.x = pathX(s + 4) + (Math.random() - .5) * 6; q.z = Z0 - s - 2 - Math.random() * 7; q.y = 3.4; } const y = q.y - q.t * .5, x = q.x + .4 * Math.sin(t * 1.3 + q.i), G = Math.max(WATER, height(x, q.z)); if (y > G) fx.dot(x, y, q.z, .028, 0x9fc48a, .7 * L, 0); else if (!q.fell && G === WATER && q.t > 1) { this.water.ring(x, q.z, .8, .004); q.fell = true; } if (q.t < .1) q.fell = false; }
     // Wet stones: every step sends a ring out.
     if (s > 16.8 && s < 26.4 && g.speed > .2) { this.splash = (this.splash || 0) + dt; if (this.splash > .42) { this.splash = 0; const side = Math.random() < .5 ? -1 : 1; this.water.ring(h.pos.x + side * .62, h.pos.z, .75, .005); } }
-    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; R.a = g.first ? { x: h.pos.x + sn * .10, y: h.pos.y + .40, z: h.pos.z + cs * .10 } : { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = g.pip.tail ? { x: g.pip.tail.x, y: g.pip.tail.y, z: g.pip.tail.z } : { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; R.low = pathY(s) + .03; R.update(t);
+    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; if (g.first) g.leash(R); else { R.a = { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.low = pathY(s) + .03; R.update(t);
     const near = 1 / (1 + Math.pow(Math.hypot(h.pos.x - this.foot[0], h.pos.z - this.foot[2]) / 6.5, 2)); g.sound.level.rain = 1.5 * near * (1 - .7 * this.dark); g.sound.level.wind = .30;
   },
   // A paw in the pool: rings, and drops.
