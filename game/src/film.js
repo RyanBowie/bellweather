@@ -17,7 +17,12 @@ export const FILMS = {
     { id: 'F2-02', secs: 6.5, move: M([1.02, 0, 0], [1.12, 0, 1]), lights: [[.51, .44, .035, .3]], wet: 0, music: 1 },
     { id: 'F2-03', secs: 4, move: M([1.08, -1.5, 0], [1.04, 1, 0]), lights: [[.69, .57, .17, .15]], music: 1 },
     { id: 'F2-04', secs: 6.2, move: M([1.02, 0, 0], [1.14, 2, 3]), lights: [[.5, .23, .11, .15]], music: 1, cue: s => setTimeout(() => s.sparkle(), 900) },
-    { id: 'F2-05', secs: 5, move: M([1.08, 0, 1], [1.02, 0, 0]), lights: [[.09, .36, .13, .5], [.2, .38, .1, .4], [.9, .36, .13, .5], [.8, .38, .1, .4]], music: 1, cue: s => [0, 1, 2].forEach(i => s.chime(i, i * .5, .05)) }] };
+    { id: 'F2-05', secs: 5, move: M([1.08, 0, 1], [1.02, 0, 0]), lights: [[.09, .36, .13, .5], [.2, .38, .1, .4], [.9, .36, .13, .5], [.8, .38, .1, .4]], music: 1, cue: s => [0, 1, 2].forEach(i => s.chime(i, i * .5, .05)) }],
+  other: [
+    { id: 'F3-01', secs: 5, move: M([1.04, 1, 0], [1.13, -2, -2]), lights: [[.56, .64, .2, .35], [.28, .57, .09, .15]], cue: s => { s.tone(523, { t: 1.1, d: 2.4, g: .03, wet: 1.6 }); s.tone(784, { t: 1.6, d: 2.4, g: .025, wet: 1.6 }); } },
+    { id: 'F3-02', secs: 5.5, move: M([1.03, 0, 0], [1.14, 0, 0]), lights: [[.52, .5, .2, .2]], cue: s => { s.sparkle(); setTimeout(() => s.sparkle(), 900); setTimeout(() => s.taps(.5), 3300); } },
+    { id: 'F3-03', secs: 4.4, move: M([1.14, 0, 0], [1.03, 0, 0]), lights: [[.5, .55, .24, .8]], cut: 1, cue: s => { s.hiss({ d: .5, f: 900, g: .10, q: .6, wet: .8 }); s.tone(330, { d: 1.2, g: .06, to: 150, wet: 1.2 }); } },
+    { id: 'F3-04', secs: 7, move: M([1.12, 0, 0], [1.02, 0, 0]), lights: [[.51, .5, .1, .2]], hush: true }] };
 // The last bridge painting, F2-06, is the title page of chapter 2.
 export function preload(name) { return Promise.all(FILMS[name].map(s => { const i = new Image(); i.src = `panels/${s.id}.webp`; s.img = i; i.alt = ''; return i.decode().catch(() => {}); })); }
 export async function playFilm(name, { sound, calm, isPaused, onLast }) {

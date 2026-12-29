@@ -27,7 +27,7 @@ export function skyfish(E, view, count, paper = false) {
   const mesh = new E.Fish(E.fishShape(false), new E.Shader({ uniforms: paper ? { ...view.u, clock: { value: 0 } } : view.u, vertexShader: shape, fragmentShader: paper ? swap(colour, 'gl_FragColor=', 'c=(part>2.5?vec3(.05,.025,.02):mix(vec3(1.,.25,.018),vec3(1.,.50,.10),smoothstep(-.3,.2,rest.y))*(.55+.95*abs(dot(normalize(N),normalize(vec3(.4,.7,.3)))))*(.86+.2*step(.5,fract(rest.x*3.1+rest.y*2.))));gl_FragColor=') : colour, side: E.bothSides }), count); mesh.layers.set(1); mesh.frustumCulled = false; view.scene.add(mesh); return mesh;
 }
 export function makePip(E, view, fx) {
-  const mesh = skyfish(E, view, 1), body = new E.Group(), P = { pos: body.position, yaw: Math.PI, pitch: 0, roll: 0, light: 1, sparkle: 1, visible: true, last: null, carry: 0, dust: [] };
+  const mesh = skyfish(E, view, 1), body = new E.Group(), P = { mesh, pos: body.position, yaw: Math.PI, pitch: 0, roll: 0, light: 1, sparkle: 1, visible: true, last: null, carry: 0, dust: [] };
   P.update = (t, dt) => {
     mesh.visible = P.visible; const p = body.position, v = P.last ? Math.hypot(p.x - P.last.x, p.y - P.last.y, p.z - P.last.z) / Math.max(dt, .001) : 0; P.last = p.clone();
     // The skyfish model faces +x; baby Pip is shorter and rounder than his family.

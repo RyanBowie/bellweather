@@ -8,14 +8,14 @@ A walking storybook about a small cat and a lost baby skyfish.
 
 The wind has stopped, and Pip has fallen out of the sky. Walk him home as Bramble: hold **W** and follow the path. There are no quests, scores or timers. Painted story scenes join one chapter to the next, and every chapter has its own map.
 
-**Chapters 1 and 2 are playable.** The full story is in [docs/SCRIPT.md](docs/SCRIPT.md).
+**Chapters 1 to 3 are playable.** The full story is in [docs/SCRIPT.md](docs/SCRIPT.md).
 
 | Chapter | Map | State |
 | --- | --- | --- |
 | 1. Firefly Lane | Rainy lantern-lit street | Playable |
 | 2. Lantern Market | Crowded, steaming night market | Playable |
-| 3. Sleeping Canal | Still teal water, by boat | Next |
-| 4. Whispering Woods | Moonlit forest and waterfalls | Written |
+| 3. Sleeping Canal | Still teal water in the mist, by boat | Playable |
+| 4. Whispering Woods | Moonlit forest and waterfalls | Next |
 | 5. Mountain Bathhouse | Steam, cedar and gold light | Written |
 | 6. Silent Peaks | Deep snow | Written |
 | 7. Shrine Above the Clouds | Dawn above a sea of cloud | Written |
