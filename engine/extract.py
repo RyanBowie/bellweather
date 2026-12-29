@@ -27,7 +27,7 @@ b = code.index('requestAnimationFrame(()=>I6().catch(mu));')
 code = code[:a] + r'''
 window.Bellweather = {
   Shapes: Ye, Group: wn, Fish: Po, fishShape: t6, Shader: ge, fishVertex: e6, fishFragment: n6, bothSides: sn, sparks: p6, vec: nt, Hero: Bo, Cat: Bh,
-  Geometry: gn, Attribute: an, Mesh: Be, Hero: Bo,
+  Geometry: gn, Attribute: an, Mesh: Be, Many: to, Per: us,
   // The original building kit, for new maps. Each takes a pen first; positions are metres.
   kit: { textures: Gt, prints: dt, seed: Zo, rand: pt, pick: tn, shade: Kt, lantern: ln, pot: fi, tree: hi, crate: hn, barrel: lo, house: cb, bush: Gn, bicycle: U0, bridge: Dp, ground: bi, steps: Ka,
     table: ec, bowl: Rh, parasol: L0, fruitCart: $0, basket: D8, fruit: xp, fishCrates: X8, cloth: Ho, flag: jr, window: ei, cushion: pp, rope: Un, steam: mp, shrineGate: w0, archBridge: U1, teddyFish: u6, stake: Nr, vending: G0, plant: I0, blossom: is, maple: Wi, reeds: Gn,

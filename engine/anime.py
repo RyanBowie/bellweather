@@ -80,7 +80,7 @@ t.setAttribute("pigment",new an(u,4)),Y0(i,t,e,n,"BASE");''')
     # Light that spills.
     patch('  vec4 light=texture(bloom,at);\n  c=lens', '''  vec4 light=texture(bloom,at);
   c=lens''')
-    patch('c+=light.rgb*(.18+.115*rain);', 'c+=light.rgb*(.18+.115*rain+.22*anime);')
+    patch('c+=light.rgb*(.18+.115*rain);', 'c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival));')
     patch('vec3 glow=s*max(0.,l-.89)/max(l,.01);', 'vec3 glow=s*max(0.,l-mix(.89,.50,anime))/max(l,.01);')
     patch('uniform vec2 sunUV,inv;\nuniform float facing;\nvoid main(){', 'uniform vec2 sunUV,inv;\nuniform float facing,anime;\nvoid main(){')
     patch('(...q)=>{L(...q);pot(q[0],!e,rt)}', f'(...q)=>{{L(...q);{look}||pot(q[0],!e,rt)}}')
@@ -123,3 +123,24 @@ t.setAttribute("pigment",new an(u,4)),Y0(i,t,e,n,"BASE");''')
     patch('  vec3 dusk=vec3(.066,.114,.236)+vec3(.131,.203,.356)*nl;', '  vec3 dusk=vec3(.066,.114,.236)+vec3(.131,.203,.356)*nl;\n  if(anime>0.){day=vec3(.50,.66,.86)+vec3(1.45,1.32,1.02)*smoothstep(.02,.22,nl);dusk*=1.5;float g=step(.02,paint.g-paint.b);paint=mix(paint,paint*vec3(.80,1.22,.80),g*(1.-festival));}')
     patch('  air=mix(air,vec3(.047,.108,.248),festival);', '  if(anime>0.)air=vec3(.36,.72,.98);\n  air=mix(air,vec3(.047,.108,.248),festival);')
     patch('smoothstep(12.,46.,d)*(1.-festival+.27*blueHour);', 'smoothstep(12.,46.,d)*(1.-festival+.27*blueHour)*(1.-anime*step(blueHour,0.));')
+
+    # Meadow: the ground and every blade on it share one colour and one pattern of light through leaves.
+    patch('vec3 haze(vec3 c, vec3 p){\n  vec3 path', """float dapple(vec3 p){vec2 q=p.xz+.10*sin(clock*.5+p.zx*.7);float a=sin(q.x*1.10+sin(q.y*.83)*1.7)+sin(q.y*1.31+sin(q.x*.61+2.)*1.9)+.7*sin(q.x*2.7-q.y*2.1+sin(q.y*1.9)*1.2);return smoothstep(-.55,.45,a);}
+vec3 turf(vec3 p){float a=.5+.5*sin(p.x*.7+sin(p.z*.9)*1.6),b=.5+.5*sin(p.z*1.7+p.x*1.3+sin(p.x*2.3)*1.3);return mix(vec3(.050,.215,.030),vec3(.135,.40,.040),.55*a+.45*b);}
+vec3 haze(vec3 c, vec3 p){\\n  vec3 path""")
+    patch('  if(anime>0.&&id!=-6.){\n', '  if(anime>0.&&id==9.&&wild>0.){N=normalize(mix(N,normalize(n)*(gl_FrontFacing?1.:-1.),.9));base=sqrt(turf(p)*mix(.36,.72,dapple(p)));spec=0.;}\n  else if(anime>0.&&id!=-6.){\n')
+    # Whiskers as they are drawn: four a side, two above each eye, one clean tapering stroke each.
+    patch('function Gp(i,t){let e=co(9027),n=[];for(let{side:s,x:o,y:a,row:r,col:c}of ic){', f'function Gp(i,t){{let e=co(9027),n=[],wk={look};for(let{{side:s,x:o,y:a,row:r,col:c}}of ic){{if(wk&&c!==3)continue;')
+    patch('n.push({curve:new gr(l,p,x,m),width:.00132+e()*.00108,color:e()<.118&&c>1?ve(92,76,59):ve(255,251,236),opacity:.723+.277*e(),segments:24})', 'if(wk){o=.175+.022*(r===1||r===2);a=-.165-.052*r;l=$e(s*o,a,Gr(o,a)+.002);let q=.50+.06*(r===1||r===2),D=[.13,.045,-.045,-.135][r],B=$e(s*(Re(o)+q),a+D+.01,l.z-.36);n.push({curve:new gr(l,$e(s*(Re(o)+q*.36),a+D*.42+.030,l.z-.015),$e(s*(Re(o)+q*.74),a+D*.82+.032,l.z-.14),B),width:.0056,color:ve(255,250,240),opacity:1,segments:30});continue}n.push({curve:new gr(l,p,x,m),width:.00132+e()*.00108,color:e()<.118&&c>1?ve(92,76,59):ve(255,251,236),opacity:.723+.277*e(),segments:24})')
+    patch('for(let s of[-1,1])for(let o=0;o<8;o++){let a=.222+e()*.177', 'for(let s of[-1,1])for(let o=0;o<8;o++){if(wk){if(o>1)break;let c=$e(s*(.245+.055*o),.225,Gr(.245+.055*o,.225));n.push({curve:new Ma(c,c.clone().add($e(s*.045,.13,.05)),c.clone().add($e(s*(.13+.05*o),.25-.02*o,-.02))),width:.0046,color:ve(255,250,240),opacity:.9,segments:16});continue}let a=.222+e()*.177')
+    # Clouds built of round heads, each one lit on its own.
+    a=CLOUDS.index('float puffs('); b=CLOUDS.index('float bank('); patch(CLOUDS[a:b], CLOUDS[a:b]+"""vec3 heads(vec2 p){vec2 s=vec2(0.);float w=0.,z=0.;vec2 c=floor(p);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=c+vec2(float(x),float(y)),q=p-o-vec2(hash(o+3.1),hash(o+9.7));float r=.55+.45*hash(o+21.),m=1.-dot(q,q)/(r*r);if(m>0.){float k=exp(m*9.)-1.;s+=q/r*k;w+=k;z=max(z,m);}}return vec3(s/(w+1e-3),1.-z);}
+""")
+    patch('float glow=h-bank(q+to),up=smoothstep(-.06,.10,glow+.02),crest=smoothstep(.05,.15,glow);', """vec2 L=normalize(to);vec3 h1=heads(q*vec2(6.5,8.)),h2=heads(q*vec2(14.,17.)+4.),h3=heads(q*vec2(31.,37.)+8.);float glow=(h-bank(q+to))*2.2+dot(h1.xy,L)*.46+dot(h2.xy,L)*.32+dot(h3.xy,L)*.10-.10+.75*max(0.,q.y);h+=.075*(1.-h1.z)+.040*(1.-h2.z)+.018*(1.-h3.z)-.150-.42*max(0.,q.y-.10)-.22*smoothstep(.2,1.,sin(q.x*2.3+1.1));if(h<=.12)return sky;
+  float up=smoothstep(-.16,.02,glow),crest=smoothstep(.10,.24,glow);""")
+
+    # Whatever mist lies in the woods by day is thin and blue.
+    patch('if(wild>0.)m*=1.-.78*smoothstep(38.,70.,d);', 'if(wild>0.)m*=1.-.78*smoothstep(38.,70.,d);if(anime>0.){air=mix(vec3(.34,.74,.98),air,festival);m*=mix(.42,1.,festival);}')
+    patch('c=mix(c,vec3(.045,.105,.19),.60*exp(-max(0.,dir.y)*3.2));', 'if(anime<.5||festival>.5)c=mix(c,vec3(.045,.105,.19),.60*exp(-max(0.,dir.y)*3.2));')
+    patch('if(wild>0.){c=mix(c,max(c.b,', 'if(wild>0.){if(anime<.5||festival>.5)c=mix(c,max(c.b,')
+    patch('if(mist>0.)c=mix(c,mix(vec3(.082,.180,.186)', 'if(mist>0.&&(anime<.5||festival>.5))c=mix(c,mix(vec3(.082,.180,.186)')

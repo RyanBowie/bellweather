@@ -43,6 +43,7 @@ Then open http://127.0.0.1:5210. `npm run build` writes the finished game to `pl
 - `engine/bellweather.html` is the last roaming release, unchanged. `engine/extract.py` takes its renderer, town, baked light, cats and sounds, and leaves out the old menus and quests.
 - `engine/realism.py` holds the realism patches: hair lit strand by strand, lamplight with a direction, surface roughness, deeper contact shadow and a calmer grade.
 - `engine/anime.py` is the look the game wears: flat coats in two tones with a drawn line, simplified painted scenery, tall clouds and soft glow. `engine/painted.py` holds the bigger eyes it builds on, and an earlier gouache look (`?look=painted`). `?dev=1&time=day` shows any map by daylight.
+- `game/src/foliage.js` grows the greenery: `makeGrass` blade by blade, `makeLeaves` for crowns, bushes and blossom. Whispering Woods is the first map to use it.
 - `tools/cat/` makes the cats. `rest.mjs` exports the original rest shapes, `sculpt.py` reshapes and grooms them in Blender, and the result is `game/public/cat.bin`. Every cat shares the sculpt; each keeps its own markings.
 - `tools/world/textures.py` makes the surfaces in `game/public/surfaces/` (wood, plaster, stone, tile, bark, moss, cloth, metal).
 - `game/src/engine.js` starts that engine and adds Pip.

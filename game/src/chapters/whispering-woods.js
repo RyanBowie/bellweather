@@ -1,4 +1,5 @@
-import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, WATER, Z0, END } from './whispering-woods-map.js';
+import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, LOBES, GRASS, WATER, Z0, END } from './whispering-woods-map.js';
+import { makeGrass, makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
 import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
 // Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
@@ -9,6 +10,7 @@ export const woods = {
   floor: s => pathY(s), gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; view.scene.traverse(o => { if (o.name === 'Outer islands') o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view);
+    this.grass = makeGrass(E, view, GRASS); makeLeaves(E, view, LOBES);
     // The falls: a wide sheet over a narrower, quicker one, and what runs down either side.
     const F = FALL, drop = (off, w, b0, b1) => (u, v) => cliff(off + (u - .5) * w * (1 + .30 * v), F.top - 1.0 + .08 * Math.sin(u * 9) * (1 - v) - (F.top - 1.0 - WATER) * v * v * .35 - (F.top - 1.0 - WATER) * v * .65, b0 + (b1 - b0) * Math.sqrt(v) + .05 * Math.sin(u * 11 + v * 3));
     makeFall(E, view, drop(0, F.w * .8, .30, .92), { width: F.w, height: 6, speed: 3.0, nu: 18, nv: 34, glow: .05 }); makeFall(E, view, drop(.05, F.w * .5, .42, 1.12), { width: F.w * .6, height: 6, speed: 3.6, nu: 14, nv: 34, glow: .09, alpha: .6 }); makeFall(E, view, drop(-1.25, .30, .30, .72), { width: .3, height: 6, speed: 2.6, nu: 6, nv: 30, alpha: .6 }); makeFall(E, view, drop(1.5, .22, .3, .70), { width: .22, height: 6, speed: 2.5, nu: 6, nv: 30, alpha: .55 });
@@ -22,6 +24,7 @@ export const woods = {
     if (!this.seen) { this.seen = true; g.pip.mesh.layers.enable(5); } const fx = this.fx, U = this.view.u, P = g.pip.pos, h = g.hero, k = 1 - Math.exp(-dt * 1.5);
     this.dark += (this.darkTo - this.dark) * k; U.gloom.value.set(P.x, P.y, P.z, this.dark); { const a = Math.max(0, 1 - this.dark * 1.6); this.black.dark.value = a; this.black.visible = a > .01 && s < 36; } this.puff += ((this.puffTo || 0) - this.puff) * (1 - Math.exp(-dt * (this.puffTo ? 14 : .9))); U.puff.value = this.puff;
     g.pip.ground = pathY(s) + .20; g.pip.pool = .05; for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null);
+    this.grass.update(g.eye);
     // Eyes, watching. They blink out as you come near enough to see what they are.
     const L = 1 - this.dark; for (const e of EYES) { const d = Math.hypot(e.x - g.eye.x, e.z - g.eye.z), b = Math.sin(t * .9 + e.x * 7) > .965 ? .1 : 1, a = smooth(d, 3, 9) * b * L; for (const q of [-.12, .12]) fx.dot(e.x + q * e.k, e.y, e.z + .04, .34 * e.k, 0x54ecd2, .16 * L + .22 * a, 0); }
     for (const q of this.spores) { const z = g.eye.z - ((q.z + t * .05) % 14) - .5, x = g.eye.x + q.x + .5 * Math.sin(t * .23 + q.p), y = pathY(s) + .15 + ((q.y + t * .035) % 2.6); fx.dot(x, y, z, q.r, q.p % 3 < 1 ? 0xbfe4ff : 0x6fe8d4, (.35 + .3 * Math.sin(t * 1.3 + q.p)) * L, 0); }
