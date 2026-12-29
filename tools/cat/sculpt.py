@@ -51,7 +51,7 @@ def tail(P):
     x, y, z = P.T.copy(); u = z / 3.07; k = 1.16 - .52 * ss(0, .95, u) + .20 * ss(.10, 0, u); return np.stack([x * k, y * k, z], 1)
 def head(P):
     x, y, z = P.T.copy(); s = np.sign(x); a = np.abs(x)
-    eye = np.hypot((a - .271) / .205, (y - .038) / .150); keep = ss(1.0, 1.55, eye)              # eyes, nose and mouth sit on this surface
+    eye = np.hypot((a - .271) / .215, (y - .038) / .195); keep = ss(1.0, 1.55, eye)              # eyes, nose and mouth sit on this surface
     keep = keep * (1 - bell(a / .13, (y + .22) / .13) * ss(.3, .5, z)); mouth = 1 - bell(a / .30, (y + .37) / .05) * ss(.3, .5, z); f = keep * mouth
     x = x + s * .045 * bell((a - .50) / .16, (y + .16) / .16) * ss(-.35, .10, z) * f            # cheeks
     x = x - s * .055 * bell((y + .42) / .13) * ss(.2, .45, a) * f                               # a finer jaw

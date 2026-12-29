@@ -156,9 +156,12 @@ patch('vec3 shaft=strand+n*fiber.x;', '''vec3 shaft=strand+n*fiber.x;
       shaft=mix(shaft,n*length(shaft)*1.9+shaft*.5,puff*smoothstep(0.,.22,u));
     #endif
     #endif''')
-import realism
+import realism, painted, anime
 realism.cats(patch)
 realism.world(patch)
+painted.cats(patch, lambda: code)
+painted.world(patch)
+anime.patches(patch)
 out = root / 'game/public/engine.js'
 out.write_text(code, encoding='utf8')
 print(f'{out.relative_to(root)}  {out.stat().st_size / 2**20:.1f} MB')

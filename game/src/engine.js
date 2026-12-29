@@ -46,6 +46,12 @@ export function skyfish(E, view, count, paper = false) {
     if(part>1.5)warm=mix(vec3(1.,.15,.01),vec3(1.,.47,.15),smoothstep(.1,1.,st.y));
     c=warm*(.72+.52*shade)+vec3(1.,.40,.08)*edge*.5;c+=vec3(1.,.25,.10)*.18*smoothstep(.13,.03,length(rest.xy-vec2(.52,-.07)))*step(part,1.5);
   }
+  if(part<=2.5){
+    // Pip in gouache: a few flat oranges with brushed borders, light on top.
+    vec2 b=rest.xy*vec2(13.,17.)+rest.z*7.;float rag=sin(b.x+sin(b.y*1.3)*2.)*sin(b.y*.9+sin(b.x*.7)*1.7),h=rest.y+.055*rag+.10*sin(rest.x*5.),up=dot(normalize(N),vec3(0.,1.,0.))+.25*rag;
+    vec3 k=mix(vec3(1.,.46,.13),mix(vec3(1.,.20,.012),vec3(.80,.10,.008),step(.13,h)),step(-.12,h));k=mix(k,vec3(1.,.62,.20),step(.75,up)*step(part,1.5));if(part>1.5)k=mix(vec3(.92,.15,.01),vec3(1.,.42,.08),step(.45+.12*rag,st.y));
+    c=k*(.98+.16*step(0.,rag))+k*step(.72,edge)*.35;
+  }
   gl_FragColor=vec4(haze(c,p),1.);`);
   const mesh = new E.Fish(E.fishShape(false), new E.Shader({ uniforms: paper ? { ...view.u, clock: { value: 0 } } : view.u, vertexShader: shape, fragmentShader: paper ? swap(colour, 'gl_FragColor=', 'c=(part>2.5?vec3(.05,.025,.02):mix(vec3(1.,.25,.018),vec3(1.,.50,.10),smoothstep(-.3,.2,rest.y))*(.55+.95*abs(dot(normalize(N),normalize(vec3(.4,.7,.3)))))*(.86+.2*step(.5,fract(rest.x*3.1+rest.y*2.))));gl_FragColor=') : colour, side: E.bothSides }), count); mesh.layers.set(1); mesh.frustumCulled = false; view.scene.add(mesh); return mesh;
 }
