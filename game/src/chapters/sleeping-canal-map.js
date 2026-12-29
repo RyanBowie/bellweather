@@ -70,3 +70,9 @@ export function buildBoat(E, pen) {
   pen.rod([.72, .1, 4.4], [1.35, 1.9, 5.6], .028, RAIL, T.wood, .03, 8); pen.at(1.02, -.55, 3.75, 0, .5).box(0, 0, 0, .2, .9, .035, RAIL, T.wood); pen.rod([.72, .1, 4.4], [1.0, -.3, 3.86], .028, RAIL, T.wood, .03, 8);
   return { half: x => half(x / L), length: L };
 }
+// The cargo hatch: a low planked box amidships, just tall enough for a small cat to see over a bigger one.
+export function hatch(E, pen) {
+  const K = E.kit, T = K.textures, H = .30, z0 = -2.80, z1 = -.70, n = 9, w = 1.30; for (let i = 0; i < n; i++) { const d = (z1 - z0) / n; pen.box(0, H - .025, z0 + d * (i + .5), w, .05, d - .010, K.shade(0xa8805c, .88 + .2 * ((i * 5) % 4) / 4), T.wood); }
+  for (const s of [-1, 1]) { pen.box(s * (w / 2 - .03), H / 2 - .02, (z0 + z1) / 2, .05, H - .05, z1 - z0 - .06, 0x6e4e3a, T.boards); pen.box(0, H / 2 - .02, s > 0 ? z1 - .05 : z0 + .05, w - .08, H - .05, .05, 0x6e4e3a, T.boards); pen.box(s * (w / 2 + .004), H - .03, (z0 + z1) / 2, .03, .07, z1 - z0 + .03, 0xa8392f, T.wood); for (const z of [z0 + .18, z1 - .18]) { pen.box(s * (w / 2 + .012), H - .09, z, .025, .16, .09, 0x8a7a58, T.metal); pen.at(s * (w / 2 + .034), H - .14, z, Math.PI / 2).ring(0, 0, 0, .045, .010, 0x8a7a58, T.metal, 14); } }
+  return pen;
+}
