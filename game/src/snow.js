@@ -1,14 +1,14 @@
 // Deep snow that keeps pawprints, flakes on the wind, a drift with a light in it, and clouds seen from above.
 const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-const NOISE = 'float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.28+vn(p*4.1+3.7)*.15+vn(p*8.3)*.07;}';
-const LIT = `
+export const NOISE = 'float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.28+vn(p*4.1+3.7)*.15+vn(p*8.3)*.07;}';
+export const LIT = `
   // Snow in two tones: warm where the sun is, sky-blue where it isn't, and a fold of violet between.
   vec3 snowlit(vec3 P,vec3 N,float hollow){
     float s=dot(N,sun),k=smoothstep(-.02,.16,s)*visibility(P,N);vec3 shade=mix(vec3(.36,.50,.84),vec3(.44,.40,.72),dawn),light=mix(vec3(.90,.93,1.0),vec3(1.10,.84,.74),dawn);
     vec3 c=mix(shade*(.80+.30*N.y),light,k);c=mix(c,vec3(.72,.66,.98),(1.-abs(k*2.-1.))*.35);c*=1.-hollow*mix(.42,.30,k);
     vec2 g=floor(P.xz*42.);float t=h2(g);c+=vec3(1.,.98,.92)*step(.9965,t)*pow(max(0.,sin(t*900.+dot(normalize(cameraPosition-P),vec3(37.,21.,29.)))),8.)*k*.9*smoothstep(9.,2.,length(cameraPosition-P));
     return c+lamps(radiance(P+N*.1))*.5;}`;
-const mesh = (E, view, g, uniforms, vertexShader, fragmentShader, more = {}) => { const m = new E.Mesh(g, new E.Shader({ uniforms: { ...view.u, ...uniforms }, side: E.bothSides, vertexShader, fragmentShader: E.common + NOISE + fragmentShader, ...more })); m.frustumCulled = false; m.layers.set(1); view.scene.add(m); return m; };
+export const mesh = (E, view, g, uniforms, vertexShader, fragmentShader, more = {}) => { const m = new E.Mesh(g, new E.Shader({ uniforms: { ...view.u, ...uniforms }, side: E.bothSides, vertexShader, fragmentShader: E.common + NOISE + fragmentShader, ...more })); m.frustumCulled = false; m.layers.set(1); view.scene.add(m); return m; };
 const geo = (E, sets, ix) => { const g = new E.Geometry(); for (const [k, a, n] of sets) g.setAttribute(k, new E.Attribute(new Float32Array(a), n)); if (ix) g.setIndex(ix); return g; };
 // height(x, z) is the top of the snow. The trail runs along the path: to(x, z) gives [u, s].
 export function makeSnow(E, view, { height, place, end, z0, z1, wide = 34 }) {
@@ -23,8 +23,13 @@ export function makeSnow(E, view, { height, place, end, z0, z1, wide = 34 }) {
     void main(){vec3 n=normalize(N);float d=length(P-cameraPosition),near=smoothstep(26.,5.,d);
       // Ripples the wind leaves, then the prints pressed through them.
       vec2 q=P.xz;float w=.5+.5*sin(q.x*2.1+q.y*5.2+fbm(q*.6)*7.);vec2 r=vec2(vn(q*9.)-.5,vn(q*9.+31.)-.5)*.10+vec2(.22,.48)*(w-.5)*.20*smoothstep(.35,.7,fbm(q*.23));
-      float e=.016,h=dent(L),gx=dent(L+vec2(e,0.))-dent(L-vec2(e,0.)),gy=dent(L+vec2(0.,e*2.))-dent(L-vec2(0.,e*2.));vec2 g=vec2(gx,-gy*.5)*2.4*near;n=normalize(n+vec3(r.x*near+g.x,0.,r.y*near+g.y));
-      vec3 c=snowlit(P,n,h*.75*near);
+      float e=.016,h=dent(L),gx=dent(L+vec2(e,0.))-dent(L-vec2(e,0.)),gy=dent(L+vec2(0.,e*2.))-dent(L-vec2(0.,e*2.));vec2 g=vec2(gx,-gy*.5)*2.4*near;// Wind-carved ridges, deep enough to throw their own shade.
+      float mid=smoothstep(40.,6.,d),steep=smoothstep(.80,.60,normalize(N).y);vec2 z=vec2(q.x*.85+q.y*.30,q.y*2.3-q.x*.75);float e2=.05,m=fbm(q*.31),amt=smoothstep(.36,.62,m)*(1.-steep);
+      #define RIDGE(v) (pow(1.-abs(2.*vn((v)+.9*vn((v)*.6+3.)) -1.),1.6)+.35*vn((v)*3.1))
+      float c0=RIDGE(z),cx=RIDGE(z+vec2(.85,-.75)*e2)-c0,cz=RIDGE(z+vec2(.30,2.3)*e2)-c0;n=normalize(n+vec3(r.x*near+g.x-cx*1.5*amt*mid,0.,r.y*near+g.y-cz*1.5*amt*mid));
+      vec3 c=snowlit(P,n,h*.75*near);c*=mix(1.,.90+.13*c0,amt*mid);c=mix(c,c*vec3(.86,.92,1.03),(1.-smoothstep(.25,.55,m))*.55);
+      // Where it is too steep for snow to lie, the mountain shows, with snow on its ledges.
+      if(steep>.01){float b=P.y*.62+2.4*fbm(q*.21+P.y*.05)+.8*vn(q*.9),band=fract(b),ledge=smoothstep(.50,.80,fbm(vec2(q.x*.55-q.y*.4,P.y*1.1+q.y*.3))+.35*smoothstep(.62,.86,band)+.18*(1.-steep)),crack=smoothstep(.10,.02,abs(vn(vec2(q.x+q.y,P.y*.6)*1.7)-.5));vec3 rk=mix(vec3(.13,.17,.29),vec3(.27,.32,.47),vn(vec2(b*.7,(q.x-q.y)*.8)));rk*=mix(.66,1.25,smoothstep(-.1,.25,dot(n,sun))*visibility(P,n));rk*=mix(vec3(1.),vec3(1.22,.96,1.02),dawn)*(1.-.45*crack);c=mix(c,mix(rk,c,ledge),steep);}
       vec2 b=P.xz-catAt.xz,f=vec2(sin(catAngle),cos(catAngle));float a=dot(b,f),s=dot(b,vec2(f.y,-f.x));c*=1.-.40*exp(-(a*a*7.+s*s*26.))*smoothstep(.9,.0,abs(P.y-catAt.y))*vec3(1.,.86,.55);
       gl_FragColor=vec4(haze(c,P),1.);}`); m.layers.enable(3);
   let dirty = false, last = [[9, 9], [9, 9], [9, 9], [9, 9]]; const press = (x, z, R, k) => { near = Math.max(0, line.findIndex(l => l[1] <= z)); const [u, s] = along(x, z), cx = (u / US + .5) * TW, cy = (s + 3) / (SS + 3) * TH, rx = R / US * TW, ry = R * 1.25 / (SS + 3) * TH, X = Math.ceil(rx * 1.7), Q = Math.ceil(ry * 1.7); for (let j = -Q; j <= Q; j++) for (let i = -X; i <= X; i++) { const px = Math.round(cx + i), py = Math.round(cy + j); if (px < 0 || py < 0 || px >= TW || py >= TH) continue; const d = Math.hypot((px - cx) / rx, (py - cy) / ry), v = d < 1 ? k * (1 - d * d * .35) : k * .65 * Math.max(0, 1 - (d - 1) * 2.4), o = (py * TW + px) * 4; if (v * 255 > data[o]) { data[o] = v * 255; dirty = true; } } };
