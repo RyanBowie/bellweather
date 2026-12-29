@@ -1,20 +1,24 @@
-import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, LOBES, GRASS, WATER, Z0, END } from './whispering-woods-map.js';
+import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, ROCKS, BUSHES, CLUSTERS, TREE_AT, pond, LOBES, GRASS, WATER, Z0, END } from './whispering-woods-map.js';
 import { makeGrass, makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
 import { SIT } from '../pose.js';
+import { blockedTrail } from '../quests/blocked-trail.js';
 import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
 // Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
-const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
+const pipJoy = g => { if (g.free) g.pip.sparkle = 2.4; }, smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
 export function place(s, u = 0, y = 0) { const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
 export const woods = {
   title: 'Whispering Woods', slopes: true, first: SCENE, end: END, place, spawn: [0, STOP, END], weather: 'night', boats, song: 'woods', reflect: true, quiet: 'dark', pace: .9, map: E => buildWoods(E),
-  floor: s => pathY(s), gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
+  // How far he may wander: wide in the wood, close at the pool's stones and the fallen tree, wide again in the clearing.
+  roam: { solid: [], ground: (x, z) => Math.max(height(x, z), WATER), width: s => { const w = .5 + 4.3 * smooth(s, -.5, 2.5) * (1 - smooth(s, 29.6, 31.8)) + 3.4 * smooth(s, 37, 40.5) * (1 - smooth(s, 44.4, 45.4)); return [-w, w]; }, wet: (s, u) => { const p = place(s, u); return Math.abs(u) > .55 && pond(p.x, p.z) > .45; } },
+  floor: (s, u = 0) => { const a = Math.abs(u); if (a < .45) return pathY(s); const p = place(s, u); return pathY(s) + (Math.max(height(p.x, p.z), WATER) - pathY(s)) * smooth(a, .45, .95); }, gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; view.scene.traverse(o => { if (['Outer islands', 'The north ravine', 'Floating market', 'Outer shore'].includes(o.name)) o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view);
     // Hardly any of the gold got through the leaves.
     this.trail = makeTrail(E, view, { place, from: -3, to: END + 5, per: 30, wide: .7, layers: [5], show: s => .16 + .42 * Math.pow(Math.max(0, Math.sin(s * .74)), 5) + .5 * smooth(s, 42, 47), ground: (x, z, s, u) => Math.abs(u) < .42 ? pathY(s) + .008 : Math.max(height(x, z), WATER) + .012 });
-    this.grass = makeGrass(E, view, GRASS); makeLeaves(E, view, LOBES);
+    this.roam.solid = [...TREE_AT.map(([x, z, r]) => [x, z, r * 1.7 + .22]), ...ROCKS.map(([x, z, k]) => [x, z, k * .92 + .18]), ...BUSHES.map(([x, z, k]) => [x, z, k * 1.25 + .16, 1])]; this.songs = [...CLUSTERS, ...EYES.map(e => [e.x, e.z, e.k * .8])].map(([x, z, k], i) => ({ x, z, k, y: height(x, z), n: [0, 3, 5, 7, 10, 12, 15][i % 7], lit: 0 }));
+    this.kit = kit; this.E = E; this.grass = makeGrass(E, view, GRASS); makeLeaves(E, view, LOBES);
     // The falls: a wide sheet over a narrower, quicker one, and what runs down either side.
     const F = FALL, drop = (off, w, b0, b1) => (u, v) => cliff(off + (u - .5) * w * (1 + .30 * v), F.top - 1.0 + .08 * Math.sin(u * 9) * (1 - v) - (F.top - 1.0 - WATER) * v * v * .35 - (F.top - 1.0 - WATER) * v * .65, b0 + (b1 - b0) * Math.sqrt(v) + .05 * Math.sin(u * 11 + v * 3));
     makeFall(E, view, drop(0, F.w * .8, .30, .92), { width: F.w, height: 6, speed: 3.0, nu: 18, nv: 34, glow: .05 }); makeFall(E, view, drop(.05, F.w * .5, .42, 1.12), { width: F.w * .6, height: 6, speed: 3.6, nu: 14, nv: 34, glow: .09, alpha: .6 }); makeFall(E, view, drop(-1.25, .30, .30, .72), { width: .3, height: 6, speed: 2.6, nu: 6, nv: 30, alpha: .6 }); makeFall(E, view, drop(1.5, .22, .3, .70), { width: .22, height: 6, speed: 2.5, nu: 6, nv: 30, alpha: .55 });
@@ -31,20 +35,25 @@ export const woods = {
     this.grass.update(g.eye);
     // Eyes, watching. They blink out as you come near enough to see what they are.
     const L = 1 - this.dark; for (const e of EYES) { const d = Math.hypot(e.x - g.eye.x, e.z - g.eye.z), b = Math.sin(t * .9 + e.x * 7) > .965 ? .1 : 1, a = smooth(d, 3, 9) * b * L; for (const q of [-.12, .12]) fx.dot(e.x + q * e.k, e.y, e.z + .04, .34 * e.k, 0x54ecd2, .16 * L + .22 * a, 0); }
+    // Come close to a patch of mushrooms and it lights up and gives one note. Each patch has its own.
+    g.quest?.update(t, dt, fx, g);
+    if (g.roams) for (const m of this.songs) { const d = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (d < .95 && !m.on && g.control) { m.on = true; m.lit = 1; m.at = t; g.sound.tone(392 * 2 ** (m.n / 12), { a: .01, d: 2.4, g: .040, wet: 1.8 }); g.sound.tone(784 * 2 ** (m.n / 12), { t: .05, a: .01, d: 1.6, g: .014, wet: 1.8 }); pipJoy(g); } if (d > 2.2) m.on = false; m.lit = Math.max(m.on ? .45 : 0, m.lit - dt * .5); if (m.lit > .01) { fx.dot(m.x, m.y + .22, m.z, .9 * m.k + .3, 0x54ecd2, .42 * m.lit, 0); const a = t - m.at; if (a < 2.6) for (let i = 0; i < 12; i++) { const w = i * 2.4, r = .12 + .30 * a * (.6 + i % 3 * .3); fx.dot(m.x + Math.cos(w + a) * r, m.y + .15 + a * (.35 + i % 4 * .10), m.z + Math.sin(w + a) * r, .024, i % 2 ? 0x9ffbe6 : 0xffe2a0, 1.3 * (1 - a / 2.6), 0); } } }
     for (const q of this.spores) { const z = g.eye.z - ((q.z + t * .05) % 14) - .5, x = g.eye.x + q.x + .5 * Math.sin(t * .23 + q.p), y = pathY(s) + .15 + ((q.y + t * .035) % 2.6); fx.dot(x, y, z, q.r, q.p % 3 < 1 ? 0xbfe4ff : 0x6fe8d4, (.35 + .3 * Math.sin(t * 1.3 + q.p)) * L, 0); }
     // Leaves come down now and then, and some land on the pool.
     for (const q of this.leaves) { q.t += dt; if (q.t > 11 || !q.y) { q.t = 0; q.x = pathX(s + 4) + (Math.random() - .5) * 6; q.z = Z0 - s - 2 - Math.random() * 7; q.y = 3.4; } const y = q.y - q.t * .5, x = q.x + .4 * Math.sin(t * 1.3 + q.i), G = Math.max(WATER, height(x, q.z)); if (y > G) fx.dot(x, y, q.z, .028, 0x9fc48a, .7 * L, 0); else if (!q.fell && G === WATER && q.t > 1) { this.water.ring(x, q.z, .8, .004); q.fell = true; } if (q.t < .1) q.fell = false; }
     // Wet stones: every step sends a ring out.
     if (s > 16.8 && s < 26.4 && g.speed > .2) { this.splash = (this.splash || 0) + dt; if (this.splash > .42) { this.splash = 0; const side = Math.random() < .5 ? -1 : 1; this.water.ring(h.pos.x + side * .62, h.pos.z, .75, .005); } }
-    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; R.low = pathY(s) + .03; R.update(t);
+    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; R.a = g.first ? { x: h.pos.x + sn * .10, y: h.pos.y + .40, z: h.pos.z + cs * .10 } : { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; R.low = pathY(s) + .03; R.update(t);
     const near = 1 / (1 + Math.pow(Math.hypot(h.pos.x - this.foot[0], h.pos.z - this.foot[2]) / 6.5, 2)); g.sound.level.rain = 1.5 * near * (1 - .7 * this.dark); g.sound.level.wind = .30;
   },
   async story(g, from) {
     const { ui, sound, pip, act } = g, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), Y = pathY, S = STOP, near = (ds, y, u = 0, look = 'cat') => () => ({ s: g.s + ds, u: g.u + u, y: Y(g.s) + y, look, near: 1 });
     sound.song = 'woods'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; g.lying = false; this.pace = .9; this.darkTo = this.dark = 0; this.puffTo = 0; act(null); g.goal = null;
     if (from < 10) {
-      g.shot = null; g.control = true; g.cap = S; g.follow(); const base = g.pipAt; g.pipAt = (t, dt) => { const q = base(t, dt); q.y += Y(Math.min(g.s + 2, S)); q.u *= .7; q.s = Math.min(q.s, S + .8); return q; };
-g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t => ({ s: g.s + .27, u: g.u + .17, y: Y(g.s) + .60 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }); sound.whoosh(.04, .25); pip.light = .55; await g.bark('Bramble. Eyes.', 3.0); await g.until(() => g.s > 6.4); g.pipAt = free; pip.light = 1; await g.wait(.6); await g.bark('I knew that.', 2.6); await g.until(() => g.s > 9.4); await g.bark('I’m not scared. Are you scared? You can say if you are.', 4.6); });
+      g.shot = null; g.control = true; g.cap = S; g.follow(); const base = g.pipAt; g.pipAt = (t, dt) => { const q = base(t, dt); if (g.first) { q.y += this.floor(q.s, q.u); q.s = Math.min(q.s, S + .8); return q; } q.y += Y(Math.min(g.s + 2, S)); q.u *= .7; q.s = Math.min(q.s, S + .8); return q; };
+g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t => g.first ? ({ s: g.s + .86 * Math.cos(g.look.x - .30), u: g.u - .86 * Math.sin(g.look.x - .30), y: this.floor(g.s, g.u) + .50 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }) : ({ s: g.s + .27, u: g.u + .17, y: Y(g.s) + .60 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }); sound.whoosh(.04, .25); pip.light = .55; await g.bark('Bramble. Eyes.', 3.0); await g.until(() => g.s > 6.4); g.pipAt = free; pip.light = 1; await g.wait(.6); await g.bark('I knew that.', 2.6); await g.until(() => g.s > (g.first ? 7.4 : 9.4)); if (!g.first || g.s < 9.4) await g.bark('I’m not scared. Are you scared? You can say if you are.', 4.6); });
+      if (g.first) { ui.hint(g.touch ? 'Hold the screen to walk, drag to look around' : 'Click, then move the mouse to look around. W A S D to walk'); g.until(() => g.s > 2.4 || g.t > 40).then(() => ui.hint(null)); }
+      if (g.first) { const Q = g.quest = blockedTrail(this.E, this.view, this.kit, this, { x: 3.8, z: 24.1, stop: 11.2, wall: 12.8, height }); Q.play(g, this.trail, S); }
       const crack = g.until(() => g.s > 15.2).then(async () => { sound.hiss({ d: .07, f: 1500, q: .7, g: .34 }); sound.hiss({ t: .07, d: .16, f: 620, q: .8, g: .26 }); sound.tap(0, .4); this.puffTo = 1; act({ yaw: .55, pitch: -.12 }); await g.wait(1.0); act({ yaw: -.5, pitch: -.05 }); await g.wait(.9); act(null); await g.bark('Bramble, there’s a big animal behind you! Oh. It’s your tail.', 5.2); });
       // However hard you push, he slows.
       g.until(() => { this.pace = .9 - .50 * smooth(g.s, 19, 30); return g.s >= S - .03; }); await g.until(() => g.s >= S - .03); await crack; let pushed = 0; await g.until(() => { if (g.axis() > .1) pushed += g.dt; return pushed > 1.5 || g.idle > 3.5; }); g.save(10);
@@ -62,12 +71,12 @@ g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t =>
       await g.until(() => g.s > 39.6); this.darkTo = 0; this.puffTo = 0; await g.until(() => { this.pace = .66 + .26 * smooth(g.s, 40, 42); return g.s >= END - .04; }); pip.light = 1; g.save(11);
     }
     {
-      const B = Y(END); g.s = END; this.darkTo = 0; this.puffTo = 0; g.control = false; g.free = false; g.pipAt = t => ({ s: END + .60, u: -.80, y: B + 1.34 + .05 * Math.sin(t * 2), look: 'side', side: -1 }); act({ yaw: .7, pitch: .05 }); g.shot = () => ({ eye: [END + 2.5, 1.25, B + 1.05], look: [END - .1, -1.75, B + .48], fov: 46, blur: 1.5 }); g.cut = true; await g.wait(2.6); pip.sparkle = 3; await say('They look like us!', 'pip-happy');
+      const B = Y(END); g.s = g.first ? END - 2.3 : END; g.u = 0; if (g.first) g.gazeAt = () => ({ s: END + .1, u: -2.4, y: B + .62 }); this.darkTo = 0; this.puffTo = 0; g.control = false; g.free = false; g.pipAt = t => g.first ? ({ s: END - .25, u: -1.25 + .5 * Math.sin(t * .9), y: B + 1.12 + .05 * Math.sin(t * 2), look: 'side', side: -1 }) : ({ s: END + .60, u: -.80, y: B + 1.34 + .05 * Math.sin(t * 2), look: 'side', side: -1 }); act({ yaw: .7, pitch: .05 }); g.shot = () => ({ eye: [END + 2.5, 1.25, B + 1.05], look: [END - .1, -1.75, B + .48], fov: 46, blur: 1.5 }); g.cut = true; await g.wait(2.6); pip.sparkle = 3; await say('They look like us!', 'pip-happy');
       // He sits at the end of the row, and Ember comes down on his back.
-      act({ yaw: .1, pitch: 0 }); await g.moveCat(END, 0, 0, .8); act(SIT); g.sit = true; await g.wait(1.6); g.pipAt = () => ({ s: END - .30, u: 0, y: B + 1.35, look: 'ahead', near: 1 }); await g.wait(1.3); g.shot = () => ({ eye: [END - 3.9, -1.75, B + 1.15], look: [END + 1.2, -1.55, B + .92], fov: 47 }); g.pipAt = () => ({ s: END - .235, u: 0, y: B + BACK, look: 'ahead', near: 1 }); pip.sparkle = .6; await g.wait(3.6); await say('I think people used to do this. Walk each other home.', 'pip');
-      g.shot = () => ({ eye: [END - 6.4, -1.75, B + 2.0], look: [END + 2, -1.5, B + 1.9], fov: 46 }); await g.wait(5.6); await g.fade(true); g.save(12);
+      act({ yaw: .1, pitch: 0 }); await g.moveCat(END, 0, 0, g.first ? 2.6 : .8); act(SIT); g.sit = true; await g.wait(1.6); g.pipAt = () => ({ s: END - .30, u: 0, y: B + 1.35, look: 'ahead', near: 1 }); await g.wait(1.3); if (g.first) g.gazeAt = () => ({ s: END + 1.6, u: -1.5, y: B + .72 }); g.shot = () => ({ eye: [END - 3.9, -1.75, B + 1.15], look: [END + 1.2, -1.55, B + .92], fov: 47 }); g.pipAt = () => g.first ? ({ s: END + .85, u: -.10, y: B + .60, look: 'ahead', near: 1 }) : ({ s: END - .235, u: 0, y: B + BACK, look: 'ahead', near: 1 }); pip.sparkle = .6; await g.wait(3.6); await say('I think people used to do this. Walk each other home.', 'pip');
+      if (g.first) g.gazeAt = () => ({ s: END + 9, u: -1.2, y: B + 2.6 }); g.shot = () => ({ eye: [END - 6.4, -1.75, B + 2.0], look: [END + 2, -1.5, B + 1.9], fov: 46 }); await g.wait(5.6); await g.fade(true); g.gazeAt = null; g.save(12);
     }
-    act(null); g.finish();
+    act(null); g.quest = null; g.finish();
   }
 };
 // Like the stone cats: haunches down, front legs straight, tail round the feet. Ember lies between his shoulders.
