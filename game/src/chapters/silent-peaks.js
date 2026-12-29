@@ -10,7 +10,7 @@ import { makeSnow, makeFlakes, makeDrift, makeCloudSea } from '../snow.js';
 const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, SCENE = 16, STOP = 30.8, FELL = [25.35, .95], NEAR = -2.33;
 export function place(s, u = 0, y = 0) { const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
 const ground = (s, u = 0) => { const p = place(s, u); return height(p.x, p.z) - SINK; }, Yh = ground(...HOLLOW);
-const WALL = 16.1, stands = s => s < 9.2 ? 2.7 : s < 15.2 ? 2.5 : 1.45, wide = s => { let w = 0; for (const d of [-.6, -.3, 0, .3, .6]) w += stands(s + d) / 5; return mix(w, 1.05, smooth(s, 33, 38)); };
+const WALL = 16.1, stands = s => s < 9.2 ? 2.7 : s < 15.2 ? 2.5 : 1.10, wide = s => { let w = 0; for (const d of [-.6, -.3, 0, .3, .6]) w += stands(s + d) / 5; return mix(w, 1.05, smooth(s, 33, 38)); };
 export const peaks = {
   roam: { space: false, stray: 2.0, sights: [], litter: [0xf4f8ff, 0xe6eefc, 0xffffff], leaves: () => true, solid: [], width: s => [-wide(s), wide(s)], ground: (x, z) => height(x, z) - SINK, surface: s => s > 54.4 ? 'stone' : 'snow' },
   bat(g, p) { if (p.y < g.fy + .42) { this.dig({ x: p.x, y: g.fy + .05, z: p.z }, 9); g.sound.scoop(.45); } },

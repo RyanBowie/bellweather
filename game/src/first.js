@@ -60,8 +60,8 @@ export const FirstPerson = {
   },
   // Between walks he looks at whoever is talking, or wherever the scene points him.
   gazing(eye, dt) {
-    const n = this.ch.place(this.s), P = this.pip.pos, G = this.gazeAt?.(), who = this.ui.speaking && this.speaker?.(this.ui.speaking.who); let t = G ? (G.x !== undefined ? G : xyz(this.ch.place(G.s, G.u, G.y))) : who || P, d = Math.hypot(t.x - eye.x, t.z - eye.z); if (!G && !who && (d < .45 || !this.pip.visible)) { t = xyz(this.ch.place(this.s + 5, this.u * .5, eye.y)); d = 5; }
-    this.sees = Math.hypot(t.x - eye.x, t.y - eye.y, t.z - eye.z); const yaw = Math.atan2(-(t.x - eye.x), -(t.z - eye.z)) - n.a, k = this.cut ? 99 : (G?.k ?? 3.0); this.look.x = turnTo(this.look.x, yaw, k, dt); this.look.y = ease(this.look.y, clamp(-Math.atan2(t.y - eye.y, d) * (G ? 1 : .85), -1.1, 1.36), k, dt);
+    const n = this.ch.place(this.s), O = this.pip.pos, B = this.home, P = B && this.pipAt && this.pip.visible ? { x: B.x + (O.x - B.x) * .22, y: B.y + (O.y - B.y) * .22, z: B.z + (O.z - B.z) * .22 } : O, G = this.gazeAt?.(), who = this.ui.speaking && this.speaker?.(this.ui.speaking.who); let t = G ? (G.x !== undefined ? G : xyz(this.ch.place(G.s, G.u, G.y))) : who || P, d = Math.hypot(t.x - eye.x, t.z - eye.z); if (!G && !who && (d < .45 || !this.pip.visible)) { t = xyz(this.ch.place(this.s + 5, this.u * .5, eye.y)); d = 5; }
+    this.sees = Math.hypot(t.x - eye.x, t.y - eye.y, t.z - eye.z); const yaw = Math.atan2(-(t.x - eye.x), -(t.z - eye.z)) - n.a, k = this.cut ? 99 : (G?.k ?? 3.0); this.look.x = turnTo(this.look.x, yaw, k, dt); this.clear_ = ease(this.clear_ || 0, this.ui.speaking && !G ? (this.high ? -.13 : .17) : 0, 2.4, dt); this.look.y = ease(this.look.y, clamp(-Math.atan2(t.y - eye.y, d) * (G ? 1 : .85) + this.clear_, -1.1, 1.36), k, dt);
   },
   eyes(dt) {
     const s = this.s, u = this.u, p = this.ch.place(s, u), sit = this.goal?.sit ? 1 : 0, calm = this.prefs.calm ? 0 : 1; if (this.fy === undefined || this.cut) { this.fy = this.footing_(p.x, p.z, this.perched ?? (this.ch.floor?.(s, u) || 0), s, u); this.vy = 0; this.air = false; }

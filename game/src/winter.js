@@ -18,7 +18,7 @@ function pines(E, view, list, far) {
       c*=mix(.62,1.,visibility(P,n))*mix(vec3(1.),vec3(1.25,.95,1.05),dawn);c=mix(c,vec3(.80,.88,1.),(1.-under)*.55*smoothstep(.62,.70,vn(P.xz*22.+P.y*9.))*smoothstep(.3,.9,n.y));gl_FragColor=vec4(haze(c,P),1.);}`);
   const s = mesh(E, view, many(), {}, `${shape}${NOISE}void main(){vec2 q=position.xy;float body=(1.-q.x*q.x)*smoothstep(0.,.16,q.y)*smoothstep(1.02,.80,q.y),lump=.55+.75*vn(vec2(q.y*4.+how.w*31.,q.x*1.3+how.w*7.));vec2 r=vec2(q.x*.66,q.y);P=bough(r,how.y*.115*body*lump-.012);${varies}Q=r;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`, `varying vec3 P,N;varying vec2 Q;varying float S,LEN;${LIT}
     void main(){float g=vn(vec2(Q.y*5.+S*31.,Q.x*3.+S*7.))*.7+vn(vec2(Q.y*13.+S*17.,Q.x*9.))*.3;if(g<.36+.30*smoothstep(.70,1.,Q.y)-.10*smoothstep(.5,.1,abs(Q.x)))discard;vec3 f=normalize(cross(dFdx(P),dFdy(P)));f*=sign(dot(f,cameraPosition-P));vec3 n=normalize(mix(normalize(N),f,.35)+vec3(vn(P.xz*17.)-.5,0.,vn(P.xz*17.+4.)-.5)*.25);if(dot(normalize(cameraPosition-P),normalize(N))<-.05)gl_FragColor=vec4(haze(vec3(.30,.40,.66),P),1.);else gl_FragColor=vec4(haze(snowlit(P,n,0.),P),1.);}`);
-  for (const o of [m, s]) { o.layers.enable(3); o.layers.enable(7); }
+  for (const o of [m, s]) { if (!far) o.layers.enable(3); o.layers.enable(7); }
 }
 // Ice: pale where it is thin, deep blue where it isn't, with threads of light in it. f(u, v) per piece.
 export function makeIce(E, view, parts) {

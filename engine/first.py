@@ -9,3 +9,5 @@ void main(){
     patch('gl_Position=projectionMatrix*c;\n        gl_PointSize=clamp(params.x*height', """gl_Position=projectionMatrix*c;
         if(style<.5){vec4 q=projectionMatrix*vec4(c.xy,c.z+min(d*.5,min(1.6,params.x*1.6)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}
         gl_PointSize=clamp(params.x*height""")
+    # There are no bells in this story any more: the shrine gates carry a fish.
+    patch('16763760,dt.wind,.828)', '16763760,dt.fish,.828)', 1)
