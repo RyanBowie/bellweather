@@ -65,7 +65,7 @@ patch('f=[[-2.021,0,6.613],[-2.447,0,6.092]', 'f=(window.Bellweather.birds||[[-2
 patch('[.843,5.28,-23.161]].map(', '[.843,5.28,-23.161]]).map(')
 patch('Mm(Bm)', '0', code.count('Mm(Bm)')) if 'Mm(Bm)' in code else None
 # Mist and still water, for maps that ask for them. Both default to nothing, so the old town is unchanged.
-patch('chase:ae(1)},D={uniforms:O', 'chase:ae(1),mist:ae(0),calm:ae(0),wild:ae(0),puff:ae(0),gloom:ae(new dn(0,0,0,0)),pond:ae(new dn(0,0,1,2)),vessel:ae(new dn(0,0,999,0)),drips:ae(Array.from({length:24},()=>new dn(0,0,-99,0))),koi:ae(Array.from({length:7},()=>new dn(0,999,0,0)))},D={uniforms:O')
+patch('chase:ae(1)},D={uniforms:O', 'chase:ae(1),mist:ae(0),calm:ae(0),wild:ae(0),drench:ae(0),puff:ae(0),gloom:ae(new dn(0,0,0,0)),pond:ae(new dn(0,0,1,2)),vessel:ae(new dn(0,0,999,0)),drips:ae(Array.from({length:24},()=>new dn(0,0,-99,0))),koi:ae(Array.from({length:7},()=>new dn(0,999,0,0)))},D={uniforms:O')
 patch('vec3 haze(vec3 c, vec3 p){', '''uniform float mist,calm,wild;uniform vec4 gloom,pond;
 vec3 misted(vec3 c,vec3 p){
   if(mist<=0.)return c;
@@ -149,14 +149,16 @@ patch('rain:O.rain,aperture:ae(0)', 'rain:O.rain,gloom:O.gloom,aperture:ae(0)')
 patch('uniform float facing, clock, festival, focal, aperture, grainLevel,rain;', 'uniform float facing, clock, festival, focal, aperture, grainLevel,rain;uniform vec4 gloom;')
 patch('float scatter=facing*exp(', 'float scatter=(1.-gloom.w)*facing*exp(')
 # A frightened cat's tail.
-patch('uniform float pixel,gape;', 'uniform float pixel,gape,puff;')
-patch('float weight=fract(at);\n    #endif', 'float weight=fract(at);\n      p+=n*puff*.115*smoothstep(0.,.22,u)*(1.-.35*u);\n    #endif')
+patch('uniform float pixel,gape;', 'uniform float pixel,gape,puff,drench;uniform vec3 catAt;\n    #define FLUFF (puff*step(length(modelMatrix[3].xz-catAt.xz),.5))')
+patch('float weight=fract(at);\n    #endif', 'float weight=fract(at);\n      p+=n*FLUFF*.115*smoothstep(0.,.22,u)*(1.-.35*u);\n    #endif')
 patch('vec3 shaft=strand+n*fiber.x;', '''vec3 shaft=strand+n*fiber.x;
     #ifdef FLEX
     #ifndef LIMB
-      shaft=mix(shaft,n*length(shaft)*1.9+shaft*.5,puff*smoothstep(0.,.22,u));
+      shaft=mix(shaft,n*length(shaft)*1.9+shaft*.5,FLUFF*smoothstep(0.,.22,u));
     #endif
     #endif''')
+# Wet fur is darker fur.
+patch('  albedo=pigment.rgb;', '  albedo=pigment.rgb;albedo*=mix(vec3(1.),vec3(.80,.76,.80),drench*step(length(modelMatrix[3].xz-catAt.xz),.5));')
 import realism, painted, anime, pose
 realism.cats(patch)
 realism.world(patch)

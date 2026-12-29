@@ -1,23 +1,22 @@
-// Painted story scenes. Each panel drifts a little; rain, lamps and Pip's glow move over it.
+// Painted story scenes. Each panel drifts a little; rain, lamps and Ember's glow move over it.
 const M = (a, b) => [a, b];
 export const FILMS = {
   fall: [
-    { id: 'F1-01', secs: 5.5, move: M([1.12, 2, 1], [1.04, -2, 0]), lights: [[.64, .5, .3, .1]], wind: .8, cue: (s) => { [0, 4, 7, 12].forEach((n, i) => s.tone(784 * 2 ** (n / 12), { t: .6 + i * .5, d: 1.6, g: .02, wet: 1.4 })); } },
+    { id: 'F1-01', secs: 9, move: M([1.12, 2, 1], [1.04, -2, 0]), lights: [[.64, .5, .3, .1]], wind: .8, cue: (s) => { [0, 4, 7, 12].forEach((n, i) => s.tone(784 * 2 ** (n / 12), { t: .6 + i * .5, d: 1.6, g: .02, wet: 1.4 })); }, words: ['Every autumn, the skyfish fly over on their way to somewhere warmer. They leave a little gold behind them, so nobody gets lost.'] },
     { id: 'F1-02', secs: 3.6, move: M([1.04, 1, 0], [1.12, -3, 1]), lights: [[.77, .52, .1, .1]], wind: 1, cue: s => { s.sparkle(); setTimeout(() => s.mum(), 1100); } },
     { id: 'F1-03', secs: 4.6, move: M([1.05, 0, 0], [1.05, 0, 0]), lights: [], wind: 0, hush: true },
     { id: 'F1-04', secs: 2.7, move: M([1.04, 0, -1], [1.24, 0, -4]), rain: .5, lights: [[.5, .7, .12, .2]], wind: 1.4 },
     { id: 'F1-05', secs: 2.7, move: M([1.03, 0, 0], [1.3, 0, 0]), rain: .5, lights: [], wind: 1.2, wet: .5 },
     { id: 'F1-06', secs: 1.8, move: M([1.1, 0, 2], [1.1, 0, -2]), rain: .8, lights: [], wind: .5, wet: .9 },
     { id: 'F1-07', secs: 2.5, move: M([1.16, 0, 0], [1.05, 0, 0]), rain: .8, sparks: [.58, .66], lights: [[.53, .6, .34, .6]], cut: 1, wet: 1, cue: s => s.thump() },
-    { id: 'F1-08', secs: 4.8, move: M([1.03, 0, 0], [1.1, 2, 0]), rain: 1, lights: [[.42, .52, .26, .9]], wet: 1, cue: s => setTimeout(() => s.taps(.5), 1800) },
-    { id: 'F1-09', secs: 4.4, move: M([1.04, 1, 0], [1.16, -3, -2]), rain: .7, lights: [[.86, .62, .24, .7]], wet: .55 },
-    { id: 'F1-10', secs: 9, move: M([1.12, 0, -2], [1, 0, 0]), rain: 1, lights: [[.45, .59, .18, .8]], wet: 1, words: ['Every autumn, the wind carried the skyfish down to light the harbour.', 'This autumn, the wind stopped.'] }],
+    { id: 'F1-08', secs: 6.5, move: M([1.03, 0, 0], [1.1, 2, 0]), rain: 1, lights: [[.42, .52, .26, .9]], wet: 1, words: ['This autumn, somebody did.'] },
+    { id: 'F1-09', secs: 5, move: M([1.04, 1, 0], [1.16, -3, -2]), rain: .7, lights: [[.86, .62, .24, .7]], wet: .55 }],
   bridge: [
     { id: 'F2-01', secs: 4.2, move: M([1.1, 2.5, 0], [1.1, -2.5, 0]), rain: .2, lights: [[.59, .61, .12, .15]], wet: .25, music: 1 },
     { id: 'F2-02', secs: 6.5, move: M([1.02, 0, 0], [1.12, 0, 1]), lights: [[.51, .44, .035, .3]], wet: 0, music: 1 },
     { id: 'F2-03', secs: 4, move: M([1.08, -1.5, 0], [1.04, 1, 0]), lights: [[.69, .57, .17, .15]], music: 1 },
     { id: 'F2-04', secs: 6.2, move: M([1.02, 0, 0], [1.14, 2, 3]), lights: [[.5, .23, .11, .15]], music: 1, cue: s => setTimeout(() => s.sparkle(), 900) },
-    { id: 'F2-05', secs: 5, move: M([1.08, 0, 1], [1.02, 0, 0]), lights: [[.09, .36, .13, .5], [.2, .38, .1, .4], [.9, .36, .13, .5], [.8, .38, .1, .4]], music: 1, cue: s => [0, 1, 2].forEach(i => s.chime(i, i * .5, .05)) }],
+    { id: 'F2-05', secs: 5, move: M([1.08, 0, 1], [1.02, 0, 0]), lights: [[.09, .36, .13, .5], [.2, .38, .1, .4], [.9, .36, .13, .5], [.8, .38, .1, .4]], music: 1, cue: s => s.sparkle() }],
   other: [
     { id: 'F3-01', secs: 5, move: M([1.04, 1, 0], [1.13, -2, -2]), lights: [[.56, .64, .2, .35], [.28, .57, .09, .15]], cue: s => { s.tone(523, { t: 1.1, d: 2.4, g: .03, wet: 1.6 }); s.tone(784, { t: 1.6, d: 2.4, g: .025, wet: 1.6 }); } },
     { id: 'F3-02', secs: 5.5, move: M([1.03, 0, 0], [1.14, 0, 0]), lights: [[.52, .5, .2, .2]], cue: s => { s.sparkle(); setTimeout(() => s.sparkle(), 900); setTimeout(() => s.taps(.5), 3300); } },

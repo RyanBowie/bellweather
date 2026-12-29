@@ -1,186 +1,192 @@
-# The Last Wind Bell
+# The Golden Trail
 
-Script, first draft. Seven chapters and an epilogue.
+*Seven chapters and an epilogue. Chapters 1 to 6 are built.*
 
 ## The story in short
 
-A quiet cat finds a lost baby skyfish and walks him home. Pip is lost because he didn't wait for his mum, so he promises Bramble he will always wait for him. At the top of the mountain, that promise is the only thing stopping him from going home.
+A baby skyfish falls out of the sky and lands in a land full of cats. He is terrified of cats. The one who finds him, Bramble, keeps him safe and walks him along the golden trail his family left behind, all the way to where the skyfish gather. By the time they get there, neither of them wants to say goodbye.
+
+## How the world works
+
+- Every autumn the skyfish fly over, the way birds do, on their way to somewhere warmer.
+- They drop gold as they fly. It settles on the ground in a trail, and it always leads to the top of the mountain, where they rest before the long crossing.
+- When the snow stops, they go. Ember has to get there first.
 
 ## The two of them
 
-**Bramble** never speaks, and nobody finds this odd. He answers with a look, a paw, a purr or a meow. He has slept under the tea shop sign on Firefly Lane since he was a kitten. He wears a red scarf with a small brass bell that has never rung, because the clapper is missing.
+**Bramble** never speaks. He answers with a look, a paw, a purr or a meow. He sleeps in the tea shop doorway on Firefly Lane.
 
-**Pip** never stops talking. He is very small, very sure of himself and usually wrong. He explains Bramble's silences out loud and gets them wrong too. By the end he gets them right.
+**Ember** never stops talking, mostly because he's nervous. He is very small and very sure of himself. He bent a fin when he fell, so he can only float about as high as Bramble's ears.
 
-## Four things that carry the story
+## Three things that carry the story
 
 | Thing | How it begins | Where it ends |
 |---|---|---|
-| **Three taps** | Pip taps on the lantern glass. It means "are you there?" Bramble's meow means "I'm here." | The last sound in the game |
-| **The bell** | A silent bell on Bramble's scarf | It is the missing bell from the shrine |
-| **The ribbon** | Ties Pip to Bramble so he can't get lost | Bramble unties it |
-| **"I'll wait for you"** | Pip's promise | Bramble has to let him off it |
+| **Eyes in the dark** | The most frightening thing Ember has ever seen | The first thing he looks for when he comes back |
+| **Three taps** | Bramble taps the lantern, very gently, to say he's safe | Ember taps to say he's home |
+| **The ribbon** | Ties Ember to Bramble so he can't get lost | Bramble cuts it so he can go |
 
-## How to read this
-
-- **WALK**: the player holds W. Pip's lines play as they go, without stopping them.
-- **SCENE**: in the game, with the camera framed on the pair. The player advances each line.
-- **FILM**: animated outside the game. It ends on a frame that matches the game camera, then the player has control again.
-- **[E]**: the player meows. Used sparingly. If they don't, the story carries on. Nobody can fail.
+**WALK** is the player holding W while Ember talks. **SCENE** is in the game, with the camera on the pair. **FILM** is animated. **[E]** is a meow or a paw; if the player doesn't press it, the story carries on.
 
 ---
 
 # 1. Firefly Lane
 
-*Night. Warm windows, soft rain, nobody about.*
+*Night. Soft rain, warm windows, nobody about.*
 
 ### FILM 1: The fall
 
-*High above the clouds, a river of golden fish. One tiny fish darts out in front. A larger one calls after him. The wind drops, all at once, like a held breath. The tiny fish looks back. Then he falls: through cloud, through rain, past a rooftop, into a paper lantern. The lantern drops. The light inside flickers.*
+*High above the clouds, a river of golden fish. One tiny fish darts out in front. A larger one calls after him. A gust catches him. He falls: through cloud, through rain, past a rooftop, into a paper lantern. The lantern drops into the road.*
 
-*In a doorway across the lane, a cat opens one eye.*
-
-> **NARRATOR:** Every autumn, the wind carried the skyfish down to light the harbour.
+> **NARRATOR:** Every autumn, the skyfish fly over on their way to somewhere warmer. They leave a little gold behind them, so nobody gets lost.
 >
-> **NARRATOR:** This autumn, the wind stopped.
+> **NARRATOR:** This autumn, somebody did.
 
-*The camera settles behind Bramble. Control passes to the player.*
+*Across the lane, in the dark, one eye opens.*
 
-### WALK: The lantern
+### SCENE: Eyes
 
-*The lantern lies on its side in the road. Three taps come from inside.*
+*We are inside the lantern with Ember. Outside is black. Two green eyes. Then two yellow ones, higher up. Then two more. Then they are everywhere.*
 
-*Tap. Tap. Tap.* **[E]**
+> **EMBER:** Cats.
+>
+> **EMBER:** Mum says cats eat fish.
 
-*A pause. Then three much faster taps.*
+*The eyes come closer. Ember makes himself as dim as he can.*
+
+> **EMBER:** I'm not a fish. I'm a very small lamp.
+
+*The green eyes move in front of all the others, and turn to face them. One pair at a time, the other eyes blink out.*
+
+*Only the green ones are left. They come right up to the paper. Ember shuts his own eyes tight.*
+
+*Tap. Tap. Tap. A paw, very gently, on the lantern.*
+
+*Ember opens one eye. An orange cat in a red scarf has lain down flat in the wet road, chin on the ground, so that he is no taller than the lantern.*
+
+> **EMBER:** Are you going to eat me?
+
+*Bramble blinks, slowly.*
+
+> **EMBER:** Is that a no?
+
+*He blinks again. Then he sits up, just there, so the rain falls on him and not on the lantern.*
 
 ### SCENE: Hello
 
-*Bramble noses the lantern open. Pip shoots out, circles him once in a trail of gold, and stops far too close to his face.*
+*Ember comes out one fin at a time.*
 
-> **PIP:** You heard me! I tapped and you heard me!
->
-> **PIP:** I'm Pip. I'm a skyfish. I'm quite big for my age.
+> **EMBER:** I'm Ember. I'm a skyfish. I'm quite big for my age.
 
-*He is the size of Bramble's ear. He finds the brass bell and reads the letters scratched on it.*
+*He is the size of Bramble's ear. He finds a name stitched into the red scarf.*
 
-> **PIP:** Bram... ble. Are you Bramble, or is the bell Bramble?
+> **EMBER:** Bram... ble. Is that you, or is that the scarf?
 
 *Bramble blinks.*
 
-> **PIP:** You. Good. It suits you.
+> **EMBER:** You. Good. It suits you.
 
-*Pip nudges the bell. It swings and makes no sound at all.*
+### WALK: The gold
 
-> **PIP:** Your bell's broken.
+*Flecks of gold shine between the wet stones, leading away down the lane.*
 
-*Bramble tucks his chin over it.*
-
-> **PIP:** I still like it.
-
-### WALK: The still chimes
-
-*Three chimes hang across the lane. None of them moves.*
-
-> **PIP:** My family's up there. I think. There was a lot of falling.
+> **EMBER:** That's ours! We drop it when we fly. It goes all the way to where everyone's going.
 >
-> **PIP:** They'll be looking for me. Mum's very good at looking.
-
-*He taps a chime as he passes. The note climbs up over the rooftops and fades. Then, far off in the mountains, a long low call answers.*
-
-### SCENE: The answer
-
-*Pip goes completely still for the first time.*
-
-> **PIP:** That's my mum.
+> **EMBER:** I'll just catch them up.
 
 *He swims straight up. He gets as high as the gutter, wobbles and sinks back down.*
 
-> **PIP:** There's no wind. I can't climb without any wind.
+> **EMBER:** My fin's gone wrong. I can only do low.
 
-*He looks at the mountain. It is very far away. He looks at Bramble's paws.*
+### SCENE: The way there
 
-> **PIP:** You've got legs.
+*He looks along the trail. It goes into the dark, where the eyes were.*
 
-*Bramble looks back at his dry doorway. He looks at Pip. He steps out into the rain.*
+> **EMBER:** It's quite dark, that way.
+>
+> **EMBER:** You could come. If you wanted. I'm not scared.
 
-> **PIP:** I'm faster than you, so I'll go in front. But I'll wait for you. I'll always wait. I promise.
+*Bramble looks back at his dry doorway. He looks at Ember. He steps out into the rain and stands on the first piece of gold.*
 
-*He says the last part very seriously, and doesn't explain why.*
+> **EMBER:** All right. But only because you want to.
 
 ### FILM 2: Over the bridge
 
-*The rain eases. A cat and a small gold light cross the red bridge, seen from far away. Pip rushes ahead, stops, waits. Rushes ahead, stops, waits. Lanterns begin to glow on the far bank.*
+*The rain eases. A cat and a small gold light cross the red bridge, seen from far away, following a thin line of gold. Lanterns begin to glow on the far bank.*
 
 ---
 
 # 2. Lantern Market
 
-*Rows of stalls, steam, paper banners and cats everywhere. Every banner hangs limp.*
+*Stalls, steam, paper banners, and cats everywhere.*
 
-### WALK: Everything is amazing
+### WALK: So many cats
 
-*Pip visits every stall. Whenever Bramble falls behind, he zips back.*
+*Ember swims very close to Bramble's ear.*
 
-> **PIP:** What's that? What's that? Is that one a hat?
+> **EMBER:** That's a lot of cats.
 >
-> **PIP:** Bramble. Bramble. They have *soup*.
+> **EMBER:** That one waved. Why did it wave?
 >
-> **PIP:** That lantern looks like me. That one looks like you, but round.
+> **EMBER:** Bramble. Bramble. They have *soup*.
 
-*A stall sells a hundred little gold paper fish. Pip swims in among them. The crowd closes in front of Bramble. When it clears, there are only paper fish.*
+*Little by little he drifts further from Bramble, and forgets to be frightened.*
 
-### WALK: Where's Pip?
+### SCENE: Not for sale
 
-*The music thins out. The player walks along the stall. Every fish is paper.* **[E]**
+*Three alley cats lean out from between two stalls.*
 
-*Nothing. A little further.*
+> **ALLEY CAT:** Look at that. Supper's come to us.
+
+*Ember can't move. Bramble steps in front of him and sits down. He doesn't hiss. His tail simply gets bigger, and bigger.*
+
+> **ALLEY CAT:** ...We've eaten, actually.
+
+*They go. Ember looks out from under Bramble's chin.*
+
+> **EMBER:** You were *enormous*.
+
+### WALK: Where's Ember?
+
+*A stall sells a hundred little gold paper fish. Ember swims in among them. The crowd closes. When it clears, there are only paper fish.* **[E]**
 
 *Very faint, from the end of the row: tap. Tap. Tap.*
 
 ### SCENE: The ribbon
 
-*Pip is under a table, pressed against the leg of a black cat, who is pretending not to have noticed.*
+*Ember is under a table, pressed against the leg of a black cat, who is pretending not to have noticed.*
 
-> **PIP:** I waited! I stopped and I waited, but you weren't behind me!
->
 > **SOLAIRE:** He's been very brave. He only asked for you nineteen times.
 >
-> **PIP:** Eleven.
+> **EMBER:** Eleven.
 
-*Solaire pulls a long gold ribbon off his stall. He ties one end to Bramble's scarf and the other, very loosely, around Pip's tail.*
+*Solaire pulls a long gold ribbon off his stall. He ties one end to Bramble's scarf and the other, very loosely, around Ember's tail.*
 
 > **SOLAIRE:** There. Now you can look at everything, and he'll still be there.
 
-*Pip swims to the end of the ribbon. It tugs. He looks back. Bramble is there. Pip does this four more times.*
+*Ember swims to the end of the ribbon. It tugs. He looks back. Bramble is there. Ember does this four more times.*
 
 ### SCENE: Counting
 
-*At the edge of the market an old cat sits on a cushion, looking up at an empty sky.*
+*At the edge of the market an old cat sits on a cushion, looking up.*
 
-> **STANLEY:** My sister and I counted them every year. Three hundred, once. Then ninety. Last year, nine.
-
-*He sees Pip.*
-
-> **STANLEY:** ...One.
+> **STANLEY:** I count them every year. Two hundred and seven went over last night.
 >
-> **PIP:** Hello! I'm Pip. I'm quite big for my age.
+> **EMBER:** Two hundred and eight.
+
+*Stanley looks at him for a while.*
+
+> **STANLEY:** Two hundred and eight. I beg your pardon.
 >
-> **STANLEY:** So I see. Mabel would have liked you. She went up to the bathhouse before the pass froze. That was a long time ago now.
-
-*He straightens the bell on Bramble's scarf, as he's clearly done many times.*
-
-> **STANLEY:** Found that in the gutter, the same stormy night I found you. Never got a note out of either of you.
-
-*Bramble headbutts his hand.*
-
-> **STANLEY:** Go on. Take the little one home.
+> **STANLEY:** They rest at the top of the mountain, by the red gate. When the snow stops, they cross, and that's them gone till next year.
+>
+> **STANLEY:** Follow the gold. And don't dawdle.
 
 ---
 
 # 3. Sleeping Canal
 
-*Flat teal water, mist, no current. Everything is doubled in the reflection. The quietest place so far.*
+*Flat teal water, mist, no current. Gold lies along the bank and glimmers on the bottom.*
 
 ### SCENE: The boat
 
@@ -188,101 +194,115 @@ A quiet cat finds a lost baby skyfish and walks him home. Pip is lost because he
 
 > **ODIN:** I'm the captain. This is the other captain.
 >
-> **PIP:** *(to the toy)* Hello. I'm Pip.
+> **EMBER:** *(to the toy)* Hello. I'm Ember.
 
 *The toy says nothing.*
 
-> **PIP:** He's like you, Bramble.
+> **EMBER:** He's like you, Bramble.
 
 *Odin notices the ribbon and reties it with great concentration.*
 
-> **ODIN:** That's a boat knot. It holds in anything. If you ever want it undone, you pull this little end.
+> **ODIN:** That's a boat knot. It never comes undone. You'd have to cut it.
 
-*He shows Bramble. Bramble looks at the little end for a moment too long.*
+*Bramble looks at the knot for a moment too long.*
 
 ### WALK: On the water
 
-*Holding W pads Bramble along the deck, and the boat drifts forward with him.*
-
-> **PIP:** When we find my family, you can meet everyone. There's Mum, and Dad, and about two hundred cousins.
+> **EMBER:** When we find my family, you can meet everyone. There's Mum, and Dad, and about two hundred cousins.
 >
-> **PIP:** You can live with us. You'll have to learn to float.
-
-*Bramble looks at his paws.*
+> **EMBER:** You can live with us. You'll have to learn to float.
 
 ### FILM 3: The other fish
 
-*A gold light glows under the water. Pip gasps. He dives to the surface. A small gold fish rushes up to meet him. He laughs, and it laughs. He taps the water: tap, tap, tap. The light breaks into pieces and is gone.*
-
-*He waits. The water settles. The little fish comes back, looking as frightened as he does.*
+*A gold light glows under the water. Ember dives to the surface. A small gold fish rushes up to meet him. He laughs, and it laughs. He taps the water. The light breaks into pieces and is gone. He waits. The little fish comes back, looking as frightened as he does.*
 
 ### SCENE: That one's me
 
-> **PIP:** They keep going away when I touch them.
+> **EMBER:** They keep going away when I touch them.
 
-*Bramble hates water. He puts his paws up on the rail and leans over the side, further than he likes. Beside the little gold fish, a stripy orange face appears.*
+*Bramble leans over the side, further than he likes. Beside the little gold fish, a stripy orange face appears.*
 
-> **PIP:** That's you.
-
-*A long pause.*
-
-> **PIP:** Then that one's me.
+> **EMBER:** That's you.
 >
-> **PIP:** I thought I was bigger.
+> **EMBER:** Then that one's me.
+>
+> **EMBER:** I thought I was bigger.
 
-*Bramble lies down along the edge of the boat, so his reflection is right beside Pip's. Pip settles on his head.*
+*Bramble lies down along the edge of the boat, so their reflections are side by side.*
 
-> **PIP:** It's a good reflection, though. There's two of us in it.
+> **EMBER:** You've got a tail. I've got a tail. You've got whiskers. I'm getting whiskers.
+>
+> **EMBER:** From here you can't really tell who's meant to be scared of who.
+
+### SCENE: The heron
+
+*A long grey shadow slides over the water. Ember is still admiring himself. A heron strikes.*
+
+*Bramble jumps. He knocks Ember clear and goes straight into the canal.*
+
+*The heron thinks better of it. A very wet, very thin orange cat climbs back into the boat.*
+
+> **EMBER:** You jumped in the *water*.
+>
+> **EMBER:** You hate the water.
+
+*Bramble shakes himself. Ember settles on his head, as bright and warm as he can manage, until he's dry.*
 
 ---
 
 # 4. Whispering Woods
 
-*Huge dark trees, blue moonlight, eyes that turn out to be mushrooms. The ribbon is the brightest thing on screen.*
+*Huge dark trees and blue moonlight. The gold here is scattered and hard to find.*
 
-### WALK: Not scared
+### WALK: Eyes again
 
-> **PIP:** I'm not scared.
+*Pairs of small lights in the dark. Ember dives into Bramble's scarf.*
+
+> **EMBER:** Bramble. *Eyes.*
+
+*They are mushrooms.*
+
+> **EMBER:** I knew that.
 >
-> **PIP:** Are you scared? You can say if you are.
+> **EMBER:** I'm not scared. Are you scared? You can say if you are.
 
 *A branch cracks. Bramble's tail becomes enormous.*
 
-> **PIP:** Bramble, there's a big animal behind you! Oh. It's your tail.
+> **EMBER:** Bramble, there's a big animal behind you! Oh. It's your tail.
 
-*Bramble slows down, however hard the player pushes. At a fallen tree with a black gap beneath it, he stops. W does nothing.*
+*At a fallen tree with a black gap beneath it, Bramble stops. W does nothing.*
 
 ### SCENE: Your turn
 
-*Pip is already through the gap. The ribbon pulls tight. He comes back.*
+*Ember is already through the gap. The ribbon pulls tight. He comes back.*
 
-> **PIP:** Oh. You *are* scared.
+> **EMBER:** Oh. You *are* scared.
 
 *Bramble looks away.*
 
-> **PIP:** That's all right. I was scared in the lantern. Then you came, and I was only a bit scared.
+> **EMBER:** That's all right. I was scared in the lantern. Then you came, and I was only a bit scared.
 
-*He makes himself as bright as he can. It isn't very bright. He settles just in front of Bramble's nose.*
+*He makes himself as bright as he can. He settles just in front of Bramble's nose.*
 
-> **PIP:** Don't look at the woods. Just look at me.
+> **EMBER:** Don't look at the woods. Just look at me.
 
 ### WALK: Just look at me
 
-*Everything outside Pip's light goes dark. The player only has to walk towards him.*
+*Everything outside Ember's light goes dark. The player only has to walk towards him.*
 
-> **PIP:** Foot. Other foot. Other foot. You've got so many.
+> **EMBER:** Foot. Other foot. Other foot. You've got so many.
 >
-> **PIP:** Nearly there. I don't know that. I'm just saying it.
+> **EMBER:** Nearly there. I don't know that. I'm just saying it.
 
-*They come out into a moonlit clearing. A row of mossy stone cats all face the mountain, and each has a stone fish curled on its back.*
+*They come out into a moonlit clearing. A row of mossy stone cats face the mountain, and each has a stone fish curled on its back.*
 
 ### SCENE: The stone cats
 
-> **PIP:** They look like us!
+> **EMBER:** They look like us!
 
-*Bramble sits at the end of the row, facing the same way. Pip lands on his back. For a moment they are one more statue.*
+*Bramble sits at the end of the row. Ember lands on his back. For a moment they are one more statue.*
 
-> **PIP:** I think people used to do this. Walk each other home.
+> **EMBER:** I think people used to do this. Walk each other home.
 
 ---
 
@@ -292,57 +312,59 @@ A quiet cat finds a lost baby skyfish and walks him home. Pip is lost because he
 
 ### WALK: Warm
 
-> **PIP:** Bramble. The water's *hot*. Who did that?
+> **EMBER:** Bramble. The water's *hot*. Who did that?
 
 *Capybara-shaped rocks. One is a capybara.*
 
-> **PIP:** Good evening.
+> **EMBER:** Good evening.
 
 ### SCENE: Mabel
 
-*An old cat with Stanley's face lays out two towels, one of them the size of a stamp. She counts under her breath.*
+*An old cat with Stanley's face lays out two towels, one of them the size of a stamp.*
 
 > **MABEL:** One cat. One fish. And one of each in the water. That's four.
 >
-> **PIP:** Why do you count the reflections?
+> **EMBER:** Why do you count the reflections?
 >
 > **MABEL:** No little light should be left out.
 
-*She notices who tied the scarf.*
-
-> **MABEL:** That's my brother's knot. Is he keeping well?
-
-*Bramble gives her the same headbutt he gave Stanley.*
-
-> **MABEL:** Ah. Still soft, then.
-
 ### SCENE: The painted wall
 
-*Steam parts from an old mural: a shrine above the clouds, a small brass bell, and a river of fish pouring down the sky. Beside every fish walks a cat.*
+*Steam parts from an old mural: a river of gold fish over a mountain, and a line of cats on the ground beneath, each holding up a lantern.*
 
-> **MABEL:** The highest bell wakes the wind. The wind wakes the other bells, and the fish come down. When the night's over, the cats see the little ones home.
+> **MABEL:** The cats used to put lights out, so the fish could see where the land was. And the fish left their gold, so the cats could find their way home in the dark.
 >
-> **MABEL:** Then a storm took the bell. The wind's been getting weaker ever since.
+> **EMBER:** Mum says cats eat fish.
+>
+> **MABEL:** My mother said fish steal kittens.
 
-*The painted bell has a tiny fish engraved near the rim. The camera rests on it. Bramble's own bell is hidden under folds of wet scarf. Nobody says anything.*
+*Ember looks at Bramble. Bramble looks at Ember.*
+
+> **EMBER:** I think somebody got muddled.
 
 ### SCENE: I didn't wait
 
-*Later. Bramble is curled up by the hot spring. Pip is tucked against his side, getting quieter.*
+*Later. Bramble is curled up by the hot spring. Ember is tucked against his side, getting quieter.*
 
-> **PIP:** Bramble? Mum told me to wait.
+> **EMBER:** When it's cold, Mum puts her fin round me. You do it with your tail.
 >
-> **PIP:** When we were flying. She said wait for everyone, and I didn't, because I wanted to be first.
+> **EMBER:** I think it's the same thing.
+
+*A long pause.*
+
+> **EMBER:** Bramble? Mum told me to wait.
 >
-> **PIP:** So I don't think I got lost. I think I did it.
+> **EMBER:** When we were flying. She said wait for everyone, and I didn't, because I wanted to be first.
+>
+> **EMBER:** So I don't think I got lost. I think I did it.
 
 *Bramble puts his tail around him. He starts to purr.*
 
-> **PIP:** You're buzzing.
+> **EMBER:** You're buzzing.
 >
-> **PIP:** Don't stop.
+> **EMBER:** Don't stop.
 
-*He falls asleep. Bramble does not move for the rest of the night, though his leg has clearly gone numb. The player can stay as long as they like. Pressing W gets Bramble up, very carefully, with Pip still asleep on his head.*
+*He falls asleep. Pressing W gets Bramble up, very carefully, with Ember still asleep on his head.*
 
 ---
 
@@ -352,233 +374,144 @@ A quiet cat finds a lost baby skyfish and walks him home. Pip is lost because he
 
 ### WALK: Snow
 
-> **PIP:** What is it?
+> **EMBER:** What is it?
 >
-> **PIP:** It's *all over you*.
+> **EMBER:** It's *all over you*.
 
-*His lines come further and further apart. His light has gone from gold to pale yellow.*
+*The gold shows through in smaller and smaller patches. Then there is only white.*
 
-> **PIP:** Bramble? Skyfish keep each other bright. That's why there's always lots of us.
+> **EMBER:** Bramble? I can't see the gold any more.
 >
-> **PIP:** I'm all right. I'm just saying.
+> **EMBER:** Skyfish keep each other bright. That's why there's always lots of us.
+>
+> **EMBER:** I'm all right. I'm just saying.
 
-*He stops swimming ahead. He swims beside Bramble, then just behind him. For the first time, Bramble is the one who stops and waits.*
-
-*The snow thickens. The ribbon goes slack.*
+*His light has gone from gold to pale yellow. He swims beside Bramble, then just behind him. The snow thickens. The ribbon goes slack.*
 
 *Tap. Tap.*
 
 *There is no third tap.* **[E]**
 
-*Nothing.* **[E]**
-
 ### FILM 4: The smallest light
 
-*Bramble follows the ribbon back through the snow, paw over paw. At the end of it is a small grey fish with a spark no bigger than a grain of rice. Bramble digs a hollow with his back to the wind. He pulls off his scarf, wraps Pip in it and curls around him. The snow covers them. Everything goes white.*
+*Bramble follows the ribbon back through the snow. At the end of it is a small grey fish with a spark no bigger than a grain of rice. Bramble digs a hollow with his back to the wind, wraps Ember in his scarf and curls around him. The snow covers them. Everything goes white.*
 
-*Black. Then, very low, a purr.*
+*Black. Then, very low, a purr. A faint gold glow comes up through the snow in time with it.*
 
-*A faint gold glow comes up through the snow in time with it.*
-
-*Tap.*
-
-*Tap.*
-
-*Tap.* **[E]**
+*Tap. Tap. Tap.* **[E]**
 
 ### SCENE: Enough
 
 *Morning. Two faces look out of a snowdrift.*
 
-> **PIP:** I said skyfish keep each other bright.
+> **EMBER:** I said skyfish keep each other bright.
 >
-> **PIP:** I don't think it has to be skyfish.
+> **EMBER:** I don't think it has to be skyfish.
 
 *Bramble licks the top of his head, which knocks him over.*
 
 ### WALK: The last climb
 
-*Pip rides inside the scarf with only his face showing. The clouds are below them now. A red gate stands at the top.*
+*The storm has blown itself out. Gold lies on top of the new snow, thicker than they have ever seen it. A red gate stands at the top.*
 
-> **PIP:** Can I tell you something? I was the first one down this year.
+> **EMBER:** Can I tell you something? I was the first one down this year.
 >
-> **PIP:** I wanted to be first. It's much better being second and having you there.
+> **EMBER:** I wanted to be first. It's much better being second and having you there.
+
+*He stretches his bent fin. It opens all the way. He folds it up again and doesn't mention it.*
 
 ---
 
-# 7. Shrine Above the Clouds
+# 7. Above the Clouds
 
-*The hour before dawn. A sea of cloud, a red gate and one empty hook.*
+*The hour before dawn. A red gate, a sea of cloud, and hundreds of gold lights resting on it.*
 
-### SCENE: The empty hook
+### SCENE: There they are
 
-*A cat called Kumo is sweeping snow off a step that nobody has used in years.*
+*It has stopped snowing. The first lights are already lifting off.*
 
-> **KUMO:** You've come a long way to see a hook.
+> **EMBER:** That's them! MUM! I'M HERE!
 
-*Above the clouds, far off, hundreds of gold lights drift in slow circles.*
+*His voice is far too small. The lights go on rising.*
 
-> **PIP:** That's them! MUM! I'M HERE!
+*Ember looks at Bramble. Bramble, who has never once raised his voice, takes a very deep breath.* **[E]**
 
-*His voice is far too small. The lights drift on.*
-
-> **KUMO:** They can't hear, and without a wind they can't come closer. It needs the bell.
-
-*Pip swims out of the scarf. The folds fall open. Dawn light catches the brass bell, and near the rim, a tiny engraved fish.*
-
-> **PIP:** Bramble. It isn't broken.
->
-> **PIP:** It's just a long way from home. Like me.
-
-*Bramble looks at the bell. He's had it all his life. He lowers his head so that Kumo can take it.*
-
-*It hangs on the hook. A breath of air moves it. Silence: no clapper.*
-
-*Pip looks at the bell. He looks at Bramble.*
-
-> **PIP:** I know how to do this one.
-
-*Tap.*
-
-*Tap.*
-
-*Tap.*
-
-### FILM 5: The wind
-
-*The third tap rings. It rings and doesn't stop. Snow lifts off the roof. Down the mountain, one after another, every place they walked answers: the bathhouse door chime, the stone cats' moss stirring, the canal beginning to flow, every banner in the market lifting at once, three chimes on Firefly Lane. In the market Stanley looks up. At the bathhouse Mabel opens a window.*
-
-*The river of fish turns.*
-
-*Two large fish break out in front, faster than all the others. Pip hits them so hard that all three go spinning.*
+*It is the loudest meow in the world. It goes right across the clouds. Every single light turns round.*
 
 ### SCENE: Mum
 
-*They fill the screen, warm gold. Pip talks without stopping.*
+*The shoal rushes in, and stops dead. They have seen a cat.*
 
-> **PIP:** I'm sorry I didn't wait, I'm sorry, I fell in a lantern, and there was soup, and I met a captain, and I was a statue...
+> **EMBER:** It's all right! That's Bramble!
+>
+> **EMBER:** He's not that sort of cat. I don't think there *is* that sort.
+
+*Two large fish come forward anyway. Ember hits them so hard that all three go spinning.*
+
+> **EMBER:** I'm sorry I didn't wait, I'm sorry, I fell in a lantern, and there was soup, and I met a captain, and I was a statue...
 
 *His mother folds a fin around him, and he runs out of words. She looks over his head at the orange cat sitting politely by the gate. She bows, all the way down.*
 
-> **PIP:** That's Bramble. He came the whole way.
+### WALK: As far as it goes
 
-### SCENE: The little end
+*The shoal begins to move. Ember swims up after them, and the ribbon pulls tight. He swims back.*
 
-*The shoal begins to move. The ribbon pulls tight between them.*
+> **EMBER:** Come on, Bramble! It's only a bit of floating!
 
-> **PIP:** Come on, Bramble! It's only a bit of floating!
+*The player can walk to the edge of the snow. Bramble puts one paw out over the clouds, and takes it back.*
 
-*Bramble walks to the edge of the step. He puts one paw out over the clouds and takes it back.*
+*Ember looks at the ribbon. He looks at his family. He understands, slowly.*
 
-*Pip understands, slowly.*
+> **EMBER:** Oh.
 
-> **PIP:** Oh.
->
-> **PIP:** Then I'll wait. I said I'd always wait. I can wait here.
+### FILM 5: The ribbon
 
-*Behind him, the wind is already carrying his family away.*
+*Ember comes all the way down. He presses his face into the fur on top of Bramble's head and stays there.*
 
-*Bramble takes the little end of the boat knot in his teeth, and pulls.*
+> **EMBER:** Thank you for not eating me.
 
-*The ribbon slides off his scarf. It stays tied to Pip.*
+*Bramble closes his eyes. One tear runs down his cheek and into his whiskers. He lifts a paw. One claw.* **[E]**
 
-### WALK: Let go
+*The ribbon parts.*
 
-*The player has control. A few steps of path remain. Pip is a little way ahead, looking back, as he has been for the whole game.*
+*It is the quietest sound in the game. The short end stays on Bramble's scarf. The long end lifts, and goes with Ember.*
 
-*If the player holds W, Pip waits for them, as he promised. He will always wait. He can't leave while Bramble is following.*
+*Ember rises. He looks back. He rises. He looks back. His mother's light closes round his. Then he is one small light in a river of them, and then the river is one gold line, and then it is morning.*
 
-*The player has to let go of W.*
-
-*There is no prompt. After a while, if they are still walking:*
-
-> **PIP:** You're still coming. So I'm still waiting.
-
-*When the player lets go, Bramble sits down. Pip drifts a little further. He looks back. Bramble stays sitting. A little further. He looks back.*
-
-> **PIP:** You're not sad. You're... no. You are sad.
->
-> **PIP:** And you want me to go anyway.
-
-*It is the first silence he has read correctly.*
-
-*He rushes back and swims one full circle around Bramble in a trail of gold, just as he did when they met. He presses his nose to Bramble's nose.*
-
-*Then he goes, ribbon flying behind him, and this time he doesn't stop to wait.*
-
-*Bramble watches until the lights are too small to tell apart.* **[E]**
-
-*From very far away: tap. Tap. Tap.*
-
-### SCENE: The way down
-
-> **KUMO:** The bell stays. But it'll ring whenever there's wind, and you'll hear it from down there.
-
-*Bramble turns round. It's a long way home. A large skyfish is waiting beside the step, back lowered.*
-
-> **KUMO:** I think his mother would like a word.
-
-*Bramble gets on, with every claw out. They sweep down over the peaks, the bathhouse, the woods, the canal and the market, all lit and moving. One by one, his friends look up.*
+*Bramble sits at the gate with a little piece of ribbon moving in the wind. Beside him, one last fleck of gold comes down and settles on his nose.*
 
 ---
 
 # Epilogue. Firefly Lane
 
-*The next autumn. The same street and the same camera as the opening. It's dry tonight, and the wind is up. The three chimes are ringing.*
+*One year later. The same street, and the same camera as the opening. Bramble is asleep in his doorway, in the same place he started. The old lantern stands next to him. Somebody has mended it. The little piece of ribbon is still on his scarf.*
 
-*Stanley and Mabel sit on the one cushion.*
+*Gold light moves across the rooftops. The skyfish are going over.*
 
-> **STANLEY:** Two hundred and six.
->
-> **MABEL:** Four hundred and twelve. You've left out the puddles.
+*Bramble opens one eye. He looks up. He looks for a long time, along the whole river of them. None of them stops.*
 
-*The old lantern stands in Bramble's doorway. Somebody has mended it. There is a folded scrap of red scarf inside, about the right size for a fish. It's empty.*
+*The light fades. He puts his chin back on his paws and closes his eyes.*
 
-*Bramble lies beside it with his eyes closed. The skyfish pour overhead. None of them stops.*
+*The street is dark. For a while, nothing happens at all.*
 
-*Then the screen is quiet, and the player can do nothing but wait.*
+*Tap. Tap. Tap.*
 
-*Tap.*
-
-*Tap.*
-
-*Tap.*
-
-*Bramble opens one eye.*
-
-**[E]**
+*Two eyes open in the dark.* **[E]**
 
 ### FILM 6: Home
 
-*A gold fish, twice the size he was, with a faded ribbon on his tail, comes round the corner far too fast.*
+*Something very bright has landed in the road. It is Ember, and he is much, much bigger, with a long faded ribbon on his tail.*
 
-> **PIP:** I waited for everyone! The whole way down! It took *ages*!
+> **EMBER:** You heard me! I tapped and you heard me!
 >
-> **PIP:** I'm quite big for my age now.
+> **EMBER:** I'm quite big for my age now.
 
 *He tries to get into the lantern. He doesn't fit. He gets in anyway. His tail sticks out.*
 
-*Bramble puts his chin on top of the lantern and starts to purr. The glow beats in time with it.*
+*Bramble puts his chin on top and starts to purr. The glow beats in time with it.*
 
-> **NARRATOR:** Every autumn, the wind carried the skyfish down to light the harbour.
+> **NARRATOR:** Every autumn, the skyfish fly over on their way to somewhere warmer.
 >
-> **NARRATOR:** And one of them always stopped at the tea shop.
+> **NARRATOR:** And one of them always stops at the tea shop.
 
 **The end.**
-
----
-
-# Notes for building
-
-**The six films:** the fall, over the bridge, the other fish, the smallest light, the wind, and home. The goodbye stays playable, because letting go of W is the point of it.
-
-**Changes from the current prologue**
-
-- The shoal no longer crosses the canal at the end of Firefly Lane. If Pip sees a dozen skyfish in chapter 1, mistaking his reflection for one in chapter 3 makes no sense.
-- His parents are heard in chapter 1, not seen.
-- Bramble's brass tag becomes a brass bell.
-- The ribbon, the taps and Pip's reason for promising to wait are new.
-
-**New characters:** Mabel, Pip's parents and a capybara. Stanley, Solaire, Odin and Kumo already exist.
-
-**Pip's light tells you how he feels.** It is gold when he's happy, pale when he's tired, nearly out in the snow, and at its brightest when he goes.

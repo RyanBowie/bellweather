@@ -1,13 +1,13 @@
 // Dialogue, passing remarks, prompts and the storybook.
 const $ = id => document.getElementById(id);
 export const CHAPTERS = [
-  { name: 'Firefly Lane', plates: [['F1-09', 'Three taps in the rain', 0], ['F1-10', 'The fallen lantern', 0], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
-  { name: 'Lantern Market', first: 3, plates: [['F2-06', 'The far bank', 3], ['C2-fish', 'A hundred paper fish', 4], ['C2-ribbon', 'A ribbon for two', 5], ['C2-stanley', 'Nine, and now one', 6]] },
+  { name: 'Firefly Lane', plates: [['F1-09', 'One eye opens', 0], ['E1-guard', 'Somebody in the way', 1], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
+  { name: 'Lantern Market', first: 3, plates: [['F2-06', 'The far bank', 3], ['C2-fish', 'A hundred paper fish', 4], ['C2-ribbon', 'A ribbon for two', 5], ['C2-stanley', 'Two hundred and eight', 6]] },
   { name: 'Sleeping Canal', first: 6, plates: [['F3-00', 'Mist on the water', 6], ['F3-02', 'Somebody down there', 8], ['F3-04', 'They keep going away', 8], ['C3-two', 'Two of us in it', 9]] },
   { name: 'Whispering Woods', first: 9, plates: [['C4-title', 'Not scared', 9], ['C4-gap', 'Your turn', 10], ['C4-dark', 'Just look at me', 11], ['C4-row', 'The stone cats', 12]] },
-  { name: 'Mountain Bathhouse', first: 12, plates: [['C5-title', 'The water’s hot', 12], ['C5-four', 'That’s four', 14], ['C5-bell', 'The highest bell', 15], ['C5-buzz', 'Don’t stop', 16]] },
+  { name: 'Mountain Bathhouse', first: 12, plates: [['C5-title', 'The water’s hot', 12], ['C5-four', 'That’s four', 14], ['C5-bell', 'Lights for the fish', 15], ['C5-buzz', 'Don’t stop', 16]] },
   { name: 'Silent Peaks', first: 16, plates: [['C6-title', 'All over you', 16], ['C6-light', 'The smallest light', 18], ['C6-faces', 'It doesn’t have to be skyfish', 19], ['C6-gate', 'Second', 20]] },
-  ...[ 'Shrine Above the Clouds'].map(name => ({ name, plates: [0, 0, 0, 0] }))];
+  ...[ 'Above the Clouds'].map(name => ({ name, plates: [0, 0, 0, 0] }))];
 export class UI {
   constructor(game) {
     this.g = game; this.speaking = null; $('talk').onclick = () => this.next(); $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.page(); game.resume(); };
@@ -24,10 +24,10 @@ export class UI {
   }
   hint(t) { $('hint').hidden = !t; if (t) $('hint').textContent = t; }
   prompt(on) { $('meow').hidden = !on; }
-  bark(text) { const b = $('bark'); b.hidden = !text; if (text) { b.innerHTML = '<b>Pip</b>'; b.append(text); } }
+  bark(text) { const b = $('bark'); b.hidden = !text; if (text) { b.innerHTML = '<b>Ember</b>'; b.append(text); } }
   // One line of dialogue. Resolves when the player moves on.
-  say(text, { who = 'Pip', face = 'pip' } = {}) {
-    return new Promise(done => { const t = $('talk'); t.className = (who ? '' : 'tale') + (this.g.high ? ' high' : ''); $('face').hidden = $('who').hidden = !who; if (who) { $('face').src = `portraits/${face}.webp`; $('who').textContent = who; } $('line').innerHTML = [...text].map(c => `<i>${c === '<' ? '&lt;' : c}</i>`).join(''); $('more').className = ''; t.hidden = false; this.speaking = { done, n: 0, at: 0, text, el: [...$('line').children], voice: { Pip: 880, Solaire: 330, Stanley: 215, Odin: 440 }[who] }; if (this.g.prefs.text === '0') this.reveal(); });
+  say(text, { who = 'Ember', face = 'pip' } = {}) {
+    return new Promise(done => { const t = $('talk'); t.className = (who ? '' : 'tale') + (this.g.high ? ' high' : ''); $('face').hidden = $('who').hidden = !who; if (who) { $('face').src = `portraits/${face}.webp`; $('who').textContent = who; } $('line').innerHTML = [...text].map(c => `<i>${c === '<' ? '&lt;' : c}</i>`).join(''); $('more').className = ''; t.hidden = false; this.speaking = { done, n: 0, at: 0, text, el: [...$('line').children], voice: { Ember: 880, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 }[who] }; if (this.g.prefs.text === '0') this.reveal(); });
   }
   reveal() { const s = this.speaking; s.el.forEach(e => { e.style.opacity = 1; }); s.n = s.text.length; $('more').className = 'on'; }
   next() { const s = this.speaking; if (!s || this.open) return; if (s.n < s.text.length) return this.reveal(); this.speaking = null; $('talk').hidden = true; s.done(); }

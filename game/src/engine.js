@@ -47,7 +47,7 @@ export function skyfish(E, view, count, paper = false) {
     c=warm*(.72+.52*shade)+vec3(1.,.40,.08)*edge*.5;c+=vec3(1.,.25,.10)*.18*smoothstep(.13,.03,length(rest.xy-vec2(.52,-.07)))*step(part,1.5);
   }
   if(part<=2.5){
-    // Pip in gouache: a few flat oranges with brushed borders, light on top.
+    // Ember in gouache: a few flat oranges with brushed borders, light on top.
     vec2 b=rest.xy*vec2(13.,17.)+rest.z*7.;float rag=sin(b.x+sin(b.y*1.3)*2.)*sin(b.y*.9+sin(b.x*.7)*1.7),h=rest.y+.055*rag+.10*sin(rest.x*5.),up=dot(normalize(N),vec3(0.,1.,0.))+.25*rag;
     vec3 k=mix(vec3(1.,.46,.13),mix(vec3(1.,.20,.012),vec3(.80,.10,.008),step(.13,h)),step(-.12,h));k=mix(k,vec3(1.,.62,.20),step(.75,up)*step(part,1.5));if(part>1.5)k=mix(vec3(.92,.15,.01),vec3(1.,.42,.08),step(.45+.12*rag,st.y));
     c=k*(.98+.16*step(0.,rag))+k*step(.72,edge)*.35;
@@ -63,7 +63,7 @@ export function makePip(E, view, fx) {
   const mesh = skyfish(E, view, 1), body = new E.Group(), P = { mesh, pos: body.position, yaw: Math.PI, pitch: 0, roll: 0, light: 1, ail: 0, snug: 0, shut: 0, sparkle: 1, visible: true, last: null, carry: 0, dust: [] };
   P.update = (t, dt) => {
     mesh.visible = P.visible; mesh.material.uniforms.ail.value = P.ail; mesh.material.uniforms.snug.value = P.snug; mesh.material.uniforms.shut.value = P.shut; const p = body.position, v = P.last ? Math.hypot(p.x - P.last.x, p.y - P.last.y, p.z - P.last.z) / Math.max(dt, .001) : 0; P.last = p.clone();
-    // The skyfish model faces +x; baby Pip is shorter and rounder than his family.
+    // The skyfish model faces +x; baby Ember is shorter and rounder than his family.
     body.rotation.set(0, P.yaw - Math.PI / 2, P.pitch + .06 * Math.sin(t * 2.4), 'YXZ'); body.rotation.x = P.roll + .05 * Math.sin(t * 1.9); body.scale.set(.150, .176, .182); const y = p.y; p.y += .014 * Math.sin(t * 2.7); body.updateMatrix(); p.y = y; mesh.setMatrixAt(0, body.matrix); mesh.instanceMatrix.needsUpdate = true;
     if (!P.visible) return; const { x, z } = p; fx.dot(x, p.y, z, 1.0, 0xff8a24, .045 * P.light, 0); fx.dot(x, P.ground ?? .03, z, 1.0, 0xff8f2e, (P.pool ?? .12) * P.light * Math.max(0, 1 - p.y * .5), 0);
     P.carry += dt * P.sparkle * (9 + Math.min(70, v * 30)); while (P.carry > 1) { P.carry--; P.dust.push({ x: x + (Math.random() - .5) * .10, y: p.y + (Math.random() - .5) * .1, z: z + (Math.random() - .5) * .1, a: 1, d: .5 + Math.random() * .7 }); }

@@ -1,6 +1,8 @@
 import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, LOBES, GRASS, WATER, Z0, END } from './whispering-woods-map.js';
 import { makeGrass, makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
+import { SIT } from '../pose.js';
+import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
 // Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
 const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
@@ -10,6 +12,8 @@ export const woods = {
   floor: s => pathY(s), gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; view.scene.traverse(o => { if (['Outer islands', 'The north ravine', 'Floating market', 'Outer shore'].includes(o.name)) o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view);
+    // Hardly any of the gold got through the leaves.
+    this.trail = makeTrail(E, view, { place, from: -3, to: END + 5, per: 30, wide: .7, layers: [5], show: s => .16 + .42 * Math.pow(Math.max(0, Math.sin(s * .74)), 5) + .5 * smooth(s, 42, 47), ground: (x, z, s, u) => Math.abs(u) < .42 ? pathY(s) + .008 : Math.max(height(x, z), WATER) + .012 });
     this.grass = makeGrass(E, view, GRASS); makeLeaves(E, view, LOBES);
     // The falls: a wide sheet over a narrower, quicker one, and what runs down either side.
     const F = FALL, drop = (off, w, b0, b1) => (u, v) => cliff(off + (u - .5) * w * (1 + .30 * v), F.top - 1.0 + .08 * Math.sin(u * 9) * (1 - v) - (F.top - 1.0 - WATER) * v * v * .35 - (F.top - 1.0 - WATER) * v * .65, b0 + (b1 - b0) * Math.sqrt(v) + .05 * Math.sin(u * 11 + v * 3));
@@ -36,11 +40,11 @@ export const woods = {
     const near = 1 / (1 + Math.pow(Math.hypot(h.pos.x - this.foot[0], h.pos.z - this.foot[2]) / 6.5, 2)); g.sound.level.rain = 1.5 * near * (1 - .7 * this.dark); g.sound.level.wind = .30;
   },
   async story(g, from) {
-    const { ui, sound, pip, act } = g, say = (t, face, who = 'Pip') => ui.say(t, { who, face }), Y = pathY, S = STOP, near = (ds, y, u = 0, look = 'cat') => () => ({ s: g.s + ds, u: g.u + u, y: Y(g.s) + y, look, near: 1 });
+    const { ui, sound, pip, act } = g, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), Y = pathY, S = STOP, near = (ds, y, u = 0, look = 'cat') => () => ({ s: g.s + ds, u: g.u + u, y: Y(g.s) + y, look, near: 1 });
     sound.song = 'woods'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; g.lying = false; this.pace = .9; this.darkTo = this.dark = 0; this.puffTo = 0; act(null); g.goal = null;
     if (from < 10) {
       g.shot = null; g.control = true; g.cap = S; g.follow(); const base = g.pipAt; g.pipAt = (t, dt) => { const q = base(t, dt); q.y += Y(Math.min(g.s + 2, S)); q.u *= .7; q.s = Math.min(q.s, S + .8); return q; };
-      g.until(() => g.s > 2.4).then(async () => { await g.bark('I’m not scared.', 3.4); await g.wait(1.4); await g.until(() => g.s > 7.5); await g.bark('Are you scared? You can say if you are.', 4.4); });
+g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t => ({ s: g.s + .27, u: g.u + .17, y: Y(g.s) + .60 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }); sound.whoosh(.04, .25); pip.light = .55; await g.bark('Bramble. Eyes.', 3.0); await g.until(() => g.s > 6.4); g.pipAt = free; pip.light = 1; await g.wait(.6); await g.bark('I knew that.', 2.6); await g.until(() => g.s > 9.4); await g.bark('I’m not scared. Are you scared? You can say if you are.', 4.6); });
       const crack = g.until(() => g.s > 15.2).then(async () => { sound.hiss({ d: .07, f: 1500, q: .7, g: .34 }); sound.hiss({ t: .07, d: .16, f: 620, q: .8, g: .26 }); sound.tap(0, .4); this.puffTo = 1; act({ yaw: .55, pitch: -.12 }); await g.wait(1.0); act({ yaw: -.5, pitch: -.05 }); await g.wait(.9); act(null); await g.bark('Bramble, there’s a big animal behind you! Oh. It’s your tail.', 5.2); });
       // However hard you push, he slows.
       g.until(() => { this.pace = .9 - .50 * smooth(g.s, 19, 30); return g.s >= S - .03; }); await g.until(() => g.s >= S - .03); await crack; let pushed = 0; await g.until(() => { if (g.axis() > .1) pushed += g.dt; return pushed > 1.5 || g.idle > 3.5; }); g.save(10);
@@ -59,12 +63,12 @@ export const woods = {
     }
     {
       const B = Y(END); g.s = END; this.darkTo = 0; this.puffTo = 0; g.control = false; g.free = false; g.pipAt = t => ({ s: END + .60, u: -.80, y: B + 1.34 + .05 * Math.sin(t * 2), look: 'side', side: -1 }); act({ yaw: .7, pitch: .05 }); g.shot = () => ({ eye: [END + 2.5, 1.25, B + 1.05], look: [END - .1, -1.75, B + .48], fov: 46, blur: 1.5 }); g.cut = true; await g.wait(2.6); pip.sparkle = 3; await say('They look like us!', 'pip-happy');
-      // He sits at the end of the row, and Pip comes down on his back.
+      // He sits at the end of the row, and Ember comes down on his back.
       act({ yaw: .1, pitch: 0 }); await g.moveCat(END, 0, 0, .8); act(SIT); g.sit = true; await g.wait(1.6); g.pipAt = () => ({ s: END - .30, u: 0, y: B + 1.35, look: 'ahead', near: 1 }); await g.wait(1.3); g.shot = () => ({ eye: [END - 3.9, -1.75, B + 1.15], look: [END + 1.2, -1.55, B + .92], fov: 47 }); g.pipAt = () => ({ s: END - .235, u: 0, y: B + BACK, look: 'ahead', near: 1 }); pip.sparkle = .6; await g.wait(3.6); await say('I think people used to do this. Walk each other home.', 'pip');
       g.shot = () => ({ eye: [END - 6.4, -1.75, B + 2.0], look: [END + 2, -1.5, B + 1.9], fov: 46 }); await g.wait(5.6); await g.fade(true); g.save(12);
     }
     act(null); g.finish();
   }
 };
-// Like the stone cats: haunches down, front legs straight, tail round the feet. Pip lies between his shoulders.
-const SIT = { pitch: .04, yaw: 0, dip: .46, tilt: -.96, rise: -.275, sit: 1 }, BACK = .56;
+// Like the stone cats: haunches down, front legs straight, tail round the feet. Ember lies between his shoulders.
+const BACK = .56;

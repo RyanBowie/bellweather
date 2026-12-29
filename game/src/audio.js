@@ -31,7 +31,7 @@ export class Sound {
   scoop(k = 1) { this.clip('scoops', { g: .34 * k * (.8 + Math.random() * .3), rate: .95 + Math.random() * .12 }); }
   purr(k) { this.purring = k; }
   piano(f, t, g) { [[1, 1, 2.6], [2, .32, 1.5], [3, .10, .8], [4.02, .04, .4]].forEach(([k, a, d]) => this.tone(f * k, { t, a: .012, d: d * 1.2, g: g * a, wet: .75, bus: this.mus })); }
-  // Plucked strings and a hand drum. When Pip is lost it thins to a few loose notes.
+  // Plucked strings and a hand drum. When Ember is lost it thins to a few loose notes.
   pluck(f, t, g) { [[1, 1, .55], [2, .5, .3], [3, .28, .2], [4, .12, .12]].forEach(([k, a, d]) => this.tone(f * k, { t, a: .003, d, g: g * a, type: k === 1 ? 'triangle' : 'sine', wet: .28, bus: this.mus })); }
   marketTune() {
     const S = [293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784], A = [3, -1, 4, 3, 2, -1, 3, -1, 5, -1, 4, 3, 4, -1, -1, -1, 5, 6, 5, 4, 3, -1, 2, 3, 1, -1, 2, -1, 0, -1, -1, -1], B = [4, -1, 5, 4, 3, -1, 4, 5, 7, -1, 6, 5, 6, -1, -1, 5, 5, -1, 4, 3, 2, 3, 4, -1, 3, -1, 2, 1, 2, -1, -1, -1], bass = [146.8, 146.8, 196, 146.8, 130.8, 196, 146.8, 146.8], i = this.step++, n = (i >> 5 & 1 ? B : A)[i & 31], b = i >> 2 & 7;

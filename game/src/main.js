@@ -57,7 +57,7 @@ class Game {
   catPos() { return this.ch.place(this.s, this.u); }
   // How Bramble holds his head in a scene. null hands him back to the engine.
   act(p) { if (!p) { this.goal = null; return; } this.goal = { pitch: 0, yaw: 0, dip: 0, blink: 0, ...(this.goal || {}), ...p }; this.lead ||= { actor: this.hero, pitch: 0, yaw: 0, dip: 0, blink: 0, tilt: 0, curl: 0 }; }
-  // Pip swims ahead, stops and waits.
+  // Ember swims ahead, stops and waits.
   follow() { this.free = true; this.idle = 0; this.gap = 2; this.pipAt = t => { const moving = this.speed > .2; this.gap = ease(this.gap, moving ? 2.7 + .9 * Math.sin(t * .8) : this.idle > 7 ? .95 : 1.9, moving ? 1.2 : 1.8, this.dt); const j = this.joy > 0 ? this.joy : 0; return { s: Math.min(this.s + this.gap, this.ch.end + 3), u: .3 + .4 * Math.sin(t * .63) * (this.idle > 7 ? .1 : 1), y: (this.idle > 7 ? .72 : 1.0) + .15 * Math.sin(t * 1.1) + .35 * Math.sin(j * Math.PI), look: moving ? 'ahead' : 'cat', spin: j }; }; }
   // Other cats: a pose to ease into, and a walk across the street.
   pose(goal) { return { yaw: 0, pitch: 0, dip: 0, blink: 0, tilt: 0, curl: 0, goal: { yaw: 0, pitch: 0, dip: 0, ...goal } }; }
@@ -72,7 +72,7 @@ class Game {
     this.ch.before?.(t, dt, this.s, this); const p = this.ch.place(this.s, this.u), dx = p.x - (this.px ?? p.x), dz = p.z - (this.pz ?? p.z), ride = this.ch.ride?.(this.s, this.ps ?? this.s) || 0, d = Math.min(.2, Math.max(0, Math.hypot(dx, dz) - Math.abs(ride))) * (ride ? 1.5 : 1), back = this.speed < -.05; this.px = p.x; this.pz = p.z; this.ps = this.s; const up = this.ch.floor?.(this.s, this.u) || 0; h.pos.set(p.x, up, p.z); if (this.ch.slopes) h.slant = -Math.atan((this.ch.floor(this.s + .22) - this.ch.floor(this.s - .22)) / .44) * Math.cos(this.yaw); else h.slant = 0; h.yaw = Math.PI + p.a + this.yaw; h.v.set(dx / dt, 0, dz / dt); h.speed = ease(h.speed, d / dt, 11, dt); h.grounded = true; h.rest = !!this.lying; const st = h.stride; h.stride += (back ? -1 : 1) * d / .92; const beat = this.ch.crunch ? 2 : 4; /* snow: slower, softer, two to a stride */ if (Math.floor(h.stride * beat) !== Math.floor(st * beat) && d / dt > .2) this.ch.crunch ? this.sound.crunch(1) : this.sound.step_(.8);
     this.idle = this.control && d / dt < .05 ? this.idle + dt : 0; this.joy = Math.max(0, (this.joy || 0) - dt / 1.1);
     this.swim(t, dt);
-    // Between scenes he watches Pip.
+    // Between scenes he watches Ember.
     if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip', 'tilt', 'rise', 'sit', 'curl', 'sleep']) L[k] = ease(L[k] || 0, (q[k] || 0) + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); // Front paws can be placed on their own: out is how far forward, up is how high.
       L.reach ||= [0, 0, 0, 0]; L.paws ||= [0, 0, 0, 0]; for (const i of [0, 1]) { L.reach[i] = ease(L.reach[i], q.out?.[i] || 0, 6, dt); L.paws[i] = ease(L.paws[i], q.up?.[i] || 0, 6, dt); } L.blink = q.blink || (Math.sin(t * 1.31) > .995 ? 1 : 0); if (!G && Math.abs(L.yaw) < .04 && L.dip < .03) this.lead = null; }
     this.camera(dt);
@@ -105,7 +105,7 @@ class Game {
   }
   frame(now) {
     const raw = (now - (this.last || now)) / 1000; this.last = now; let dt = Math.min(.05, raw) * this.rate; if (!this.running || this.ui.open || document.hidden) return;
-    const hidden = this.filming && !this.under; for (; dt > 0; dt -= .034) this.update(Math.max(.001, Math.min(.034, dt))); this.sound.update(raw, this.t, this); this.view.adapt(raw); if (!this.finished && !hidden) this.view.render(this.t, false, this.ch.reflect ? this.B.cat.root : null, Math.min(.05, raw), false);
+    const hidden = this.filming && !this.under; for (; dt > 0; dt -= .034) this.update(Math.max(.001, Math.min(.034, dt))); this.sound.update(raw, this.t, this); this.view.adapt(raw); if (!this.finished && !hidden) this.view.render(this.t, false, this.ch.reflect && this.B.cat.root.visible && !(this.ch.hop < -.15) ? this.B.cat.root : null, Math.min(.05, raw), false);
   }
 }
 const xyz = p => ({ x: p.x, y: p.y, z: p.z });
