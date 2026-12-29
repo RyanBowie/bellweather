@@ -1,6 +1,7 @@
 import { buildPeaks, boats, pathX, pathY, height, Z0, END, GATE, HOLLOW, CLOUDS, SINK, LOBES } from './silent-peaks-map.js';
 import { makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
+import { REELS, playReel } from '../film.js';
 import { makeSnow, makeFlakes, makeDrift, makeCloudSea } from '../snow.js';
 // Chapter 6. Dialogue follows docs/SCRIPT.md word for word. No music. s is metres walked north and up.
 const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, SCENE = 16, STOP = 30.8, FELL = [25.35, .95], NEAR = -2.33;
@@ -30,7 +31,7 @@ export const peaks = {
     else { const k = smooth(s, 35.5, 40) * (1 - smooth(s, 43.5, 48)); q = { white: .004 + .16 * k, fall: .05 * (1 - smooth(s, 40, 46)), wind: [-.25, -.40, .15], dawn: 1, dusk: 0, sea: smooth(s, 36, 43) }; }
     const r = this.snap ? 99 : 1.1; this.snap = false; for (const k of ['white', 'fall', 'dawn', 'dusk', 'sea']) go(k, q[k], k === 'white' && m === 'film' ? 2.2 : r); for (let i = 0; i < 3; i++) W.wind[i] += (q.wind[i] - W.wind[i]) * (1 - Math.exp(-dt * r));
     U.white.value = W.white; U.dawn.value = W.dawn; S.dusk.value = W.dusk; this.flakes.amount.value = W.fall; const gust = 1 + .28 * Math.sin(t * .8) + .16 * Math.sin(t * 2.3); this.flakes.wind.set(W.wind[0] * gust, W.wind[1], W.wind[2] * gust); this.flakes.update(dt); this.sea.show.value = W.sea; this.sea.mesh.visible = W.sea > .01;
-    this.snow.update(U.paws.value, h.pos.y, dt, m === 'walk' ? .5 * smooth(s, 20, 30) : 0); g.sound.level.rain = 0; const blow = Math.hypot(...W.wind); g.sound.level.wind = this.hush ? .03 : .10 + .24 * blow + .10 * Math.sin(t * .7) * blow / 5;
+    this.snow.update(U.paws.value, h.pos.y, dt, m === 'walk' ? .5 * smooth(s, 20, 30) : 0); g.sound.level.rain = 0; const blow = Math.hypot(...W.wind); if (!g.filming) g.sound.level.wind = this.hush ? .03 : .10 + .24 * blow + .10 * Math.sin(t * .7) * blow / 5;
     // Where he rides, and which way he looks out.
     if (this.carried) { const B = g.B.cat.root.children[0], v = h.pos.clone().set(-.06, 2.30, -.12); B.updateWorldMatrix(true, false); v.applyMatrix4(B.matrixWorld); P.set(v.x, v.y + .10 + .006 * Math.sin(t * 2.1), v.z); g.pip.yaw = h.yaw + Math.PI * .72; g.pip.pitch = .16 + .05 * Math.sin(t * .9); g.pip.roll = 0; }
     else if (this.lie) { P.set(this.lie.x, this.lie.y, this.lie.z); g.pip.yaw = this.lie.yaw; g.pip.pitch = this.lie.pitch || 0; g.pip.roll = this.lie.roll || 0; if (this.nested) { this.nest.position.set(P.x, P.y, P.z); } } else g.pip.roll *= 1 - Math.min(1, dt * 3);
@@ -56,14 +57,16 @@ export const peaks = {
       this.ribbon.length = 9; await g.until(() => g.s >= STOP - .04); g.control = false; await g.wait(1.4); act({ yaw: .7, pitch: 0 }); await g.wait(1.0); act({ yaw: -.7, pitch: 0 }); await g.wait(1.2); sound.tap(0, .30); sound.tap(.62, .26); await g.wait(2.9); act({ yaw: -.2, pitch: -.05 });
       // There is no third tap. Two calls, and nothing comes back.
       ui.prompt(true); await g.meowed(9); await g.wait(2.4); await g.meowed(6); ui.prompt(false); await g.wait(1.6); act(null); g.goal = null;
-      // ---- The smallest light
+      // ---- The smallest light: the animated scene when there is one, or this staging of it.
+      const reel = this.reel || (REELS.light.ready && REELS.light.src); let shown = null; if (reel) { await g.fade(true); g.filming = true; shown = await playReel('light', { sound, src: reel, isPaused: () => ui.open || document.hidden }); g.filming = false; g.fade(false); }
+      if (shown?.ok) { this.hush = true; this.mode = 'film'; this.night = 1; this.snap = true; await g.wait(.8); for (let i = 0; i < 3; i++) { sound.tap(0, .30 + .06 * i); await g.wait(1.15); } ui.prompt(true); await g.meowed(12); ui.prompt(false); await g.wait(1.4); await g.fade(true); shown.release(); await g.wait(1.9); g.save(18); } else {
       film(true); this.mode = 'film'; this.whiteout = .085; const back = F(28.4), lieAt = { ...place(...FELL), yaw: 2.0, roll: 1.25, pitch: -.12 }; lieAt.y = F(...FELL) + SINK + .035; this.lie = lieAt; g.pipAt = null; pip.ail = 1; pip.light = .05; pip.sparkle = .02;
       g.shot = () => ({ eye: [31.6, -3.6, back + 3.0], look: [28.2, .45, back + .25], fov: 40 }); g.cut = true; await g.moveCat(STOP, .1, Math.PI, 1.7); g.moveCat(26.05, .78, Math.PI, 8.6); await g.wait(4.4);
       g.shot = () => ({ eye: [27.9, 1.35, F(27.9) + .42], look: [25.4, .82, F(25.4) + .16], fov: 40, blur: 1.6, focus: 2.4 }); g.cut = true; await g.wait(4.4);
       // A small grey fish, with a spark no bigger than a grain of rice.
       g.shot = () => ({ eye: [FELL[0] - .62, FELL[1] - .52, lieAt.y + .30], look: [FELL[0] + .03, FELL[1] + .02, lieAt.y + .015], fov: 32, blur: 3, focus: .85 }); g.cut = true; act({ pitch: .55, dip: .30 }); await g.wait(4.6);
       // He digs a hollow with his back to the wind.
-      g.s = HOLLOW[0] - .10; g.u = HOLLOW[1] - .15; g.yaw = 2.2; g.cut = true; g.shot = () => ({ eye: [HOLLOW[0] - 2.0, -.35, Yh + .82], look: [HOLLOW[0] + .1, HOLLOW[1] - .05, Yh + .30], fov: 38, blur: 1.4, focus: 2.6 }); act({ pitch: .42, dip: .28 }); for (let i = 0; i < 7; i++) { act(i % 2 ? { up: [.16, 0], out: [.22, 0] } : { up: [0, .16], out: [0, .22] }); await g.wait(.26); this.dig(place(HOLLOW[0] - .28, HOLLOW[1] - .42, Yh + SINK)); sound.crunch(.9); await g.wait(.24); } act({ up: [0, 0], out: [0, 0], pitch: .1, dip: 0 }); await g.wait(.8);
+      g.s = HOLLOW[0] - .10; g.u = HOLLOW[1] - .15; g.yaw = 2.2; g.cut = true; g.shot = () => ({ eye: [HOLLOW[0] - 2.0, -.35, Yh + .82], look: [HOLLOW[0] + .1, HOLLOW[1] - .05, Yh + .30], fov: 38, blur: 1.4, focus: 2.6 }); act({ pitch: .42, dip: .28 }); for (let i = 0; i < 7; i++) { act(i % 2 ? { up: [.16, 0], out: [.22, 0] } : { up: [0, .16], out: [0, .22] }); await g.wait(.26); this.dig(place(HOLLOW[0] - .28, HOLLOW[1] - .42, Yh + SINK)); sound.scoop(.8); await g.wait(.24); } act({ up: [0, 0], out: [0, 0], pitch: .1, dip: 0 }); await g.wait(.8);
       // The scarf comes off.
       const by = (r, f, y) => ({ ...place(HOLLOW[0] - Math.sin(NEAR) * -r + Math.cos(NEAR) * f, HOLLOW[1] + Math.cos(NEAR) * r - Math.sin(NEAR) * f), y: Yh + y }); if (collar) collar.visible = false; this.untied = true; this.nested = true; sound.whoosh(.05, .3); const inScarf = by(.42, .16, .165); this.lie = { ...inScarf, yaw: .35, pitch: .22, roll: .0 }; g.shot = () => ({ eye: [HOLLOW[0] - 1.35, .62, Yh + .62], look: [HOLLOW[0] + .02, HOLLOW[1] - .16, Yh + .34], fov: 50, blur: 2.2, focus: 1.5 }); g.cut = true; act({ pitch: .5, dip: .22, yaw: .2 }); await g.wait(3.6);
       // And he curls round him.
@@ -71,14 +74,14 @@ export const peaks = {
       await g.tween(7.5, k => { this.drift.grow.value = 1.18 * smooth(k, 0, 1); this.whiteout = .085 + 1.4 * Math.pow(smooth(k, .45, 1), 2); }); await g.wait(1.3); await g.fade(true);
       // Black. Then, very low, a purr.
       this.hush = true; this.night = 1; this.whiteout = 0; this.snap = true; g.B.cat.root.visible = false; await g.wait(1.8); sound.purr(.8); g.shot = () => ({ eye: [HOLLOW[0] - 2.7, -.55, Yh + .95], look: [HOLLOW[0], HOLLOW[1] - .05, Yh + .36], fov: 34 }); g.cut = true; pip.visible = false; await g.wait(2.6); g.fade(false); let glow = 0; const beat = g.until(() => { this.drift.ember.value = glow * (.62 + .38 * Math.sin(g.t * 2.1)); return this.woke; }); this.woke = false; await g.tween(9, k => { glow = .9 * smooth(k, 0, 1); }); await g.wait(1.4); for (let i = 0; i < 3; i++) { sound.tap(0, .30 + .06 * i); await g.wait(1.15); }
-      ui.prompt(true); await g.meowed(12); ui.prompt(false); await g.tween(1.8, k => { glow = .9 + .7 * k; }); await g.wait(1.6); await g.fade(true); this.woke = true; await beat; pip.visible = true; film(false); g.save(18);
+      ui.prompt(true); await g.meowed(12); ui.prompt(false); await g.tween(1.8, k => { glow = .9 + .7 * k; }); await g.wait(1.6); await g.fade(true); this.woke = true; await beat; pip.visible = true; film(false); g.save(18); }
     }
     if (from < 19) {
       // Morning. Two faces look out of a snowdrift.
       this.mode = 'morning'; this.hush = false; this.night = this.whiteout = undefined; this.snap = true; this.drift.ember.value = 0; this.drift.grow.value = .46; this.drift.hole.value = 1; this.untied = true; this.nested = true; if (collar) collar.visible = false; sound.purr(.25); g.control = false; g.free = false; g.s = HOLLOW[0]; g.u = HOLLOW[1]; g.yaw = 2.38; act({ curl: 1, sleep: 1, pitch: -.02, yaw: .05, blink: 0 }); Object.assign(g.lead, { curl: 1, sleep: 1 }); pip.ail = .10; pip.light = .75; pip.sparkle = .5; g.B.cat.root.visible = true;
       const f = [Math.cos(2.38), -Math.sin(2.38)], rt = [Math.sin(2.38), Math.cos(2.38)], q = (a, b) => place(HOLLOW[0] + f[0] * a + rt[0] * b, HOLLOW[1] + f[1] * a + rt[1] * b), up = q(.46, .43); this.lie = { ...up, y: Yh + .335, yaw: Math.PI + 2.38 + .1, pitch: .16 }; g.shot = () => ({ eye: [HOLLOW[0] - 1.95, HOLLOW[1] - 1.75, Yh + .92], look: [HOLLOW[0] - .13, HOLLOW[1] - .38, Yh + .46], fov: 33, blur: 2.8, focus: 2.45 }); g.cut = true; await g.wait(.5); g.fade(false); await g.wait(3.4); act({ yaw: -.35, pitch: .10 }); await say('I said skyfish keep each other bright.', 'pip'); await g.wait(.8); act({ yaw: -.42, pitch: .16 }); await say('I don’t think it has to be skyfish.', 'pip-happy');
       // He licks the top of his head, which knocks him over.
-      await g.wait(.5); act({ yaw: -.55, pitch: .40, dip: .16 }); await g.wait(.9); act({ pitch: .12, dip: .06 }); sound.hiss({ d: .22, f: 1300, q: .7, g: .07 }); const L = this.lie, y0 = L.y; await g.wait(.22); await g.tween(.55, k => { L.roll = -1.5 * k * k; L.y = y0 - .05 * k; }); sound.crunch(.6); pip.sparkle = 2; await g.wait(1.5); await g.tween(.9, k => { L.roll = -1.5 * (1 - k); L.y = y0 - .05 + .05 * k; }); act({ yaw: -.2, pitch: .05, dip: 0 }); await g.wait(1.3); await g.fade(true); g.save(19);
+      await g.wait(.5); act({ yaw: -.55, pitch: .40, dip: .16 }); await g.wait(.9); act({ pitch: .12, dip: .06 }); sound.hiss({ d: .22, f: 1300, q: .7, g: .07 }); const L = this.lie, y0 = L.y; await g.wait(.22); await g.tween(.55, k => { L.roll = -1.5 * k * k; L.y = y0 - .05 * k; }); sound.scoop(.6); pip.sparkle = 2; await g.wait(1.5); await g.tween(.9, k => { L.roll = -1.5 * (1 - k); L.y = y0 - .05 + .05 * k; }); act({ yaw: -.2, pitch: .05, dip: 0 }); await g.wait(1.3); await g.fade(true); g.save(19);
     }
     {
       // The last climb.

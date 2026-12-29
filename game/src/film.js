@@ -48,3 +48,17 @@ export async function playFilm(name, { sound, calm, isPaused, onLast }) {
     }; requestAnimationFrame(frame);
   });
 }
+
+// Animated scenes. A finished clip goes in public/films; until `ready` is true the chapter plays its own staging instead.
+// cues: [seconds, sound => ...]. wind: [seconds, level] steps. The last frame stays up until release() is called.
+const dig = s => { for (let i = 0; i < 5; i++) setTimeout(() => s.scoop(.9), i * 620); }, paws = n => s => { for (let i = 0; i < n; i++) setTimeout(() => s.crunch(.7), i * 520); };
+export const REELS = {
+  light: { ready: false, src: 'films/F4.mp4', wind: [[0, .5], [13.5, .4], [27, .3], [32, .1], [34.5, .03]],
+    cues: [[.3, paws(7)], [4.8, paws(6)], [13.8, dig], [18.2, s => s.whoosh(.04, .3)], [22.4, s => s.scoop(.6)], [35, s => s.purr(.8)]] } };
+export function playReel(name, { sound, isPaused, src }) {
+  const reel = REELS[name], box = document.getElementById('film'), skip = document.getElementById('skip'), v = document.createElement('video'); v.src = src || reel.src; v.muted = v.playsInline = true; v.preload = 'auto'; Object.assign(v.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: '#000' });
+  return new Promise(done => { let next = 0, over = false; const release = () => { document.body.classList.remove('reel'); box.classList.add('leave'); setTimeout(() => { if (box.classList.contains('leave')) { box.hidden = true; box.innerHTML = ''; } }, 1900); };
+    const end = ok => { if (over) return; over = true; skip.hidden = true; removeEventListener('keydown', key, true); if (ok) { sound.purr(.8); sound.level.wind = .03; if (Number.isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - .05); v.pause(); } done({ ok, release }); };
+    const key = e => { if (!isPaused() && e.code === 'Enter' && e.target !== skip) { e.preventDefault(); end(true); } }; skip.onclick = () => end(true); v.onended = () => end(true); v.onerror = () => { box.hidden = true; box.innerHTML = ''; end(false); };
+    v.oncanplay = () => { v.oncanplay = null; box.innerHTML = ''; box.className = ''; box.append(v); document.body.classList.add('reel'); box.hidden = skip.hidden = false; addEventListener('keydown', key, true); v.play().catch(() => end(true)); const frame = () => { if (over) return; if (isPaused() !== v.paused) isPaused() ? v.pause() : v.play().catch(() => {}); const t = v.currentTime; for (const [a, l] of reel.wind) if (t >= a) sound.level.wind = l; while (next < reel.cues.length && t >= reel.cues[next][0]) reel.cues[next++][1](sound); requestAnimationFrame(frame); }; frame(); }; });
+}
