@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 export const CHAPTERS = [
   { name: 'Firefly Lane', plates: [['F1-09', 'One eye opens', 0], ['E1-guard', 'Somebody in the way', 1], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
   { name: 'Lantern Market', first: 3, plates: [['F2-06', 'The far bank', 3], ['C2-fish', 'A hundred paper fish', 4], ['C2-ribbon', 'A ribbon for two', 5], ['C2-stanley', 'Two hundred and eight', 6]] },
-  { name: 'Sleeping Canal', first: 6, plates: [['F3-00', 'Mist on the water', 6], ['F3-02', 'Somebody down there', 8], ['F3-04', 'They keep going away', 8], ['C3-two', 'Two of us in it', 9]] },
+  { name: 'Sleeping Canal', first: 6, plates: [['F3-00', 'Mist on the water', 6], ['F3-B', 'Somebody down there', 8], ['F3-C', 'It goes away', 8], ['C3-two', 'Two of us in it', 9]] },
   { name: 'Whispering Woods', first: 9, plates: [['C4-title', 'Not scared', 9], ['C4-gap', 'Your turn', 10], ['C4-dark', 'Just look at me', 11], ['C4-row', 'The stone cats', 12]] },
   { name: 'Mountain Bathhouse', first: 12, plates: [['C5-title', 'The water’s hot', 12], ['C5-four', 'That’s four', 14], ['C5-bell', 'Lights for the fish', 15], ['C5-buzz', 'Don’t stop', 16]] },
   { name: 'Silent Peaks', first: 16, plates: [['C6-title', 'All over you', 16], ['C6-light', 'The smallest light', 18], ['C6-faces', 'It doesn’t have to be skyfish', 19], ['C6-gate', 'Second', 20]] },

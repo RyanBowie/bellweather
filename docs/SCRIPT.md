@@ -214,18 +214,20 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 ### FILM 3: The other fish
 
-*A gold light glows under the water. Ember dives to the surface. A small gold fish rushes up to meet him. He laughs, and it laughs. He taps the water. The light breaks into pieces and is gone. He waits. The little fish comes back, looking as frightened as he does.*
+*Mist, still water, the boat behind. One view throughout. A gold light glows on the water. Ember swims down to look, and a small gold fish looks back up at him. He touches it, once. It breaks into pieces and is gone. He waits. The rings settle, and the little fish comes back.*
 
-### SCENE: That one's me
+> **EMBER:** It goes away when I touch it.
 
-> **EMBER:** They keep going away when I touch them.
-
-*Bramble leans over the side, further than he likes. Beside the little gold fish, a stripy orange face appears.*
+*Bramble stands up and leans over the side, further than he likes. Beside the little gold fish, a stripy orange face appears.*
 
 > **EMBER:** That's you.
 >
 > **EMBER:** Then that one's me.
->
+
+*He laughs. It laughs at exactly the same time.*
+
+### SCENE: That one's me
+
 > **EMBER:** I thought I was bigger.
 
 *Bramble lies down along the edge of the boat, so their reflections are side by side.*

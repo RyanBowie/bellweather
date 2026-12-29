@@ -17,14 +17,18 @@ export const FILMS = {
     { id: 'F2-03', secs: 4, move: M([1.08, -1.5, 0], [1.04, 1, 0]), lights: [[.69, .57, .17, .15]], music: 1 },
     { id: 'F2-04', secs: 6.2, move: M([1.02, 0, 0], [1.14, 2, 3]), lights: [[.5, .23, .11, .15]], music: 1, cue: s => setTimeout(() => s.sparkle(), 900) },
     { id: 'F2-05', secs: 5, move: M([1.08, 0, 1], [1.02, 0, 0]), lights: [[.09, .36, .13, .5], [.2, .38, .1, .4], [.9, .36, .13, .5], [.8, .38, .1, .4]], music: 1, cue: s => s.sparkle() }],
+  // One camera throughout, so only Ember and Bramble change. It moves once, in at the end.
   other: [
-    { id: 'F3-01', secs: 5, move: M([1.04, 1, 0], [1.13, -2, -2]), lights: [[.56, .64, .2, .35], [.28, .57, .09, .15]], cue: s => { s.tone(523, { t: 1.1, d: 2.4, g: .03, wet: 1.6 }); s.tone(784, { t: 1.6, d: 2.4, g: .025, wet: 1.6 }); } },
-    { id: 'F3-02', secs: 5.5, move: M([1.03, 0, 0], [1.14, 0, 0]), lights: [[.52, .5, .2, .2]], cue: s => { s.sparkle(); setTimeout(() => s.sparkle(), 900); setTimeout(() => s.taps(.5), 3300); } },
-    { id: 'F3-03', secs: 4.4, move: M([1.14, 0, 0], [1.03, 0, 0]), lights: [[.5, .55, .24, .8]], cut: 1, cue: s => { s.hiss({ d: .5, f: 900, g: .10, q: .6, wet: .8 }); s.tone(330, { d: 1.2, g: .06, to: 150, wet: 1.2 }); } },
-    { id: 'F3-04', secs: 7, move: M([1.12, 0, 0], [1.02, 0, 0]), lights: [[.51, .5, .1, .2]], hush: true }],
+    { id: 'F3-A', secs: 4, move: M([1.04, 0, 0], [1.04, 0, 0]), lights: [[.49, .585, .09, .5]], cue: s => { s.tone(523, { t: 1.1, d: 2.4, g: .03, wet: 1.6 }); s.tone(784, { t: 1.6, d: 2.4, g: .025, wet: 1.6 }); } },
+    { id: 'F3-B', secs: 2.6, move: M([1.04, 0, 0], [1.04, 0, 0]), lights: [[.50, .54, .10, .3]] },
+    { id: 'F3-C', secs: 4.4, move: M([1.04, 0, 0], [1.04, 0, 0]), lights: [], cut: 1, words: ['It goes away when I touch it.'], cue: s => { s.tap(0, 1); s.hiss({ d: .5, f: 900, g: .06, q: .6, wet: .8 }); s.tone(330, { d: 1.2, g: .04, to: 150, wet: 1.2 }); } },
+    { id: 'F3-B', secs: 2.8, move: M([1.04, 0, 0], [1.04, 0, 0]), lights: [[.50, .54, .10, .3]], hush: true },
+    { id: 'F3-D', secs: 6.4, move: M([1.04, 0, 0], [1.04, 0, 0]), lights: [[.50, .54, .10, .3]], words: ['That’s you.', 'Then that one’s me.'] },
+    { id: 'F3-E', secs: 4.6, move: M([1.04, 0, 0], [1.42, 3, 1]), lights: [[.50, .53, .12, .5]], cue: s => s.sparkle() }],
   // The goodbye, in two halves. Between them the player has something to do.
   ribbon: [
-    { id: 'F5-01', secs: 9.5, move: M([1.03, 0, 1], [1.13, 0, 4]), lights: [[.52, .22, .16, .7]], wind: .12, music: 1, words: ['Thank you for not eating me.'] },
+    { id: 'F5-01', secs: 5.5, move: M([1.03, 0, 1], [1.05, 0, 1]), lights: [[.52, .22, .16, .7]], wind: .12, music: 1, words: ['Thank you for not eating me.'] },
+    { id: 'F5-01b', secs: 4, move: M([1.05, 0, 1], [1.05, 0, 1]), lights: [[.67, .17, .13, .6]], wind: .12, music: 1 },
     { id: 'F5-02', secs: 6.5, move: M([1.03, 0, 0], [1.10, 2, 1]), lights: [[.95, .1, .3, .3]], wind: .12, music: 1 }],
   free: [
     { id: 'F5-03', secs: 5.5, move: M([1.10, 2, 1], [1.04, -1, 0]), lights: [[.95, .1, .3, .25]], cut: 1, wind: .10, cue: s => { s.hiss({ d: .05, f: 3600, q: 2, g: .030 }); s.sparkle(); } },
@@ -32,8 +36,8 @@ export const FILMS = {
     { id: 'F5-05', secs: 8, move: M([1.02, -1, 0], [1.02, -1, 0]), lights: [[.86, .33, .2, .3]], wind: .25, music: 1 },
     { id: 'F5-06', secs: 8.5, move: M([1.04, 0, 0], [1.12, 0, 2]), lights: [], wind: .22, music: 1, cue: s => s.tone(1568, { t: 2.4, d: 1.8, g: .014, wet: 2 }) }],
   home: [
-    { id: 'F6-01', secs: 6.5, move: M([1.12, -2, 0], [1.03, 1, 0]), lights: [[.68, .5, .3, .8]], music: 1, sparks: [.68, .55], words: ['You heard me! I tapped and you heard me!'], cue: s => { s.whoosh(.06, .6); s.sparkle(); } },
-    { id: 'F6-01b', secs: 5.5, move: M([1.04, 0, 0], [1.12, 0, 1]), lights: [[.5, .5, .4, .5]], music: 1, words: ['I’m quite big for my age now.'] },
+    { id: 'F6-01', secs: 9.5, move: M([1.04, 0, 0], [1.04, 0, 0]), lights: [[.68, .5, .3, .8]], music: 1, sparks: [.68, .55], words: ['You heard me! I tapped and you heard me!', 'I’m quite big for my age now.'], cue: s => { s.whoosh(.06, .6); s.sparkle(); } },
+    { id: 'F6-01b', secs: 4, move: M([1.04, 0, 0], [1.04, 0, 0]), lights: [[.19, .63, .16, .9]], music: 1, cue: s => { s.whoosh(.05, .5); s.crunch(.4); setTimeout(() => s.crunch(.5), 420); } },
     { id: 'F6-02', secs: 14, move: M([1.14, -2, -2], [1.02, 0, 0]), lights: [[.57, .52, .2, .9]], music: 1, words: ['Every autumn, the skyfish fly over on their way to somewhere warmer.', 'And one of them always stops at the tea shop.'], cue: s => { s.crunch(.4); setTimeout(() => s.crunch(.5), 260); setTimeout(() => s.purr(.8), 1500); } }] };
 // The last bridge painting, F2-06, is the title page of chapter 2.
 export function preload(name) { return Promise.all(FILMS[name].map(s => { const i = new Image(); i.src = `panels/${s.id}.webp`; s.img = i; i.alt = ''; return i.decode().catch(() => {}); })); }
