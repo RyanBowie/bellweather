@@ -1,2 +1,5 @@
 * text=auto eol=lf
-play/index.html -text
+engine/bellweather.html -text
+play/engine.js -text
+*.webp binary
+*.woff2 binary

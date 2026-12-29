@@ -1,0 +1,19 @@
+{
+  "name": "bellweather",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "engine": "python engine/extract.py",
+    "dev": "npm run engine && vite game --port 5210 --strictPort --host 127.0.0.1",
+    "build": "npm run engine && vite build game",
+    "preview": "vite preview game --port 5211 --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource/averia-serif-libre": "^6.0.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
