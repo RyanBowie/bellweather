@@ -70,7 +70,8 @@ class Game {
     this.idle = this.control && d / dt < .05 ? this.idle + dt : 0; this.joy = Math.max(0, (this.joy || 0) - dt / 1.1);
     this.swim(t, dt);
     // Between scenes he watches Pip.
-    if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip', 'tilt', 'arm']) L[k] = ease(L[k] || 0, (q[k] || 0) + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); L.reach = [0, L.arm * 1.25, 0, 0]; L.paws = [0, -L.arm * 1.22, 0, 0]; L.blink = q.blink || (Math.sin(t * 1.31) > .995 ? 1 : 0); if (!G && Math.abs(L.yaw) < .04 && L.dip < .03) this.lead = null; }
+    if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip', 'tilt', 'rise']) L[k] = ease(L[k] || 0, (q[k] || 0) + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); // Front paws can be placed on their own: out is how far forward, up is how high.
+      L.reach ||= [0, 0, 0, 0]; L.paws ||= [0, 0, 0, 0]; for (const i of [0, 1]) { L.reach[i] = ease(L.reach[i], q.out?.[i] || 0, 6, dt); L.paws[i] = ease(L.paws[i], q.up?.[i] || 0, 6, dt); } L.blink = q.blink || (Math.sin(t * 1.31) > .995 ? 1 : 0); if (!G && Math.abs(L.yaw) < .04 && L.dip < .03) this.lead = null; }
     this.camera(dt);
     const v = this.view, U = v.u; B.life.advance(t, dt); B.cat.update(t, dt, false, false, this.lead || undefined); this.others(t, dt); U.catAt.value.copy(h.pos); U.catAngle.value = h.yaw; U.chase.value = this.shot ? 0 : 1; U.peek.value = 0; v.brush([{ actor: h }], dt); this.ch.update(t, dt, this.s, this); this.pip.update(t, dt); this.fx.flush(); B.life.update(t, dt, false, undefined); this.ui.update(dt);
   }
