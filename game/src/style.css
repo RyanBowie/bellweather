@@ -64,3 +64,9 @@ body.within #talk, body.within #bark, body.within #meow { z-index: 25; }
 #theend h2 { font-size: clamp(44px, 7vw, 92px); margin: 0; }
 #theend p { margin: 0 0 18px; opacity: .8; font-size: clamp(17px, 1.7vw, 22px); }
 #theend nav { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+#lids { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+#lids[hidden] { display: none; }
+#lids i { position: absolute; left: -10%; right: -10%; height: 56%; background: linear-gradient(#0a0508, #1a0d0c); }
+#lids i:first-child { top: 0; border-radius: 0 0 50% 50% / 0 0 22% 22%; }
+#lids i:last-child { bottom: 0; border-radius: 50% 50% 0 0 / 18% 18% 0 0; background: linear-gradient(#1a0d0c, #0a0508); }
