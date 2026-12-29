@@ -1,6 +1,6 @@
 import { lane, place } from './firefly-lane.js';
 import { makeShoal } from '../shoal.js';
-import { playFilm, preload } from '../film.js';
+import { showFilm, readyReel } from '../film.js';
 import { makeRibbon } from '../engine.js';
 import { STAND } from '../pose.js';
 // Epilogue. The same street, the same doorway and the same camera, one year on. Dialogue follows docs/SCRIPT.md word for word.
@@ -11,7 +11,7 @@ export const later = {
     lane.build.call(this, E, view, kit, fx); this.trail.amount.value = 0; this.lamp.holder.visible = false;
     // His lantern. Somebody has mended it, with a patch that doesn't quite match. Nobody is in it.
     { const T = E.kit.textures, b = kit.loose(), PAPER = 0xe6d3ae, RIB = 0x9a7444, INK = 0x3a2a26, R = v => .235 * Math.pow(Math.sin(Math.PI * (.10 + .80 * v)), .55), H = .50; b.grid(56, 26, (u, v) => { const a = u * 6.2832, r = R(v) * (1 + .010 * Math.cos(v * 26 * 3.1416)); return [Math.sin(a) * r, .045 + H * v, Math.cos(a) * r]; }, PAPER, T.silk); for (let i = 1; i < 13; i++) { const v = i / 13; b.path(44, u => [Math.sin(u * 6.2832) * (R(v) + .003), .045 + H * v, Math.cos(u * 6.2832) * (R(v) + .003)], .0032, RIB, 0, 5); } for (const y of [.03, .06 + H]) b.post(0, y, 0, .142, .042, INK, T.wood, .142, 28); b.path(22, u => [Math.cos(Math.PI * u) * .13, .08 + H + .15 * Math.sin(Math.PI * u), 0], .006, RIB, 0, 6); b.grid(10, 8, (u, v) => { const w = .34 + .30 * v, a = -.55 + (u - .5) * .74, r = R(w) + .006; return [Math.sin(a) * r, .045 + H * w, Math.cos(a) * r]; }, 0xd98a5a, T.silk); for (const [u, v] of [[0, .5], [1, .5], [.5, 0], [.5, 1]]) { const w = .34 + .30 * v, a = -.55 + (u - .5) * .74, r = R(w) + .008; b.ball(Math.sin(a) * r, .045 + H * w, Math.cos(a) * r, .008, .008, .008, INK, 0, 8, 6); } const o = kit.add(b), q = place(...LAMP); o.position.set(q.x, 0, q.z); o.rotation.y = .5; }
-    this.shoal = makeShoal(E, view, N, { scale: .40, near: 45 }); this.scrap = makeRibbon(E, view); this.fall = []; preload('home');
+    this.shoal = makeShoal(E, view, N, { scale: .40, near: 45 }); this.scrap = makeRibbon(E, view); this.fall = []; readyReel('home');
     // A river of them, crossing over the roofs. pass runs from 0, before the first, to 1, after the last.
     { const m = place(8.5); this.shoal.at = (f, t) => { const q = -30 + 104 * (this.pass || 0) - 44 * f.b, a = (f.a - .5) * 2; return [m.x + q, 7.4 + 2.6 * f.c + 1.0 * Math.sin(q * .16 + t * .2) + .06 * Math.abs(q), m.z - 2 + a * 5.5 + 1.4 * Math.sin(q * .11)]; }; } this.shoal.hurry = 6;
   },
@@ -31,6 +31,6 @@ export const later = {
     // None of them stops. He puts his chin back on his paws.
     sound.musicOn = false; this.nightTo = .66; act({ ...loaf, sleep: 0, blink: 0, pitch: -.05, yaw: .1, dip: 0 }); await g.wait(2.4); act({ ...loaf, sleep: .4, blink: 0, pitch: .18, dip: .12 }); await g.wait(1.6); act(loaf); await g.wait(1.6); g.shot = home; await g.wait(2.8); this.nightTo = .92; await g.wait(6.5);
     // For a while, nothing happens at all.
-    for (let i = 0; i < 3; i++) { sound.tap(0, .42 + .08 * i); await g.wait(.62); } await g.wait(1.2); g.shot = () => ({ eye: [3.35, -.06, .42], look: [2.45, -.60, .40], fov: 34, blur: 2.6 }); g.cut = true; act({ ...loaf, sleep: 0, blink: 0, pitch: -.02, dip: 0, yaw: -.2 }); await g.wait(1.5); ui.prompt(true); await g.meowed(9); ui.prompt(false); await g.wait(.9); sound.musicOn = true; sound.nextNote = 0; await g.film(() => playFilm('home', { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden })); await g.fade(true); sound.purr(0); act(null); g.save(24); g.finish();
+    for (let i = 0; i < 3; i++) { sound.tap(0, .42 + .08 * i); await g.wait(.62); } await g.wait(1.2); g.shot = () => ({ eye: [3.35, -.06, .42], look: [2.45, -.60, .40], fov: 34, blur: 2.6 }); g.cut = true; act({ ...loaf, sleep: 0, blink: 0, pitch: -.02, dip: 0, yaw: -.2 }); await g.wait(1.5); ui.prompt(true); await g.meowed(9); ui.prompt(false); await g.wait(.9); sound.musicOn = true; sound.nextNote = 0; await g.film(async () => { const off = await showFilm('home', { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden, hold: true }); await g.wait(1.8); await g.fade(true); off?.(); }); sound.purr(0); act(null); g.save(24); g.finish();
   }
 };
