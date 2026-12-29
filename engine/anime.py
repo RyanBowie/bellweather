@@ -238,5 +238,7 @@ void main(){""")
     patch('shafts:ae(1),', 'shafts:ae(1),dusk:ae(0),')
     patch('uniform float blueHour,wide,gouache,anime,shafts;', 'uniform float blueHour,wide,gouache,anime,shafts,dusk;')
     patch('  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival));', '  if(dusk>0.){float g=smoothstep(-.10,.85,c.r-c.b);c*=mix(vec3(1.),mix(vec3(.016,.026,.060),vec3(1.15,.95,.70),g),dusk);}\n  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival))*(1.-dusk);')
+    # No bells in this story: Bramble's scarf is only a scarf. Other cats' scarves are left as they were.
+    patch('r.ball(0,-.084,.025,.11,.131,.106,wt,8,15,11),r.post(0,-.062,.031,.118,.021,16767605,8,.118,12),r.post(0,-.107,.031,.109,.015,5251602,8,.109,12);', 't===undefined||(r.ball(0,-.084,.025,.11,.131,.106,wt,8,15,11),r.post(0,-.062,.031,.118,.021,16767605,8,.118,12),r.post(0,-.107,.031,.109,.015,5251602,8,.109,12));')
     # The scarf comes off, once.
     patch('return{root:r,hairs:f,', 'return{root:r,collar:q?.collar,hairs:f,')
