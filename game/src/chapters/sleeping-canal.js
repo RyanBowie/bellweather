@@ -1,7 +1,7 @@
 import { buildCanal, buildBoat, boats, DECK, WATER, LOOSE } from './sleeping-canal-map.js';
 import { regrow, seams, makeGrass } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
-import { playFilm, preload } from '../film.js';
+import { showFilm, readyReel } from '../film.js';
 import { makeTrail } from '../trail.js';
 import { makeHeron } from '../heron.js';
 import { STAND } from '../pose.js';
@@ -57,8 +57,8 @@ export const canal = {
   },
   burst(x, z, n, k = 1) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = Math.random(); this.splash.push({ x: x + Math.cos(a) * .18 * r, y: WATER + .05, z: z + Math.sin(a) * .18 * r, v: [Math.cos(a) * k * (.3 + r), k * (1.4 + Math.random() * 2.2), Math.sin(a) * k * (.3 + r)], r: .018 + Math.random() * .035 }); } },
   async story(g, from) {
-    const { ui, sound, pip, act } = g, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), Y = DECK, on = l => this.on(l), near = (ds, y, u = 0) => () => ({ s: g.s + ds, u: g.u + u, y: Y + y, look: 'cat', near: 1 }), film = () => playFilm('other', { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden });
-    sound.song = 'canal'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; g.lying = false; preload('other'); this.hop = this.wet = this.steam = 0; this.heron.root.visible = this.heron.shadow.visible = false;
+    const { ui, sound, pip, act } = g, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), Y = DECK, on = l => this.on(l), near = (ds, y, u = 0) => () => ({ s: g.s + ds, u: g.u + u, y: Y + y, look: 'cat', near: 1 }), film = () => showFilm('other', { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden });
+    sound.song = 'canal'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; g.lying = false; if (from < 8) readyReel('other'); this.hop = this.wet = this.steam = 0; this.heron.root.visible = this.heron.shadow.visible = false;
     if (from < 7) {
       Object.assign(this.odinAt, { l: 1.75, yaw: 0 }); g.shot = null; g.follow(); g.pipAt = t => ({ s: Math.min(g.s + 1.8, 6.4), u: .4 + .2 * Math.sin(t * .7), y: .85 + .1 * Math.sin(t), look: g.speed > .2 ? 'ahead' : 'cat' }); g.control = true; g.cap = 3.7; await g.until(() => g.s >= 3.6); g.control = false; g.free = false;
       const side = () => ({ eye: [6.0, 3.15, .22], look: [on(2.35), .05, -.34], fov: 42, blur: 3 }); g.pipAt = near(.95, .8, .35); g.shot = side; this.toyAt = { l: 2.42, u: .20, yaw: -.35 }; g.lead_(this.odin, { yaw: 0, pitch: 0 }); await g.moveCat(S0 - .35, -.02, 0, 2.6); act({ pitch: .05 }); await g.wait(.8); await say('I’m the captain. This is the other captain.', 'odin', 'Odin');
@@ -77,11 +77,9 @@ export const canal = {
     }
     if (from < 9) {
       // Bramble hates water.
-      const E90 = Math.PI / 2, U = .80, S = END, W = WATER; Object.assign(this.odinAt, { l: -3.0, yaw: Math.PI, u: 0 }); this.toyAt = { l: -3.56, u: .04, yaw: E90 }; g.low = S0; g.lying = false; sound.nextNote = 0; const over = t => ({ s: S + .52, u: 1.30, y: W + .52 + .015 * Math.sin(t * 2), look: 'water', near: 1 }); Object.assign(pip.pos, { x: 1.30, y: W + .52, z: Z0 - S - .52 }); g.pipAt = over;
-      // The film ends with the two of them leaning over, and so does this begin: both front paws up on the rail, both faces in the water.
-      const RAIL = .92; g.high = true; g.cut = true; g.shot = () => ({ eye: [S + .55, 3.6, -.68], look: [S + .30, 1.12, -1.44], fov: 37, blur: 1.4, focus: 4.4 }); g.u = U; g.yaw = -E90; await g.moveCat(S, U, -E90, .1); act({ out: [0, 0], up: [RAIL, RAIL], pitch: .80, dip: .42, rise: .30 }); await g.wait(1.2); this.water.ring(U + .62, Z0 - S, .8, .008); await g.wait(1.8); await say('I thought I was bigger.', 'pip'); await g.wait(.5);
-      // He lies down along the edge, so there are two of them.
-      act({ pitch: .3, dip: 0 }); await g.wait(.5); act({ up: [1.45, 1.45], out: [0, 0] }); await g.wait(.8); await g.moveCat(S, .50, -E90, .7); act({ up: [0, 0], out: [0, 0], rise: 0, pitch: .2 }); await g.wait(.5); g.shot = () => ({ eye: [S + .7, 4.6, -.86], look: [S + .34, .8, -.80], fov: 50, blur: 1.6 }); await g.moveCat(S, .50, 0, .9); await g.moveCat(S, .62, 0, .8); act(null); g.lying = true; await g.wait(1.7); g.pipAt = t => ({ s: S + .44, u: .63, y: Y + .68 + .008 * Math.sin(t * 2.1), look: 'ahead', near: 1 }); pip.sparkle = 2; await g.wait(2.0); await say('You’ve got a tail. I’ve got a tail. You’ve got whiskers. I’m getting whiskers.', 'pip-happy'); await g.wait(.8); await say('From here you can’t really tell who’s meant to be scared of who.', 'pip');
+      const E90 = Math.PI / 2, S = END, W = WATER; Object.assign(this.odinAt, { l: -3.0, yaw: Math.PI, u: 0 }); this.toyAt = { l: -3.56, u: .04, yaw: E90 }; g.low = S0; g.lying = false; sound.nextNote = 0; Object.assign(pip.pos, { x: .74, y: Y + .50, z: Z0 - S - .92 });
+      // After the film he lies down along the edge, so there are two of them, and two more in the water.
+      g.high = true; g.cut = true; g.shot = () => ({ eye: [S + .7, 4.6, -.86], look: [S + .34, .8, -.80], fov: 50, blur: 1.6 }); g.u = .62; g.yaw = 0; await g.moveCat(S, .62, 0, .1); act(null); g.lying = true; g.pipAt = t => ({ s: S + .92, u: .74, y: Y + .50 + .012 * Math.sin(t * 2.1), look: 'ahead', near: 1 }); await g.wait(2.4); await say('I thought I was bigger.', 'pip'); await g.wait(1.0); pip.sparkle = 2; await say('You’ve got a tail. I’ve got a tail. You’ve got whiskers. I’m getting whiskers.', 'pip-happy'); await g.wait(.8); await say('From here you can’t really tell who’s meant to be scared of who.', 'pip');
       // A long grey shadow. He is still admiring himself.
       const H = this.heron, root = H.root, sh = H.shadow, Zs = d => Z0 - S - d; sound.musicOn = false; g.pipAt = t => ({ s: S + .62, u: 1.42, y: W + .56 + .015 * Math.sin(t * 2), look: 'water', near: 1 }); g.shot = () => ({ eye: [S - .55, 3.7, .30], look: [S + 1.0, 1.35, -1.0], fov: 50, blur: 1.2 }); sh.visible = true; sh.scale.set(1.5, 1, 1.05); sh.rotation.y = .5; await g.wait(1.3); g.tween(2.3, k => { sh.position.set(1.2 + 3.0 * (1 - k), W + .03, Zs(5.6 - 5.4 * k)); H.dark.value = .62 * Math.sin(Math.PI * Math.min(1, k * .8 + .1)); }); await g.wait(1.7); act({ pitch: -.35, yaw: -.3 }); g.lying = false; await g.wait(.7);
       // It strikes. So does he.

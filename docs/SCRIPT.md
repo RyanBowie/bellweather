@@ -228,9 +228,9 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 ### SCENE: That one's me
 
-> **EMBER:** I thought I was bigger.
-
 *Bramble lies down along the edge of the boat, so their reflections are side by side.*
+
+> **EMBER:** I thought I was bigger.
 
 > **EMBER:** You've got a tail. I've got a tail. You've got whiskers. I'm getting whiskers.
 >
