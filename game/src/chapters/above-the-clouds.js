@@ -3,7 +3,7 @@ import { makeSnow, makeFlakes, makeCloudSea } from '../snow.js';
 import { makeRibbon } from '../engine.js';
 import { makeTrail } from '../trail.js';
 import { makeShoal, makeKin } from '../shoal.js';
-import { playFilm, preload } from '../film.js';
+import { showFilm, readyReel } from '../film.js';
 import { SIT, STAND } from '../pose.js';
 // Chapter 7. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north, from the last steps to where the snow stops.
 const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, SCENE = 20, HERE = 13.4, N = 230;
@@ -15,7 +15,7 @@ export const above = {
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; view.scene.traverse(o => { if (o.name && !/^District|Opaque/.test(o.name) && o.isMesh) o.visible = false; }); view.u.mist.value = 0; view.settings.shafts.value = .5; view.u.dawn.value = .16; view.u.white.value = .002;
     this.snow = makeSnow(E, view, { height, place, end: END, z0: 27, z1: Z0 - 27, wide: 14 }); this.flakes = makeFlakes(E, view, 1600); this.flakes.amount.value = .05; this.flakes.wind.set(-.2, -.35, .1); this.sea = makeCloudSea(E, view, CLOUDS, 0); this.sea.show.value = 1;
-    this.trail = makeTrail(E, view, { place, from: -4, to: END - .2, per: 74, wide: 1.0, wander: .25, ground: (x, z) => height(x, z) + .012 }); this.ribbon = makeRibbon(E, view); this.shoal = makeShoal(E, view, N); this.kin = makeKin(E, view, fx, [[.40, 1.12], [.45, 1.10]]); preload('ribbon'); preload('free');
+    this.trail = makeTrail(E, view, { place, from: -4, to: END - .2, per: 74, wide: 1.0, wander: .25, ground: (x, z) => height(x, z) + .012 }); this.ribbon = makeRibbon(E, view); this.shoal = makeShoal(E, view, N); this.kin = makeKin(E, view, fx, [[.40, 1.12], [.45, 1.10]]); readyReel('ribbon');
     // Where each of them rests on the cloud, and the river they make when they go.
     const wide = f => (f.a - .5) * 2, rest = f => { const d = 13 + 62 * Math.pow(f.b, 1.35); return [wide(f) * (9 + d * .62), CLOUDS + 1.15 + .9 * f.c + .012 * d, Z0 - END - d]; }, river = (f, t) => { const q = (f.b + t * .016) % 1, a = q * q; return [-7 + 30 * q + 34 * a + wide(f) * (1.4 + 3 * q), UP + .6 + 3.0 * Math.sin(q * 2.6) + 10 * a + (f.c - .5) * (1.6 + 3 * q), Z0 - END - 7 - 120 * q]; }, crowd = f => { const r = 3.6 + 5.5 * Math.pow(f.b, .8), a = wide(f) * 1.18; return [Math.sin(a) * r * 1.25, UP + .55 + (f.c - .28) * (2.4 + r * .34) + .1 * r, Z0 - HERE - 2.4 - Math.cos(a) * r, Math.atan2(-Math.sin(a) * r * 1.25, Math.cos(a) * r)]; };
     this.shoal.at = (f, t) => { const S = this.stage_; if (S === 'crowd') { const q = crowd(f); q[0] += .10 * Math.sin(t * .8 + f.d * 30); return q; } const up = S === 'river' ? 1 : smooth(this.lifting || 0, f.d * .8, f.d * .8 + .2); const a = rest(f), b = river(f, t); return [0, 1, 2].map(i => mix(a[i], b[i], up)).concat(S === 'turned' ? [Math.atan2(-a[0], Z0 - HERE - a[2])] : up < .5 ? [f.a * 6.28] : []); };
@@ -27,7 +27,7 @@ export const above = {
     const R = this.ribbon, h = g.hero, P = g.pip.pos, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; if (!g.pip.visible) R.a = R.b = null; else { const up = g.lead?.sit ? .10 * g.lead.sit : 0; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + .56 + up, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; R.low = ground(Math.min(s, END)) + SINK + .02; } R.update(t);
   },
   async story(g, from) {
-    const { ui, sound, pip, act } = g, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), F = ground, Y = F(HERE), [MUM, DAD] = this.kin.all, near = (ds, y, u = 0, look = 'cat') => () => ({ s: g.s + ds, u: g.u + u, y: F(Math.min(g.s, END)) + y, look, near: 1 }), film = (n, o = {}) => playFilm(n, { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden, ...o }), put = (k, s, u, y, yaw) => { k.pos.set(u, y, Z0 - s); k.yaw = yaw; };
+    const { ui, sound, pip, act } = g, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), F = ground, Y = F(HERE), [MUM, DAD] = this.kin.all, near = (ds, y, u = 0, look = 'cat') => () => ({ s: g.s + ds, u: g.u + u, y: F(Math.min(g.s, END)) + y, look, near: 1 }), film = (n, o = {}) => showFilm(n, { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden, ...o }), put = (k, s, u, y, yaw) => { k.pos.set(u, y, Z0 - s); k.yaw = yaw; };
     sound.musicOn = false; sound.song = 'last'; sound.nextNote = 0; sound.purr(0); pip.visible = true; pip.ail = pip.snug = pip.shut = 0; pip.light = 1; pip.sparkle = 1; pip.roll = 0; g.lying = false; act(null); g.goal = null; this.stage_ = 'rest'; this.lifting = 0; this.wave = -99; this.sun = this.sunTo = from < 21 ? 0 : from < 22 ? .15 : .32; this.ribbon.length = 3.2; MUM.visible = DAD.visible = false; this.pace = .86; g.mute = false; this.shoal.hurry = 1; for (const f of this.shoal.fish) f.set = false;
     if (from < 21) {
       g.shot = null; g.control = true; g.cap = HERE; g.follow(); const base = g.pipAt; g.pipAt = t => { const q = base(t); q.s = Math.min(q.s, HERE + 1.6); q.y += F(Math.min(q.s, END)); q.u *= .8; return q; };
@@ -65,7 +65,7 @@ export const above = {
       // Ember looks at the ribbon. He looks at his family.
       g.shot = () => ({ eye: [END + .02, -.92, B + .98], look: [END + 1.35, .62, B + .98], fov: 38, blur: 2.6, focus: 1.7 }); g.pipAt = () => ({ s: END + 1.05, u: .48, y: B + .95, look: 'cat', near: 1 }); await g.wait(2.0); g.pipAt = () => ({ s: END + 1.05, u: .50, y: B + .98, look: 'ahead', near: 1 }); await g.wait(2.4); g.pipAt = () => ({ s: END + .95, u: .42, y: B + .92, look: 'cat', near: 1 }); await g.wait(2.2); await say('Oh.', 'pip-lost'); await g.wait(1.4); await g.fade(true);
       // The goodbye. There is one thing to do, and only he can do it.
-      g.fade(false); await g.film(() => film('ribbon', { hold: true })); sound.song = 'last'; sound.musicOn = true; g.mute = true; ui.prompt(true, 'Let him go'); await g.meowed(14); ui.prompt(false); g.mute = false; pip.visible = false; sound.musicOn = false; await g.film(() => film('free')); await g.fade(true); g.save(23);
+      g.fade(false); readyReel('free'); await g.film(() => film('ribbon', { hold: true })); sound.song = 'last'; sound.musicOn = true; g.mute = true; ui.prompt(true, 'Let him go'); await g.meowed(14); ui.prompt(false); g.mute = false; pip.visible = false; sound.musicOn = false; await g.film(() => film('free')); await g.fade(true); g.save(23);
     }
     act(null); g.finish();
   }
