@@ -8,7 +8,7 @@ A walking storybook about a small cat and a lost baby skyfish.
 
 Ember has fallen out of the sky and landed in a street full of cats, and he is very frightened of cats. Be the one who walks him home along the golden trail his family left behind. You are Bramble: hold **W** and follow the path. There are no quests, scores or timers. Painted story scenes join one chapter to the next, and every chapter has its own map.
 
-**Chapters 1 to 6 are playable.** The full story is in [docs/SCRIPT.md](docs/SCRIPT.md).
+**The whole story is playable, from the fall to the way home.** The script is in [docs/SCRIPT.md](docs/SCRIPT.md).
 
 | Chapter | Map | State |
 | --- | --- | --- |
@@ -18,7 +18,8 @@ Ember has fallen out of the sky and landed in a street full of cats, and he is v
 | 4. Whispering Woods | Moonlit forest, a waterfall and a row of stone cats | Playable |
 | 5. Mountain Bathhouse | Steam, cedar and gold light | Playable |
 | 6. Silent Peaks | Deep snow, a white-out, dawn above the clouds | Playable |
-| 7. Above the Clouds | Dawn above a sea of cloud | Written |
+| 7. Above the Clouds | The last hour before sunrise, a red gate and hundreds of skyfish | Playable |
+| Epilogue. One Year Later | Firefly Lane again, on a dry autumn night | Playable |
 
 ## Controls
 

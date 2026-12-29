@@ -21,21 +21,34 @@ export const FILMS = {
     { id: 'F3-01', secs: 5, move: M([1.04, 1, 0], [1.13, -2, -2]), lights: [[.56, .64, .2, .35], [.28, .57, .09, .15]], cue: s => { s.tone(523, { t: 1.1, d: 2.4, g: .03, wet: 1.6 }); s.tone(784, { t: 1.6, d: 2.4, g: .025, wet: 1.6 }); } },
     { id: 'F3-02', secs: 5.5, move: M([1.03, 0, 0], [1.14, 0, 0]), lights: [[.52, .5, .2, .2]], cue: s => { s.sparkle(); setTimeout(() => s.sparkle(), 900); setTimeout(() => s.taps(.5), 3300); } },
     { id: 'F3-03', secs: 4.4, move: M([1.14, 0, 0], [1.03, 0, 0]), lights: [[.5, .55, .24, .8]], cut: 1, cue: s => { s.hiss({ d: .5, f: 900, g: .10, q: .6, wet: .8 }); s.tone(330, { d: 1.2, g: .06, to: 150, wet: 1.2 }); } },
-    { id: 'F3-04', secs: 7, move: M([1.12, 0, 0], [1.02, 0, 0]), lights: [[.51, .5, .1, .2]], hush: true }] };
+    { id: 'F3-04', secs: 7, move: M([1.12, 0, 0], [1.02, 0, 0]), lights: [[.51, .5, .1, .2]], hush: true }],
+  // The goodbye, in two halves. Between them the player has something to do.
+  ribbon: [
+    { id: 'F5-01', secs: 9.5, move: M([1.03, 0, 1], [1.13, 0, 4]), lights: [[.52, .22, .16, .7]], wind: .12, music: 1, words: ['Thank you for not eating me.'] },
+    { id: 'F5-02', secs: 6.5, move: M([1.03, 0, 0], [1.10, 2, 1]), lights: [[.95, .1, .3, .3]], wind: .12, music: 1 }],
+  free: [
+    { id: 'F5-03', secs: 5.5, move: M([1.10, 2, 1], [1.04, -1, 0]), lights: [[.95, .1, .3, .25]], cut: 1, wind: .10, cue: s => { s.hiss({ d: .05, f: 3600, q: 2, g: .030 }); s.sparkle(); } },
+    { id: 'F5-04', secs: 11, move: M([1.12, 4, 0], [1.02, -1, 0]), lights: [[.52, .56, .22, .4], [.63, .67, .07, .6]], wind: .22, music: 1, cue: s => [0, 4, 7, 12].forEach((n, i) => s.tone(523 * 2 ** (n / 12), { t: 1 + i * .9, d: 2.6, g: .016, wet: 1.8 })) },
+    { id: 'F5-05', secs: 8, move: M([1.02, -1, 0], [1.02, -1, 0]), lights: [[.86, .33, .2, .3]], wind: .25, music: 1 },
+    { id: 'F5-06', secs: 8.5, move: M([1.04, 0, 0], [1.12, 0, 2]), lights: [], wind: .22, music: 1, cue: s => s.tone(1568, { t: 2.4, d: 1.8, g: .014, wet: 2 }) }],
+  home: [
+    { id: 'F6-01', secs: 6.5, move: M([1.12, -2, 0], [1.03, 1, 0]), lights: [[.68, .5, .3, .8]], music: 1, sparks: [.68, .55], words: ['You heard me! I tapped and you heard me!'], cue: s => { s.whoosh(.06, .6); s.sparkle(); } },
+    { id: 'F6-01b', secs: 5.5, move: M([1.04, 0, 0], [1.12, 0, 1]), lights: [[.5, .5, .4, .5]], music: 1, words: ['I’m quite big for my age now.'] },
+    { id: 'F6-02', secs: 14, move: M([1.14, -2, -2], [1.02, 0, 0]), lights: [[.57, .52, .2, .9]], music: 1, words: ['Every autumn, the skyfish fly over on their way to somewhere warmer.', 'And one of them always stops at the tea shop.'], cue: s => { s.crunch(.4); setTimeout(() => s.crunch(.5), 260); setTimeout(() => s.purr(.8), 1500); } }] };
 // The last bridge painting, F2-06, is the title page of chapter 2.
 export function preload(name) { return Promise.all(FILMS[name].map(s => { const i = new Image(); i.src = `panels/${s.id}.webp`; s.img = i; i.alt = ''; return i.decode().catch(() => {}); })); }
-export async function playFilm(name, { sound, calm, isPaused, onLast }) {
+export async function playFilm(name, { sound, calm, isPaused, onLast, hold }) {
   const box = document.getElementById('film'), skip = document.getElementById('skip'); await preload(name); box.innerHTML = '<canvas></canvas><div id="tale"></div>'; box.className = ''; box.hidden = skip.hidden = false;
   const cv = box.firstChild, x = cv.getContext('2d'), tale = box.lastChild, shots = FILMS[name].map(s => { const d = document.createElement('div'); d.className = 'shot'; d.append(s.img); box.insertBefore(d, cv); return { ...s, el: d }; });
   const drops = [...Array(170)].map(() => ({ x: Math.random() * 1.1, y: Math.random(), v: .9 + Math.random() * .8, l: .02 + Math.random() * .045 })), sparks = [...Array(46)].map(() => ({ a: Math.random() * 6.28, v: .1 + Math.random() * .42, r: .8 + Math.random() * 2.4 }));
   return new Promise(done => {
     let i = -1, t = 0, last = performance.now(), over = false, word = -1;
     const start = k => { i = k; t = 0; word = -1; tale.className = ''; const s = shots[i]; shots.forEach((o, j) => { o.el.style.zIndex = j === i ? 2 : 1; if (j < i - 1) o.el.style.opacity = 0; }); s.el.style.opacity = 1; if (i) s.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: s.cut ? 90 : 900, easing: 'ease' }); sound.level.rain = s.wet || 0; sound.level.wind = s.wind || 0; sound.musicOn = !!s.music; s.cue?.(sound); if (i >= shots.length - 1) onLast?.(); };
-    const finish = () => { if (over) return; onLast?.(); over = true; skip.hidden = true; removeEventListener('keydown', key, true); box.classList.add('leave'); done(); setTimeout(() => { if (box.classList.contains('leave')) { box.hidden = true; box.innerHTML = ''; } }, 1900); };
+    const finish = () => { if (over) return; if (hold) { if (i < shots.length - 1) start(shots.length - 1); tale.className = ''; } onLast?.(); over = true; skip.hidden = true; removeEventListener('keydown', key, true); const go = () => { document.body.classList.remove('reel'); box.classList.add('leave'); setTimeout(() => { if (box.classList.contains('leave')) { box.hidden = true; box.innerHTML = ''; } }, 1900); }; if (hold) { document.body.classList.add('reel'); done(go); } else { go(); done(); } };
     const key = e => { if (isPaused()) return; if (['Space', 'Enter', 'ArrowRight', 'KeyE'].includes(e.code) && !e.repeat && e.target !== skip) { e.preventDefault(); e.stopPropagation(); next(); } }; const next = () => i < shots.length - 1 ? start(i + 1) : finish();
     skip.onclick = finish; box.onclick = next; addEventListener('keydown', key, true); start(0);
     const frame = now => {
-      if (box.hidden || (over && !box.classList.contains('leave'))) return; const dt = Math.min(.05, (now - last) / 1000); last = now; const s = shots[i]; if (!s) return; if (!isPaused()) t += dt;
+      if (box.hidden || (over && !hold && !box.classList.contains('leave'))) return; const dt = Math.min(.05, (now - last) / 1000); last = now; const s = shots[i]; if (!s) return; if (!isPaused()) t += dt;
       const W = innerWidth, H = innerHeight, k = Math.min(1, t / (s.secs + .9)), e = s.words || s.cut ? 1 - Math.pow(1 - k, 3) : k, m = calm() ? s.move[1] : s.move[0].map((a, j) => a + (s.move[1][j] - a) * e);
       const iw = Math.max(W, H * 1920 / 1084), ih = iw * 1084 / 1920, sc = m[0], ox = m[1] / 100 * iw * sc, oy = m[2] / 100 * ih * sc; Object.assign(s.img.style, { width: iw + 'px', height: ih + 'px', transform: `translate(-50%,-50%) translate(${ox}px,${oy}px) scale(${sc})` });
       const pr = Math.min(2, devicePixelRatio); if (cv.width !== (W * pr | 0) || cv.height !== (H * pr | 0)) { cv.width = W * pr; cv.height = H * pr; } cv.style.zIndex = 3; tale.style.zIndex = 4; x.setTransform(pr, 0, 0, pr, 0, 0); x.clearRect(0, 0, W, H); const T = now / 1000, pt = (a, b) => [W / 2 + (a - .5) * iw * sc + ox, H / 2 + (b - .5) * ih * sc + oy]; x.globalCompositeOperation = 'lighter';

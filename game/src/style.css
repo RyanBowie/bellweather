@@ -59,3 +59,8 @@ body.bright #bark { isolation: isolate; }
 body.reel #meow { z-index: 25; }
 /* Inside the lantern, words sit in front of the paper. */
 body.within #talk, body.within #bark, body.within #meow { z-index: 25; }
+#theend { position: fixed; inset: 0; z-index: 31; display: grid; place-content: center; justify-items: center; text-align: center; gap: 14px; background: radial-gradient(120% 90% at 50% 108%, #5a3212, #1a1226 46%, #07091a); animation: fadein 2.4s; }
+#theend[hidden] { display: none; }
+#theend h2 { font-size: clamp(44px, 7vw, 92px); margin: 0; }
+#theend p { margin: 0 0 18px; opacity: .8; font-size: clamp(17px, 1.7vw, 22px); }
+#theend nav { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }

@@ -7,9 +7,11 @@ import { canal } from './chapters/sleeping-canal.js';
 import { woods } from './chapters/whispering-woods.js';
 import { lane } from './chapters/firefly-lane.js';
 import { bathhouse } from './chapters/mountain-bathhouse.js';
+import { later } from './chapters/one-year-later.js';
+import { above } from './chapters/above-the-clouds.js';
 import { peaks } from './chapters/silent-peaks.js';
 import { market } from './chapters/lantern-market.js';
-const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }, { ...canal, art: 'F3-00' }, { ...woods, art: 'C4-title' }, { ...bathhouse, art: 'C5-title' }, { ...peaks, art: 'C6-title' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
+const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }, { ...canal, art: 'F3-00' }, { ...woods, art: 'C4-title' }, { ...bathhouse, art: 'C5-title' }, { ...peaks, art: 'C6-title' }, { ...above, art: 'C7-title' }, { ...later, art: 'C8-asleep' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
 const $ = id => document.getElementById(id), KEY = 'bellweather.story.1', Q = new URLSearchParams(location.search), dev = Q.has('dev');
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private browsing */ }
 const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z }), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turnTo = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
@@ -29,7 +31,7 @@ class Game {
     this.cut = true; this.pip.visible = false; const t = this.t; this.update(.016); this.view.render(.016, false, null, .016, false); this.t = t; this.cut = true;
   }
   async turnPage(i) {
-    const c = BOOK[i], card = $('card'); this.running = false; $('open').hidden = true; $('cardArt').style.backgroundImage = `url(panels/${c.art}.webp)`; const im = new Image(); im.src = `panels/${c.art}.webp`; await im.decode().catch(() => {}); card.querySelector('.over').textContent = `Chapter ${i + 1}`; card.querySelector('h2').textContent = c.title; card.className = ''; card.hidden = false; $('black').style.opacity = 0; this.sound.level.wind = 0; const shown = performance.now(); await new Promise(r => setTimeout(r, 1300));
+    const c = BOOK[i], card = $('card'); this.running = false; $('open').hidden = true; $('cardArt').style.backgroundImage = `url(panels/${c.art}.webp)`; const im = new Image(); im.src = `panels/${c.art}.webp`; await im.decode().catch(() => {}); card.querySelector('.over').textContent = c.label || `Chapter ${i + 1}`; card.querySelector('h2').textContent = c.title; card.className = ''; card.hidden = false; $('black').style.opacity = 0; this.sound.level.wind = 0; const shown = performance.now(); await new Promise(r => setTimeout(r, 1300));
     await this.load(i); await new Promise(r => setTimeout(r, Math.max(0, 4200 - (performance.now() - shown)))); this.go(c.first); card.classList.add('leave'); setTimeout(() => { card.hidden = true; }, 1900);
   }
   input() {
@@ -44,7 +46,7 @@ class Game {
   tween(sec, f) { const t0 = this.t; return new Promise(r => this.waits.push({ r, step: () => { const k = Math.min(1, (this.t - t0) / sec); f(k); return k >= 1; } })); }
   meowed(sec) { return new Promise(r => { const end = this.t + sec; this.heard = false; this.waits.push({ step: () => this.heard || this.t > end, r: () => r(this.heard) }); }); }
   moveCat(s, u, yaw, sec) { const s0 = this.s, u0 = this.u, y0 = this.yaw; return this.tween(sec, k => { const e = k * k * (3 - 2 * k); this.s = s0 + (s - s0) * e; this.u = u0 + (u - u0) * e; this.yaw = y0 + (yaw - y0) * e; }); }
-  meow() { if (!this.running || this.filming || this.ui.speaking || this.ui.open || this.t < (this.meowAt || 0)) return; this.meowAt = this.t + 4; this.sound.meow(); this.B.life.event('meow'); this.heard = true; if (this.free) { this.idle = 0; this.joy = 1; this.wait(.35).then(() => this.sound.sparkle()); this.ui.prompt(false); } }
+  meow() { if (this.mute && this.running && !this.ui.speaking && !this.ui.open) { this.heard = true; return; } if (!this.running || this.filming || this.ui.speaking || this.ui.open || this.t < (this.meowAt || 0)) return; this.meowAt = this.t + 4; this.sound.meow(); this.B.life.event('meow'); this.heard = true; if (this.free) { this.idle = 0; this.joy = 1; this.wait(.35).then(() => this.sound.sparkle()); this.ui.prompt(false); } }
   bark(text, sec) { this.ui.bark(text); [...text].forEach((c, i) => { if (i % 3 === 0) this.wait(i * .034).then(() => this.sound.babble(c)); }); const id = this.barkId = (this.barkId || 0) + 1; return this.wait(sec).then(() => { if (this.barkId === id) this.ui.bark(null); }); }
   async film(run) { this.filming = true; this.under = false; this.control = false; $('open').hidden = true; $('black').style.opacity = 0; await run(); this.filming = this.under = false; $('open').hidden = false; }
   fade(on) { $('black').style.opacity = on ? 1 : 0; return new Promise(r => setTimeout(r, 1100)); }
@@ -53,7 +55,7 @@ class Game {
   prefsChanged() { this.sound.vol = { sound: this.prefs.sound, music: this.prefs.music }; this.sound.volumes(); if (this.view) this.view.setQuality(this.prefs.quality); this.store(); }
   restart(i = this.number) { this.at = BOOK[i].first; this.store(); location.reload(); }
   resume() { this.keys.clear(); if (this.finished) { location.reload(); } }
-  finish() { if (BOOK[this.number + 1]) { this.turnPage(this.number + 1); return; } this.finished = true; $('black').style.opacity = 1; this.at = 0; this.store(); this.ui.book(this.number + 1); }
+  finish() { if (BOOK[this.number + 1]) { this.turnPage(this.number + 1); return; } this.finished = true; $('black').style.opacity = 1; this.at = 0; this.store(); this.sound.musicOn = false; this.ui.end(); }
   catPos() { return this.ch.place(this.s, this.u); }
   // How Bramble holds his head in a scene. null hands him back to the engine.
   act(p) { if (!p) { this.goal = null; return; } this.goal = { pitch: 0, yaw: 0, dip: 0, blink: 0, ...(this.goal || {}), ...p }; this.lead ||= { actor: this.hero, pitch: 0, yaw: 0, dip: 0, blink: 0, tilt: 0, curl: 0 }; }

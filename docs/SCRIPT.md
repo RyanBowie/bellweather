@@ -1,6 +1,6 @@
 # The Golden Trail
 
-*Seven chapters and an epilogue. Chapters 1 to 6 are built.*
+*Seven chapters and an epilogue, all built.*
 
 ## The story in short
 

@@ -7,7 +7,8 @@ export const CHAPTERS = [
   { name: 'Whispering Woods', first: 9, plates: [['C4-title', 'Not scared', 9], ['C4-gap', 'Your turn', 10], ['C4-dark', 'Just look at me', 11], ['C4-row', 'The stone cats', 12]] },
   { name: 'Mountain Bathhouse', first: 12, plates: [['C5-title', 'The water’s hot', 12], ['C5-four', 'That’s four', 14], ['C5-bell', 'Lights for the fish', 15], ['C5-buzz', 'Don’t stop', 16]] },
   { name: 'Silent Peaks', first: 16, plates: [['C6-title', 'All over you', 16], ['C6-light', 'The smallest light', 18], ['C6-faces', 'It doesn’t have to be skyfish', 19], ['C6-gate', 'Second', 20]] },
-  ...[ 'Above the Clouds'].map(name => ({ name, plates: [0, 0, 0, 0] }))];
+{ name: 'Above the Clouds', first: 20, plates: [['C7-title', 'There they are', 20], ['C7-mum', 'He’s not that sort of cat', 22], ['F5-01', 'Thank you', 23], ['F5-04', 'All the way home', 23]] },
+  { name: 'One Year Later', label: 'Epilogue', first: 23, plates: [['C8-asleep', 'The same place', 23], ['F6-01', 'Quite big for my age', 24], ['F6-02', 'It doesn’t fit', 24], ['F1-01', 'Every autumn', 24]] }];
 export class UI {
   constructor(game) {
     this.g = game; this.speaking = null; $('talk').onclick = () => this.next(); $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.page(); game.resume(); };
@@ -18,12 +19,13 @@ export class UI {
   get open() { return $('book').open; }
   book(page = this.g.number || 0) { if (this.open) return; this.g.sound.page(); this.page(page); $('book').showModal(); $('close').textContent = this.g.finished ? 'Back to the title' : 'Back to the story'; }
   page(i) {
-    const reach = this.g.reached, c = CHAPTERS[i]; this.shown = i; $('restart').hidden = !(i === 0 || (c.first && reach >= c.first)); $('bnum').textContent = `Chapter ${i + 1}`; $('bname').textContent = c.name;
+    const reach = this.g.reached, c = CHAPTERS[i]; this.shown = i; $('restart').hidden = !(i === 0 || (c.first && reach >= c.first)); $('bnum').textContent = c.label || `Chapter ${i + 1}`; $('bname').textContent = c.name;
     $('plates').innerHTML = c.plates.map(p => p && reach >= p[2] ? `<figure class="plate"><div style="background-image:url(panels/${p[0]}.webp)"></div><figcaption>${p[1]}</figcaption></figure>` : `<figure class="plate blank"><div></div><figcaption>${p ? 'Further along' : 'Not painted yet'}</figcaption></figure>`).join('');
-    $('toc').innerHTML = CHAPTERS.map((k, j) => j < 1 || (k.first && reach >= k.first) || (reach >= 9 && j === 3) ? `<button type="button" data-p="${j}" aria-current="${i === j}"><b>${j + 1}</b>${k.name}</button>` : `<span><b>${j + 1}</b>${k.name}</span>`).join(''); $('toc').querySelectorAll('button').forEach(b => { b.onclick = () => { this.g.sound.page(); this.page(+b.dataset.p); }; });
+    $('toc').innerHTML = CHAPTERS.map((k, j) => j < 1 || (k.first && reach >= k.first) || (reach >= 9 && j === 3) ? `<button type="button" data-p="${j}" aria-current="${i === j}"><b>${k.label ? '✦' : j + 1}</b>${k.name}</button>` : `<span><b>${k.label ? '✦' : j + 1}</b>${k.name}</span>`).join(''); $('toc').querySelectorAll('button').forEach(b => { b.onclick = () => { this.g.sound.page(); this.page(+b.dataset.p); }; });
   }
   hint(t) { $('hint').hidden = !t; if (t) $('hint').textContent = t; }
-  prompt(on) { $('meow').hidden = !on; }
+  prompt(on, text = 'Meow') { $('meow').hidden = !on; $('meow').lastElementChild.textContent = text; }
+  end() { $('theend').hidden = false; $('black').style.opacity = 1; $('fromstart').onclick = () => location.reload(); $('look').onclick = () => { $('theend').hidden = true; this.book(CHAPTERS.length - 1); }; }
   bark(text) { const b = $('bark'); b.hidden = !text; if (text) { b.innerHTML = '<b>Ember</b>'; b.append(text); } }
   // One line of dialogue. Resolves when the player moves on.
   say(text, { who = 'Ember', face = 'pip' } = {}) {
