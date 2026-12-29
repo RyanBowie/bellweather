@@ -52,8 +52,8 @@ export async function playFilm(name, { sound, calm, isPaused, onLast }) {
 // cues: [seconds, sound => ...]. wind: [seconds, level] steps. The last frame stays up until release() is called.
 const dig = s => { for (let i = 0; i < 5; i++) setTimeout(() => s.scoop(.9), i * 620); }, paws = n => s => { for (let i = 0; i < n; i++) setTimeout(() => s.crunch(.7), i * 520); };
 export const REELS = {
-  light: { ready: false, src: 'films/F4.mp4', wind: [[0, .5], [13.5, .4], [27, .3], [32, .1], [34.5, .03]],
-    cues: [[.3, paws(7)], [4.8, paws(6)], [13.8, dig], [18.2, s => s.whoosh(.04, .3)], [22.4, s => s.scoop(.6)], [35, s => s.purr(.8)]] } };
+  light: { ready: true, src: 'films/F4.mp4', wind: [[0, .5], [9, .38], [13.5, .4], [22.4, .3], [30.5, .15], [32, .03]],
+    cues: [[.3, paws(7)], [4.8, paws(6)], [13.8, dig], [11.4, s => s.tone(1180, { a: .02, d: 1.6, g: .010, to: 760, wet: 1.6 })], [18.1, s => s.hiss({ d: .35, f: 1500, q: .5, g: .030 })], [19.9, s => { s.hiss({ d: .55, f: 1050, q: .45, g: .055 }); s.hiss({ t: .28, d: .4, f: 1900, q: .5, g: .028 }); }], [23, s => s.scoop(.5)], [28, s => s.hiss({ d: 2.6, f: 520, q: .4, g: .030 })], [32.8, s => { /* the purr swells as the glow does: at 37.5, and every three seconds */ s.swell = s.clock + 4.3; s.purr(.8); }]] } };
 export function playReel(name, { sound, isPaused, src }) {
   const reel = REELS[name], box = document.getElementById('film'), skip = document.getElementById('skip'), v = document.createElement('video'); v.src = src || reel.src; v.muted = v.playsInline = true; v.preload = 'auto'; Object.assign(v.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: '#000' });
   return new Promise(done => { let next = 0, over = false; const release = () => { document.body.classList.remove('reel'); box.classList.add('leave'); setTimeout(() => { if (box.classList.contains('leave')) { box.hidden = true; box.innerHTML = ''; } }, 1900); };
