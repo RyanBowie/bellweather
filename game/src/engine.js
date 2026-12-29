@@ -1,5 +1,28 @@
 // Loads the original Bellweather engine and gives the story a few simple handles on it.
-export function loadEngine() {
+export async function loadEngine() {
+  const [E, bin] = await Promise.all([script(), fetch('cat.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]); if (!bin) throw new Error('The cats could not be loaded');
+  E.sculpt = readSculpt(bin); E.surfaces = surfaces; return E;
+}
+// The world's surfaces (tools/world/textures.py): relief in two channels, tone, roughness. The leaves and the noise are still the original's.
+async function surfaces(old, size) {
+  const load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The surfaces could not be loaded')); i.src = 'surfaces/' + n + '.webp'; });
+  const sets = await Promise.all(['nx', 'ny', 'tone', 'rough'].map(load)), c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), out = new Uint8Array(size * size * 4 * 16); c.canvas.width = c.canvas.height = size;
+  for (let k = 0; k < 16; k++) {
+    const o = k * size * size * 4, fresh = k > 0 && k < 12;
+    if (!fresh) { const q = old.width / 4; c.clearRect(0, 0, size, size); c.drawImage(old, q * (k % 4), q * Math.floor(k / 4), q, q, 0, 0, size, size); out.set(c.getImageData(0, 0, size, size).data, o); continue; }
+    sets.forEach((im, ch) => { const q = im.width / 4; c.drawImage(im, q * (k % 4), q * Math.floor(k / 4), q, q, 0, 0, size, size); const d = c.getImageData(0, 0, size, size).data; for (let i = 0; i < d.length; i += 4) out[o + i + ch] = d[i]; });
+  } return out;
+}
+// The Blender cat (tools/cat/sculpt.py): each part's shape, and how its fur lies.
+function readSculpt(bin) {
+  const v = new DataView(bin), hl = v.getUint32(0, true), list = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 4, hl))), S = {}; let o = 4 + hl;
+  for (const { name, verts: n, tris } of list) {
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), q = new Int16Array(bin, o, n * 3); o += n * 6; for (let i = 0; i < n * 3; i++) P[i] = q[i] / 9000;
+    const m = new Int8Array(bin, o, n * 3); o += n * 3; for (let i = 0; i < n * 3; i += 3) { const l = Math.hypot(m[i], m[i + 1], m[i + 2]) || 1; for (let c = 0; c < 3; c++) N[i + c] = m[i + c] / l; }
+    const flow = new Int8Array(bin, o, n * 3); o += n * 3; const map = new Uint8Array(bin, o, n * 4); o += n * 4; o += o % 2; const index = tris ? new Uint16Array(bin, o, tris * 3) : null; o += tris * 6; S[name] = { n, P, N, flow, map, index };
+  } return S;
+}
+function script() {
   return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'engine.js'; s.onload = () => window.Bellweather ? ok(window.Bellweather) : no(new Error('The game file is incomplete')); s.onerror = () => no(new Error('The game file could not be loaded')); document.head.append(s); });
 }
 // Small props built with the original drawing tools, away from the baked street.

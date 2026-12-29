@@ -6,7 +6,7 @@ export function buildCanal(E) {
   return (pen, world) => {
     const K = E.kit, T = K.textures, D = K.prints, r = (a, b) => K.rand(a, b), WOOD = 0x6b4b3a, DARK = 0x41322e, STONE = 0x7f8a8a, RED = 0xb04a38, GOLD = 0xc9a060, MOSS = 0x4d6b4a; K.seed(30617);
     // The landing: worn steps down to the water.
-    K.ground(pen, -4.2, 4.2, 26, 40, 0, 7); K.ground(pen, -15, -4.2, 21, 40, .05, 9); K.ground(pen, 4.2, 15, 19, 40, .05, 9); for (let x = -3.9; x < 4.2; x += 1.12) pen.box(x + .1, .03, 26.12, 1.06, .16, .42, 0x98a09c, T.stone); for (let i = 0; i < 3; i++) pen.box(-3.1, -.2 - i * .3, 25.7 - i * .34, 1.7, .3, .4, STONE, T.stone);
+    K.ground(pen, -4.2, 4.2, 26, 40, 0, T.paving); K.ground(pen, -15, -4.2, 21, 40, .05, 9); K.ground(pen, 4.2, 15, 19, 40, .05, 9); for (let x = -3.9; x < 4.2; x += 1.12) pen.box(x + .1, .03, 26.12, 1.06, .16, .42, 0x98a09c, T.stone); for (let i = 0; i < 3; i++) pen.box(-3.1, -.2 - i * .3, 25.7 - i * .34, 1.7, .3, .4, STONE, T.stone);
     for (const x of [-2.1, 2.1]) { pen.post(x, .42, 26.2, .11, .9, DARK, T.bark, .13, 10); for (let i = 0; i < 3; i++) pen.post(x, .56 + i * .05, 26.2, .145, .045, GOLD, T.silk, .145, 10); }
     // Broken banks either side, closing in and falling away.
     const bank = (x0, x1, z0, z1, y = 0) => { K.ground(pen, x0, x1, z0, z1, y, 9); const inner = Math.abs(x0) < Math.abs(x1) ? x0 : x1, s = Math.sign(inner); for (let z = z0 + .5; z < z1; z += 1.05) pen.box(inner - s * .02 + r(-.05, .05), y - .06 + r(-.03, .03), z, .46, .22, 1, K.shade(STONE, r(.8, 1.1)), T.stone); };

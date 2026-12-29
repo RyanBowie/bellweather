@@ -41,6 +41,9 @@ Then open http://127.0.0.1:5210. `npm run build` writes the finished game to `pl
 ## How it fits together
 
 - `engine/bellweather.html` is the last roaming release, unchanged. `engine/extract.py` takes its renderer, town, baked light, cats and sounds, and leaves out the old menus and quests.
+- `engine/realism.py` holds the realism patches: hair lit strand by strand, lamplight with a direction, surface roughness, deeper contact shadow and a calmer grade.
+- `tools/cat/` makes the cats. `rest.mjs` exports the original rest shapes, `sculpt.py` reshapes and grooms them in Blender, and the result is `game/public/cat.bin`. Every cat shares the sculpt; each keeps its own markings.
+- `tools/world/textures.py` makes the surfaces in `game/public/surfaces/` (wood, plaster, stone, tile, bark, moss, cloth, metal).
 - `game/src/engine.js` starts that engine and adds Pip.
 - `game/src/chapters/` holds one file per chapter: its map, camera and scenes.
 - `game/src/film.js` plays the painted scenes. `game/src/ui.js` is the dialogue and storybook.

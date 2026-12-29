@@ -5,7 +5,8 @@ game/public/engine.js. The renderer, world, lighting, cats and sounds are the
 originals. Only the old game's own start-up, menus and quests are replaced.
 """
 from pathlib import Path
-import re
+import re, sys
+sys.dont_write_bytecode = True
 
 root = Path(__file__).resolve().parent.parent
 page = (root / 'engine/bellweather.html').read_text(encoding='utf8')
@@ -33,6 +34,8 @@ window.Bellweather = {
     // Stanley's own seat, and where he lies on it.
     divan(pen, x, y, z, yaw) { const m = new we().makeRotationY(Ri.yaw).setPosition(Ri.x, Ri.y, Ri.z).invert(); const p = pen.at(x, y, z, yaw); zp(new Ye(p.world, p.matrix.clone().multiply(m), p.batches, p.batch)); const s = nt(.121, .398, -.064).applyMatrix4(p.matrix); return { x: s.x, y: s.y, z: s.z, yaw: yaw - 1.02 }; } },
   common: io,
+  // The cats' own rest shapes, before the Blender sculpt is laid over them.
+  shapes: { head: _p, ear: wp, body: Sb, tail: Ob, leg: Fb },
   residents: Object.fromEntries([Oh, ...Vr, ...Xh].map(c => [c.name, c])),
   // map: a function that builds a world with the original drawing tools. Leave it out for the harbour.
   async open({ say = () => {}, emit = () => {}, map, more, canvas, weather = 'rain', boats, birds, quiet = false } = {}) {
@@ -69,7 +72,7 @@ vec3 misted(vec3 c,vec3 p){
   float m=1.-exp(-mist*max(0.,d-2.6)*(.30+.70*low));
   float glow=pow(max(0.,dot(path/d,normalize(vec3(-.25,.30,-1.)))),5.);
   vec3 air=mix(vec3(.082,.180,.186),vec3(.36,.45,.41),glow*.8+.16*low);
-  if(wild>0.)air=mix(vec3(.020,.052,.105),vec3(.20,.33,.50),glow*.75+.14*low);if(wild>0.)m*=1.-.62*smoothstep(38.,70.,d);
+  if(wild>0.)air=mix(vec3(.020,.052,.105),vec3(.20,.33,.50),glow*.75+.14*low);if(wild>0.)m*=1.-.78*smoothstep(38.,70.,d);
   c=mix(c,air,m*(1.-.5*smoothstep(.55,2.4,max(c.r,c.g))));
   // Nothing but Pip's own light.
   if(gloom.w>0.){float e=length(p-gloom.xyz),k=smoothstep(2.7,.35,e);c*=mix(vec3(1.),vec3(.0016,.0022,.004)+k*mix(vec3(.9),vec3(2.5,1.45,.72),smoothstep(1.9,.2,e)),gloom.w);}
@@ -153,6 +156,9 @@ patch('vec3 shaft=strand+n*fiber.x;', '''vec3 shaft=strand+n*fiber.x;
       shaft=mix(shaft,n*length(shaft)*1.9+shaft*.5,puff*smoothstep(0.,.22,u));
     #endif
     #endif''')
+import realism
+realism.cats(patch)
+realism.world(patch)
 out = root / 'game/public/engine.js'
 out.write_text(code, encoding='utf8')
 print(f'{out.relative_to(root)}  {out.stat().st_size / 2**20:.1f} MB')
