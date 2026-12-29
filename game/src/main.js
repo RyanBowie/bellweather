@@ -2,6 +2,7 @@ import './style.css';
 import { loadEngine, props, makePip } from './engine.js';
 import { Sound } from './audio.js';
 import { UI } from './ui.js';
+import { route } from './route.js';
 import { lane } from './chapters/firefly-lane.js';
 import { market } from './chapters/lantern-market.js';
 const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
@@ -39,7 +40,7 @@ class Game {
   tween(sec, f) { const t0 = this.t; return new Promise(r => this.waits.push({ r, step: () => { const k = Math.min(1, (this.t - t0) / sec); f(k); return k >= 1; } })); }
   meowed(sec) { return new Promise(r => { const end = this.t + sec; this.heard = false; this.waits.push({ step: () => this.heard || this.t > end, r: () => r(this.heard) }); }); }
   moveCat(s, u, yaw, sec) { const s0 = this.s, u0 = this.u, y0 = this.yaw; return this.tween(sec, k => { const e = k * k * (3 - 2 * k); this.s = s0 + (s - s0) * e; this.u = u0 + (u - u0) * e; this.yaw = y0 + (yaw - y0) * e; }); }
-  meow() { if (!this.running || this.filming || this.ui.speaking || this.ui.open || this.t < (this.meowAt || 0)) return; this.meowAt = this.t + .8; this.sound.meow(this.t % 3 | 0); this.B.life.event('meow'); this.heard = true; if (this.free) { this.idle = 0; this.joy = 1; this.wait(.35).then(() => this.sound.sparkle()); this.ui.prompt(false); } }
+  meow() { if (!this.running || this.filming || this.ui.speaking || this.ui.open || this.t < (this.meowAt || 0)) return; this.meowAt = this.t + 4; this.sound.meow(this.t % 3 | 0); this.B.life.event('meow'); this.heard = true; if (this.free) { this.idle = 0; this.joy = 1; this.wait(.35).then(() => this.sound.sparkle()); this.ui.prompt(false); } }
   bark(text, sec) { this.ui.bark(text); [...text].forEach((c, i) => { if (i % 3 === 0) this.wait(i * .034).then(() => this.sound.babble(c)); }); const id = this.barkId = (this.barkId || 0) + 1; return this.wait(sec).then(() => { if (this.barkId === id) this.ui.bark(null); }); }
   async film(run) { this.filming = true; this.under = false; this.control = false; $('open').hidden = true; $('black').style.opacity = 0; await run(); this.filming = this.under = false; $('open').hidden = false; }
   fade(on) { $('black').style.opacity = on ? 1 : 0; return new Promise(r => setTimeout(r, 1100)); }
@@ -57,7 +58,7 @@ class Game {
   // Other cats: a pose to ease into, and a walk across the street.
   pose(goal) { return { yaw: 0, pitch: 0, dip: 0, blink: 0, tilt: 0, curl: 0, goal: { yaw: 0, pitch: 0, dip: 0, ...goal } }; }
   lead_(c, goal) { c.lead ||= this.pose({}); Object.assign(c.lead.goal, goal); }
-  stroll(c, u0, s0, u1, s1, sec) { const a = this.ch.place(s0, u0), b = this.ch.place(s1, u1), P = c.actor, d = Math.hypot(b.x - a.x, b.z - a.z); c.lead = null; P.rest = false; const yaw = Math.atan2(b.x - a.x, b.z - a.z); let last = 0; return this.tween(sec, k => { P.pos.set(a.x + (b.x - a.x) * k, 0, a.z + (b.z - a.z) * k); P.yaw = turnTo(P.yaw, yaw, 14, this.dt); P.v.set(0, 0, 0); P.speed = k < 1 ? d / sec : 0; P.stride += (k - last) * d / .92; last = k; }); }
+  stroll(c, points, pace, yaw) { const R = route(points), P = c.actor; c.lead = null; P.rest = false; let last = 0, first = true; const step = d => { const q = R.at(d), a = this.ch.place(q.s, q.u), b = this.ch.place(q.s + q.ds, q.u + q.du); P.pos.set(a.x, 0, a.z); const to = d >= R.length ? yaw : Math.atan2(b.x - a.x, b.z - a.z); P.yaw = first ? to : turnTo(P.yaw, to, d >= R.length ? 4 : 14, this.dt); first = false; }; return this.tween(R.length / pace, k => { const d = k * R.length; step(d); P.v.set(0, 0, 0); P.speed = k < 1 ? pace : 0; P.stride += (d - last) / .92; last = d; }).then(() => this.tween(1.2, () => { P.speed = 0; step(R.length); })); }
   go(from) { this.s = this.ch.spawn[from - this.ch.first]; this.running = true; $('title').hidden = true; $('open').hidden = false; this.sound.start(); this.at = from; this.u = 0; this.filming = false; if (from) { $('black').style.opacity = 0; Object.assign(this.pip.pos, xyz(this.ch.place(this.s + 1.9, .2, 1))); } this.cut = true; this.ch.story(Object.assign(this, { act: this.act.bind(this) }), from).catch(e => { console.error(e); throw e; }); $('view').focus(); }
   update(dt) {
     this.dt = dt; this.t += dt; const t = this.t, h = this.hero, B = this.B, now = this.waits; this.waits = []; for (const w of now) { if (w.step ? w.step() : w.f ? w.f() : t >= w.at) w.r(); else this.waits.push(w); }
@@ -65,7 +66,7 @@ class Game {
     if (this.control) { this.s = Math.max(this.low, Math.min(this.cap, this.s + this.speed * dt)); if (this.s >= this.cap && this.speed > 0) this.speed = 0; this.u = ease(this.u, .12 * Math.sin(this.s * .3) * Math.min(1, this.s / 5), .9 * Math.min(1, Math.abs(this.speed)), dt); this.yaw = ease(this.yaw, 0, 4, dt); }
     // Bramble follows the path; the engine still moves every leg, plants his paws and shakes his fur.
     const p = this.ch.place(this.s, this.u), dx = p.x - (this.px ?? p.x), dz = p.z - (this.pz ?? p.z), d = Math.min(.2, Math.hypot(dx, dz)), back = this.speed < -.05; this.px = p.x; this.pz = p.z; const up = this.ch.floor?.(this.s) || 0; h.pos.set(p.x, up, p.z); h.yaw = Math.PI + p.a + this.yaw; h.v.set(dx / dt, 0, dz / dt); h.speed = ease(h.speed, d / dt, 11, dt); h.grounded = true; h.rest = false; const st = h.stride; h.stride += (back ? -1 : 1) * d / .92; if (Math.floor(h.stride * 4) !== Math.floor(st * 4) && d / dt > .2) this.sound.step_(.8);
-    this.idle = this.control && d / dt < .05 ? this.idle + dt : 0; if (this.free && this.control && this.idle > 8.5 && !this.asked) { this.asked = true; this.sound.taps(); this.ui.prompt(true); this.wait(6).then(() => { this.ui.prompt(false); this.wait(14).then(() => { this.asked = false; }); }); } this.joy = Math.max(0, (this.joy || 0) - dt / 1.1);
+    this.idle = this.control && d / dt < .05 ? this.idle + dt : 0; this.joy = Math.max(0, (this.joy || 0) - dt / 1.1);
     this.swim(t, dt);
     // Between scenes he watches Pip.
     if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip']) L[k] = ease(L[k], q[k] + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); L.blink = q.blink || (Math.sin(t * 1.31) > .995 ? 1 : 0); if (!G && Math.abs(L.yaw) < .04 && L.dip < .03) this.lead = null; }

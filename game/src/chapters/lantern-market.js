@@ -2,6 +2,14 @@ import { buildMarket, boats, FISH } from './lantern-market-map.js';
 import { skyfish, makeRibbon } from '../engine.js';
 // Chapter 2. Dialogue follows docs/SCRIPT.md word for word. s is metres walked from the step, u metres right of centre.
 const Z0 = 26.8, END = 38.6, STALLS = [[5.2, -2.05, 1.25], [7.6, 2.05, 1.2], [9.9, -2.1, 1.35], [12.2, 2.05, 1.15], [14.4, -2.05, 1.2], [16.9, 1.95, 1.25]];
+// The crowd that comes between them: who, when, how fast and by what route. REST is where each one stops to shop.
+const CROWD = [
+  ['a', 1.18, 1.21, [[17.2, -1.9], [20.4, -1.75], [21.9, -.7], [22.6, .9], [24.2, 1.1], [25.3, 1.35], [25.6, 1.95]]],
+  ['b', .80, 1.54, [[17, 1.8], [20.2, 1.75], [21.7, 1.5], [22.5, .3], [23.2, -1.2], [24, -1.5], [24.3, -1.95]]],
+  ['c', 2.47, 1.55, [[16.2, -1.7], [19.6, -1.85], [21.5, -1.3], [22, .2], [23.4, .3], [25.6, -1.1], [26.8, -1.4], [27.1, -1.95]]],
+  ['d', 1.27, 1.37, [[18.6, -1.95], [18.9, -1], [17.6, -.2], [17.8, 1.2], [18.4, 1.9]]],
+  ['e', .30, 1.49, [[21.4, 1.95], [21.75, 1.2], [21.5, -.2], [22.2, -1.3], [23, -.6], [23, .9], [23.2, 1.95]]]];
+const E90 = Math.PI / 2, REST = { a: [25.6, 1.95, E90], b: [24.3, -1.95, -E90], c: [27.1, -1.95, -E90], d: [18.4, 1.9, E90], e: [23.2, 1.95, E90] };
 export function place(s, u = 0, y = 0) { return { x: u, y, z: Z0 - s, a: 0 }; }
 const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const market = {
@@ -9,9 +17,9 @@ export const market = {
   map: E => buildMarket(E), floor: s => .2 * (1 - smooth(s, 2.25, 2.55)),
   // Who is out tonight. Stallholders stand behind their counters; everyone else is shopping.
   people({ cast, world }, E) {
-    const R = E.residents, like = (n, o) => ({ ...R[n], ...o }), P = this.cast = {}, facing = side => -side * Math.PI / 2, keeper = (name, look, s, side, du = 0) => { P[name] = cast(look, { x: side * 3.98, y: .62, z: Z0 - s + du, yaw: facing(side) }); }, guest = (name, look, s, u, yaw, rest) => { P[name] = cast(look, { x: u, z: Z0 - s, yaw }); P[name].actor.rest = !!rest; };
+    const R = E.residents, like = (n, o) => ({ ...R[n], ...o }), P = this.cast = {}, facing = side => -side * Math.PI / 2, keeper = (name, look, s, side, du = 0) => { P[name] = cast(look, { x: side * 4.08, y: .62, z: Z0 - s + du, yaw: facing(side) }); }, guest = (name, look, s, u, yaw, rest) => { P[name] = cast(look, { x: u, z: Z0 - s, yaw }); P[name].actor.rest = !!rest; };
     keeper('fruit', R.Yuzu, 5.2, -1); keeper('hats', R.Sora, 7.6, 1, .3); keeper('soup', R.Mochi, 9.9, -1, -.35); keeper('fish', R.Nori, 12.2, 1); keeper('grill', like('Nori', { scarf: 0xd9772e, size: .28 }), 14.6, -1, -.6); keeper('lights', like('Yuzu', { scarf: 0xc63a32, size: .272 }), 16.9, 1, .1); keeper('pots', R.Kumo, 19.1, -1); keeper('buns', like('Mochi', { scarf: 0xb83a34, size: .285 }), 33.6, 1);
-    guest('a', like('Sora', { scarf: 0x7a4fa0, size: .25 }), 9.0, -1.75, -1.75); guest('b', like('Kumo', { scarf: 0x2c7d80, size: .29 }), 12.9, 1.85, 1.35); guest('c', like('Mochi', { scarf: 0xe0912f, size: .235 }), 15.2, -1.9, -1.2, 1); guest('d', like('Yuzu', { scarf: 0x2f4470, size: .3 }), 18.6, -1.95, -1.9); guest('e', like('Nori', { scarf: 0x7a3a5e, size: .275 }), 21.4, 1.95, 1.75);
+    guest('a', like('Sora', { scarf: 0x7a4fa0, size: .25 }), 9.3, -1.72, -E90); guest('b', like('Kumo', { scarf: 0x2c7d80, size: .29 }), 12.9, 1.85, 1.35); guest('c', like('Mochi', { scarf: 0xe0912f, size: .235 }), 15.2, -1.9, -1.2, 1); guest('d', like('Yuzu', { scarf: 0x2f4470, size: .3 }), 18.6, -1.95, -1.9); guest('e', like('Nori', { scarf: 0x7a3a5e, size: .275 }), 21.4, 1.95, 1.75);
     P.solaire = cast(R.Solaire, { x: -2.3, z: Z0 - 31.3, yaw: 1.45 }); P.stanley = cast(R.Stanley, world.stanley);
   },
   build(E, view, kit, fx) {
@@ -34,13 +42,15 @@ export const market = {
       g.until(() => g.s > 5.6).then(() => g.bark('What’s that? What’s that? Is that one a hat?', 3.6)); g.until(() => g.s > 9).then(() => g.bark('Bramble. Bramble. They have soup.', 3.4)); g.until(() => g.s > 15).then(() => g.bark('That lantern looks like me. That one looks like you, but round.', 4.6));
       await g.until(() => g.s >= 20.6); g.control = false; ui.bark(null);
       // Pip swims in among a hundred paper fish. The crowd closes. When it clears, there are only paper fish.
-      g.pipAt = t => ({ s: 22.2 + .5 * Math.sin(t * 1.1), u: 2.55 + .2 * Math.sin(t * 1.7), y: 1.55 + .22 * Math.sin(t * 1.4), look: 'ahead' }); act({ yaw: -.55, pitch: -.1 }); g.shot = () => ({ eye: [19.15, -.62, .74], look: [22.4, 1.65, 1.12], fov: 50 }); pip.sparkle = 3; sound.sparkle(); await g.wait(3.4);
-      const walkers = [['a', -2.6, 21.7, 4.6, 5.0, 0], ['b', 3.4, 22.2, -4.2, 5.4, .3], ['d', -3.6, 21.45, 4.4, 5.0, .9], ['c', 3.8, 21.95, -4.2, 5.4, 1.2], ['e', -4.6, 21.6, 4.6, 5.2, 1.9]]; this.lost = true; sound.thin = true; for (const [n, u0, s, u1, sec, delay] of walkers) g.wait(delay).then(() => g.stroll(C[n], u0, s, u1, s, sec)); await g.wait(3.3); pip.visible = false; await g.wait(4.4); act({ yaw: -.5, pitch: -.12 }); await g.wait(1.2); act({ yaw: .5, pitch: 0 }); await g.wait(1.3); act(null); g.save(4);
+      g.pipAt = t => ({ s: 22.2 + .5 * Math.sin(t * 1.1), u: 2.55 + .2 * Math.sin(t * 1.7), y: 1.55 + .22 * Math.sin(t * 1.4), look: 'ahead' }); act({ yaw: -.55, pitch: -.1 }); g.shot = () => ({ eye: [18.85, .32, .9], look: [22.5, 1.72, 1.02], fov: 52 }); pip.sparkle = 3; sound.sparkle(); await g.wait(3.4);
+      // Everyone walks inside the street: around the poles, the stalls, Bramble and each other. Delay and pace keep them apart.
+      this.lost = true; sound.thin = true; for (const [n, delay, pace, pts] of CROWD) g.wait(delay).then(() => g.stroll(C[n], pts, pace, REST[n][2])); await g.wait(4.1); g.pipAt = t => ({ s: 23.4 + .2 * Math.sin(t * 1.3), u: 2.9, y: 1.15, look: 'ahead' }); await g.wait(1.5); pip.visible = false; await g.wait(4.6); act({ yaw: -.5, pitch: -.12 }); await g.wait(1.2); act({ yaw: .5, pitch: 0 }); await g.wait(1.3); act(null); g.save(4);
     }
     if (from < 5) {
-      if (from === 4) { for (const [n, u, s, y] of [['a', 2.0, 25.6, 1.6], ['b', -2.1, 24.2, -1.5], ['c', -2.05, 27, -1.6], ['d', 1.95, 18.5, 1.4], ['e', 2.05, 22.9, 1.7]]) Object.assign(C[n].actor, { yaw: y }), Object.assign(C[n].actor.pos, { x: u, z: Z0 - s }); }
-      this.lost = true; sound.thin = true; pip.visible = false; g.free = false; g.pipAt = () => ({ s: 31.15, u: -3.0, y: .26, look: 'ahead' }); g.shot = null; g.control = true; g.cap = 24.2; const call = async last => { ui.prompt(true); let h = await g.meowed(7); if (!h) h = await g.meowed(6); ui.prompt(false); await g.wait(last ? 1.1 : 1.5); };
-      await g.until(() => g.s > 23.2); await call(); g.cap = 27.6; await g.until(() => g.s > 26.7); await call(true); sound.taps(.46, .28); g.cap = 29.6; await g.wait(2.6); sound.taps(.46, .5); await g.until(() => g.s >= 29.55); g.control = false; sound.taps(.4, .8);
+      for (const n in REST) { const [q, u, y] = REST[n], A = C[n].actor; if (from === 4) { A.yaw = y; A.rest = false; A.pos.set(u, 0, Z0 - q); } }
+      this.lost = true; sound.thin = true; pip.visible = false; g.free = false; g.pipAt = () => ({ s: 31.15, u: -3.0, y: .26, look: 'ahead' }); g.shot = null; g.control = true; g.cap = 27.2;
+      // One call for him, a quiet moment, then his taps. It carries on by itself if the player says nothing.
+      await g.until(() => g.s > 25.4); ui.prompt(true); await g.meowed(6); ui.prompt(false); await g.wait(1.6); sound.taps(.46, .28); g.cap = 29.6; await g.wait(2.6); sound.taps(.46, .5); await g.until(() => g.s >= 29.55); g.control = false; sound.taps(.4, .8);
       // Under Solaire's table. Solaire is looking at something else entirely.
       const L = Math.PI / 2, two = () => ({ eye: [28.75, -.75, .92], look: [31.2, -1.45, .56], fov: 42 }); pip.visible = true; pip.light = .7; pip.sparkle = .3; Object.assign(pip.pos, { x: -3.05, y: .27, z: Z0 - 30.75 }); g.pipAt = t => ({ s: 30.78, u: -3.05, y: .27 + .01 * Math.sin(t * 9), look: 'side', side: 1, near: 1 }); g.lead_(C.solaire, { yaw: .75, pitch: -.18 }); g.shot = () => ({ eye: [29.3, -1.0, .62], look: [30.95, -2.85, .42], fov: 42 }); await g.moveCat(31.2, -.35, L, 1.8); act({ pitch: .4, yaw: 0 }); await g.wait(1.5);
       this.lost = false; g.pipAt = () => ({ s: 31.02, u: -1.28, y: .70, look: 'side', side: 1, near: 1 }); sound.whoosh(.05, .3); pip.light = 1; pip.sparkle = 2; g.shot = two; act({ pitch: 0, yaw: 0 }); await g.wait(1.1); await say('I waited! I stopped and I waited, but you weren’t behind me!', 'pip');

@@ -26,7 +26,7 @@ A quiet cat finds a lost baby skyfish and walks him home. Pip is lost because he
 - **WALK**: the player holds W. Pip's lines play as they go, without stopping them.
 - **SCENE**: in the game, with the camera framed on the pair. The player advances each line.
 - **FILM**: animated outside the game. It ends on a frame that matches the game camera, then the player has control again.
-- **[E]**: the player meows. If they don't, Pip taps again, then carries on. Nobody can fail.
+- **[E]**: the player meows. Used sparingly. If they don't, the story carries on. Nobody can fail.
 
 ---
 
@@ -134,7 +134,7 @@ A quiet cat finds a lost baby skyfish and walks him home. Pip is lost because he
 
 *The music thins out. The player walks along the stall. Every fish is paper.* **[E]**
 
-*Nothing. A little further.* **[E]**
+*Nothing. A little further.*
 
 *Very faint, from the end of the row: tap. Tap. Tap.*
 
