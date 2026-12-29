@@ -1,0 +1,23 @@
+// Nobody to talk to this time. Push the mended lantern out where it can be seen, and carry it what gold has come down.
+import { away } from './kit.js';
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export function lanternOut({ holder, place, start, glints }) {
+  const p0 = place(...start), Q = { x: p0.x, z: p0.z, moved: 0, rock: 0, got: 0, k: 0, busy: false, all: glints.map((o, i) => { const p = place(...o); return { x: p.x, z: p.z, i, got: 0, on: 0 }; }) }, R = .26;
+  Q.goal = g => Q.moved < .75 ? { x: Q.x, y: 0, z: Q.z } : Q.all.filter(o => !o.got).sort((a, b) => away(g, a.x, a.z) - away(g, b.x, b.z)).map(o => ({ x: o.x, y: 0, z: o.z }))[0];
+  const shift = (g, dx, dz) => { const w = g.whereabouts(Q.x + dx, Q.z + dz), n = place(clamp(w.s, .4, 7), clamp(w.u, -1.15, 1.25)); Q.x = n.x; Q.z = n.z; Q.moved = Math.max(Q.moved, Math.hypot(Q.x - p0.x, Q.z - p0.z)); };
+  Q.push = (g, p, dt) => { const dx = Q.x - p.x, dz = Q.z - p.z, d = Math.hypot(dx, dz) || 1e-4, r = R + .34; if (d >= r) return null; const k = Math.min(r - d, .95 * dt); shift(g, dx / d * k, dz / d * k); Q.rock = Math.min(1, Q.rock + dt * 2.5); if ((Q.scrape = (Q.scrape || 0) - dt) < 0) { Q.scrape = .26; g.sound.hiss({ d: .2, f: 900 + Math.random() * 300, q: .8, g: .035 }); } const e = Math.hypot(Q.x - p.x, Q.z - p.z) || 1e-4; return e < r ? { x: Q.x - (Q.x - p.x) / e * r, z: Q.z - (Q.z - p.z) / e * r } : null; };
+  Q.toys = () => [{ at: () => ({ x: Q.x, y: .3, z: Q.z }), r: .32, bat: (g, d) => { let n = 0; g.until(() => { shift(g, d.x * .035, d.z * .035); return ++n > 9; }); Q.rock = 1; g.sound.tap(0, .18); } }, ...Q.all.map(o => ({ at: () => ({ x: o.x, y: .12, z: o.z }), r: .3, bat: g => take(g, o) }))];
+  const take = (g, o) => { if (o.got || !o.on) return; o.got = g.t; Q.got++; const n = [0, 4, 7, 12, 16][Q.got - 1] ?? 19; g.sound.tone(392 * 2 ** (n / 12), { d: 2.2, g: .034, wet: 1.6 }); };
+  Q.update = (t, dt, fx, g) => {
+    Q.rock *= Math.exp(-dt * 2.2); holder.position.set(Q.x, 0, Q.z); holder.rotation.set(.10 * Q.rock * Math.sin(t * 9), .5 + Q.moved * .6, .10 * Q.rock * Math.cos(t * 7.4)); const want = Q.all.filter(o => o.got && t - o.got > 1.1).length / Q.all.length; Q.k += (want - Q.k) * (1 - Math.exp(-dt * 1.6)); const f = Q.k * (.92 + .08 * Math.sin(t * 6.3)); if (f > .01) { fx.dot(Q.x, .30, Q.z, .34, 0xffe2a0, .85 * f, 0); fx.dot(Q.x, .30, Q.z, .85, 0xffb050, .50 * f, 0); fx.dot(Q.x, .24, Q.z, 2.8, 0xff9838, .20 * f, 0); }
+    for (const o of Q.all) { if (!o.on) continue; o.on = Math.min(1, o.on + dt * .7); if (o.got) { const k = (t - o.got) / 1.1; if (k < 1) { const e = k * k * (3 - 2 * k), x = o.x + (Q.x - o.x) * e, z = o.z + (Q.z - o.z) * e, y = .08 + .75 * Math.sin(Math.PI * k) + .3 * e; fx.dot(x, y, z, .09, 0xfff0c0, 1.2, 0); fx.dot(x, y, z, .36, 0xffb848, .5, 0); for (let i = 1; i < 6; i++) { const q = Math.max(0, k - i * .03), b = q * q * (3 - 2 * q); fx.dot(o.x + (Q.x - o.x) * b, .08 + .75 * Math.sin(Math.PI * q) + .3 * b, o.z + (Q.z - o.z) * b, .04, 0xffd080, .7 - i * .1, 0); } } continue; }
+      const w = .75 + .25 * Math.sin(t * 2.1 + o.i * 2); fx.dot(o.x, .05, o.z, .075, 0xffe6a8, 1.1 * w * o.on, 0); fx.dot(o.x, .05, o.z, .50, 0xffb040, .34 * w * o.on, 0); for (let i = 0; i < 3; i++) { const k = (t * .3 + i / 3 + o.i * .21) % 1; fx.dot(o.x + .06 * Math.sin(i * 4 + t), .06 + k * .42, o.z + .06 * Math.cos(i * 4 + t), .014, 0xffd27a, .8 * (1 - k) * o.on, 0); } if (g.control && Q.busy && away(g, o.x, o.z) < .50) take(g, o); }
+  };
+  Q.fallen = () => Q.all.forEach((o, i) => { o.on = o.on || .001 + i * 0; });
+  Q.play = async g => {
+    Q.busy = true; g.quest = Q; g.toys.push(...Q.toys()); Q.fallen(); let last = g.t, n = 0, hinted = 0; g.wait(2.5).then(() => { if (Q.moved < .3) { g.ui.hint('Push the lantern out, where it can be seen'); hinted = 1; } });
+    await g.until(() => { if (Q.moved > .75 && hinted < 2) { hinted = 2; last = g.t; g.ui.hint(Q.got < Q.all.length ? 'Some of their gold came down. Walk it over to the lantern' : null); g.wait(6).then(() => g.ui.hint(null)); } if (Q.got > n) { n = Q.got; last = g.t; } if (Q.moved < .75 && g.t - last > 28) { const a = place(start[0] + .3, -.15), dx = a.x - Q.x, dz = a.z - Q.z, l = Math.hypot(dx, dz) || 1; shift(g, dx / l * g.dt * .5, dz / l * g.dt * .5); } else if (g.t - last > 30) { const o = Q.all.find(o => !o.got); if (o) { take(g, o); last = g.t - 26; } } return Q.got >= Q.all.length && Q.moved > .75; });
+    g.ui.hint(null); Q.busy = false; await g.until(() => Q.k > .93); [0, 7, 12, 16].forEach((k, i) => g.sound.tone(262 * 2 ** (k / 12), { t: i * .16, d: 3, g: .03, wet: 1.8 })); await g.wait(1.4); g.quest = null;
+  };
+  return Q;
+}
