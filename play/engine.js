@@ -4988,7 +4988,7 @@ void main(){
   float scatter=(1.-gloom.w)*facing*exp(-dot(q,q)*2.39);
   c+=mix(vec3(1.,.544,.253),vec3(.184,.317,.714),festival)*scatter*(.017+.336*light.a*(1.-anime))*(1.-.78*rain);
   if(anime>0.){vec3 beam=mix(vec3(1.10,.94,.62),vec3(.26,.46,.86),festival);beam=mix(beam,vec3(.95,.52,.34),blueHour);c+=beam*light.a*shafts*mix(.058,.100,festival)*(1.-gloom.w);}
-  if(dusk>0.){float g=smoothstep(.02,.30,c.r-c.b);c*=mix(vec3(1.),mix(vec3(.016,.026,.060),vec3(1.15,.95,.70),g),dusk);}
+  if(dusk>0.){float g=smoothstep(-.10,.85,c.r-c.b);c*=mix(vec3(1.),mix(vec3(.016,.026,.060),vec3(1.15,.95,.70),g),dusk);}
   c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival))*(1.-dusk);
   if(rain>0.){
     vec2 r=inv*vec2(19.,17.);

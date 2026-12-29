@@ -237,6 +237,6 @@ void main(){""")
     patch('else if(festival<.5)c=mix(mix(vec3(.30,.36,.80),vec3(.72,.66,1.02),up),vec3(1.75,1.52,1.68),crest)*1.15;', 'else if(festival<.5){c=mix(mix(vec3(.30,.36,.80),vec3(.72,.66,1.02),up),vec3(1.75,1.52,1.68),crest)*1.15;c=mix(c,mix(mix(vec3(.44,.34,.66),vec3(.92,.56,.70),up),vec3(1.85,1.18,.88),crest),dawn);}')
     patch('shafts:ae(1),', 'shafts:ae(1),dusk:ae(0),')
     patch('uniform float blueHour,wide,gouache,anime,shafts;', 'uniform float blueHour,wide,gouache,anime,shafts,dusk;')
-    patch('  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival));', '  if(dusk>0.){float g=smoothstep(.02,.30,c.r-c.b);c*=mix(vec3(1.),mix(vec3(.016,.026,.060),vec3(1.15,.95,.70),g),dusk);}\n  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival))*(1.-dusk);')
+    patch('  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival));', '  if(dusk>0.){float g=smoothstep(-.10,.85,c.r-c.b);c*=mix(vec3(1.),mix(vec3(.016,.026,.060),vec3(1.15,.95,.70),g),dusk);}\n  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival))*(1.-dusk);')
     # The scarf comes off, once.
     patch('return{root:r,hairs:f,', 'return{root:r,collar:q?.collar,hairs:f,')
