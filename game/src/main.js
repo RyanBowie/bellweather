@@ -3,6 +3,7 @@ import { loadEngine, props, makePip } from './engine.js';
 import { Sound } from './audio.js';
 import { UI } from './ui.js';
 import { route } from './route.js';
+import { readyReel } from './film.js';
 import { canal } from './chapters/sleeping-canal.js';
 import { woods } from './chapters/whispering-woods.js';
 import { lane } from './chapters/firefly-lane.js';
@@ -111,6 +112,6 @@ class Game {
   }
 }
 const xyz = p => ({ x: p.x, y: p.y, z: p.z });
-const game = new Game(), nav = document.querySelector('#title nav'), MAX = BOOK.at(-1).first + BOOK.at(-1).spawn.length; if (dev) window.game = game; let at = saved.at || 0; if (dev && Q.has('at')) at = +Q.get('at'); if (at >= MAX) at = 0;
+const game = new Game(), nav = document.querySelector('#title nav'), MAX = BOOK.at(-1).first + BOOK.at(-1).spawn.length; if (dev) window.game = game; let at = saved.at || 0; if (!at) readyReel('fall'); if (dev && Q.has('at')) at = +Q.get('at'); if (at >= MAX) at = 0;
 $('begin').textContent = at ? 'Carry on' : 'Begin the story'; $('again').hidden = !at; $('begin').onclick = () => game.go(at); $('again').onclick = async () => { if (chapterOf(at)) { game.restart(0); return; } game.go(0); }; $('settingsT').onclick = () => game.ui.book(chapterOf(at)); $('title').hidden = false; $('black').style.opacity = 0;
 document.fonts.ready.then(() => game.load(chapterOf(at), t => { $('progress').textContent = t; })).then(() => { game.t = 0; $('boot').hidden = true; nav.hidden = false; $('begin').focus({ focusVisible: false }); if (dev && Q.has('at')) game.go(at); const loop = n => { requestAnimationFrame(loop); game.frame(n); }; requestAnimationFrame(loop); }).catch(e => { console.error(e); $('boot').hidden = false; $('progress').textContent = `${e.message}. Try a recent version of Chrome, Edge, Firefox or Safari.`; });

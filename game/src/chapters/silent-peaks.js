@@ -1,7 +1,7 @@
 import { buildPeaks, boats, pathX, pathY, height, Z0, END, GATE, HOLLOW, CLOUDS, SINK, LOBES, ROCKS } from './silent-peaks-map.js';
 import { makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
-import { REELS, playReel } from '../film.js';
+import { REELS, playReel, readyReel } from '../film.js';
 import { makeTrail } from '../trail.js';
 import { makeSnow, makeFlakes, makeDrift, makeCloudSea } from '../snow.js';
 // Chapter 6. Dialogue follows docs/SCRIPT.md word for word. No music. s is metres walked north and up.
@@ -48,6 +48,7 @@ export const peaks = {
     sound.musicOn = false; sound.song = 'none'; sound.purr(0); pip.visible = true; g.lying = false; act(null); g.goal = null; pip.roll = 0; this.carried = this.lie = this.nested = null; this.nest.visible = false; if (collar) collar.visible = true; this.untied = false; this.hush = false; this.whiteout = this.night = undefined; this.drift.grow.value = this.drift.ember.value = this.drift.hole.value = 0; this.snow.clear(); this.snap = true; this.puffs = []; film(false); this.ribbon.length = 3.2;
     this.mode = from < 17 ? 'walk' : from < 18 ? 'walk' : 'morning'; const fade = s => { pip.ail = .52 * smooth(s, 7, 23) + .16 * smooth(s, 23, 29); pip.light = 1 - .62 * smooth(s, 7, 24) - .22 * smooth(s, 24, 29); pip.sparkle = 1 - .85 * smooth(s, 7, 22); };
     if (from < 18) {
+      readyReel('light');
       g.shot = null; g.control = true; g.cap = STOP; g.low = 0; g.free = false; let slip = null;
       // Ahead; then beside; then a little way behind; then nowhere you can see.
       g.pipAt = t => { fade(g.s); if (g.s > 27.0) { slip ||= t; return { s: FELL[0], u: FELL[1], y: F(...FELL) + SINK + .05, look: 'ahead' }; } const k = smooth(g.s, 8, 17), b = smooth(g.s, 17.5, 25), m = g.speed > .2 ? 1 : .6; return { s: g.s + mix(mix(2.5 * m, .25, k), -1.55, b), u: mix(.35 + .35 * Math.sin(t * .63), .72, k), y: F(g.s, .3) + mix(1.02, .62, smooth(g.s, 10, 26)) + (.12 - .08 * k) * Math.sin(t * mix(1.6, .9, k)), look: k < .5 && g.speed < .2 ? 'cat' : 'ahead' }; };

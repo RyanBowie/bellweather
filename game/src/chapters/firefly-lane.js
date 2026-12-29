@@ -1,5 +1,5 @@
 import { regrow, seams, makeGrass } from '../foliage.js';
-import { playFilm, preload } from '../film.js';
+import { showFilm, readyReel } from '../film.js';
 import { makeTrail } from '../trail.js';
 import { makeEyes, readyEyes } from '../eyes.js';
 import { SIT, STAND } from '../pose.js';
@@ -34,9 +34,9 @@ export const lane = {
     this.view.weather = s > GATE + 4.5 ? 'after' : this.wet ? 'rain' : 'dusk'; g.sound.level.rain = g.filming ? g.sound.level.rain : this.wet ? .45 : 0;
   },
   async story(g, from) {
-    const { ui, sound, pip, act } = g, L = this.lamp, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), walk = g.touch ? 'Hold the screen to walk' : 'Hold W to walk', film = n => playFilm(n, { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden, onLast: () => { g.under = n === 'fall'; } }), near = (ds, y, u = 0) => () => ({ s: g.s + ds, u: g.u + u, y, look: 'cat', near: 1 }), low = () => ({ eye: [3.98, .42, .40], look: [2.72, -.52, .24], fov: 40, blur: 2.2, focus: 1.8 }), blink = async () => { g.goal = { ...g.goal, blink: 1 }; await g.wait(.75); g.goal = { ...g.goal, blink: 0 }; await g.wait(.5); };
+    const { ui, sound, pip, act } = g, L = this.lamp, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), walk = g.touch ? 'Hold the screen to walk' : 'Hold W to walk', film = n => showFilm(n, { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden, onLast: () => { g.under = n === 'fall'; } }), near = (ds, y, u = 0) => () => ({ s: g.s + ds, u: g.u + u, y, look: 'cat', near: 1 }), low = () => ({ eye: [3.98, .42, .40], look: [2.72, -.52, .24], fov: 40, blur: 2.2, focus: 1.8 }), blink = async () => { g.goal = { ...g.goal, blink: 1 }; await g.wait(.75); g.goal = { ...g.goal, blink: 0 }; await g.wait(.5); };
     if (from < 1) {
-      readyEyes(); pip.visible = false; g.pipAt = () => ({ s: LAMP[0], u: LAMP[1], y: .3 }); this.trail.amount.value = 0; this.wet = true; g.s = 2.22; g.u = -.36; g.yaw = .42; await g.film(() => film('fall')); sound.level.wind = 0; preload('bridge');
+      readyEyes(); pip.visible = false; g.pipAt = () => ({ s: LAMP[0], u: LAMP[1], y: .3 }); this.trail.amount.value = 0; this.wet = true; g.s = 2.22; g.u = -.36; g.yaw = .42; await g.film(() => film('fall')); sound.level.wind = 0; readyReel('bridge');
       // Eyes. We are down in the road with him, and this is what he can see.
       const P = await makeEyes({ calm: g.prefs.calm, isPaused: () => ui.open || document.hidden }); act({ ...STAND, curl: 1, pitch: .16, dip: .42, yaw: -.2 }); Object.assign(g.lead, { curl: 1, pitch: .16, dip: .42 }); g.shot = low; await g.wait(3.2); sound.tone(98, { a: .5, d: 1.8, g: .035, wet: .8 }); await g.wait(2.6); await say('Cats.', 'pip-lost'); await g.wait(1.6); await say('Mum says cats eat fish.', 'pip-lost');
       await g.tween(1.2, k => { P.glow = 1 - .62 * k; }); await say('I’m not a fish. I’m a very small lamp.', 'pip-lost');
@@ -66,7 +66,7 @@ export const lane = {
       g.shot = () => ({ eye: [GATE + 2.0, -.75, .95], look: [GATE - 3, .15, .8], fov: 44 }); g.pipAt = near(1.0, .7, .45); act({ pitch: .05, yaw: 0 }); await g.moveCat(g.s, 0, .9, .7); act({ pitch: .02, yaw: .8 }); await g.wait(2.2); act({ yaw: 0 }); await g.moveCat(g.s, 0, 0, .8); act({ yaw: -.4 }); await g.wait(1.2); act({ yaw: 0 });
       sound.song = 'home'; sound.musicOn = true; g.pipAt = near(1.1, .75, .2); g.shot = () => ({ straight: 1, eye: [g.s + 1.05, 1.9, .85], look: [g.s + .72, 0, .55], fov: 42 }); await g.moveCat(GATE + 2.1, 0, 0, 2.3); act({ pitch: .02, yaw: 0 }); pip.sparkle = 2; await g.wait(.9); await say('All right. But only because you want to.', 'pip-happy'); act(null); g.save(2);
     }
-    if (from < 3) { this.wet = false; L.power = .2; pip.visible = true; sound.song = 'home'; sound.musicOn = true; g.shot = null; g.follow(); g.control = true; g.cap = END; await g.until(() => g.s >= END - .05); g.control = false; await g.fade(true); g.save(3); g.fade(false); await g.film(() => film('bridge')); }
+    if (from < 3) { readyReel('bridge'); this.wet = false; L.power = .2; pip.visible = true; sound.song = 'home'; sound.musicOn = true; g.shot = null; g.follow(); g.control = true; g.cap = END; await g.until(() => g.s >= END - .05); g.control = false; await g.fade(true); g.save(3); g.fade(false); await g.film(() => film('bridge')); }
     g.finish();
   }
 };
