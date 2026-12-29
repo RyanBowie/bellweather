@@ -61,21 +61,25 @@ patch('f=[[-2.021,0,6.613],[-2.447,0,6.092]', 'f=(window.Bellweather.birds||[[-2
 patch('[.843,5.28,-23.161]].map(', '[.843,5.28,-23.161]]).map(')
 patch('Mm(Bm)', '0', code.count('Mm(Bm)')) if 'Mm(Bm)' in code else None
 # Mist and still water, for maps that ask for them. Both default to nothing, so the old town is unchanged.
-patch('chase:ae(1)},D={uniforms:O', 'chase:ae(1),mist:ae(0),calm:ae(0),vessel:ae(new dn(0,0,999,0)),drips:ae(Array.from({length:24},()=>new dn(0,0,-99,0))),koi:ae(Array.from({length:7},()=>new dn(0,999,0,0)))},D={uniforms:O')
-patch('vec3 haze(vec3 c, vec3 p){', '''uniform float mist,calm;
+patch('chase:ae(1)},D={uniforms:O', 'chase:ae(1),mist:ae(0),calm:ae(0),wild:ae(0),puff:ae(0),gloom:ae(new dn(0,0,0,0)),pond:ae(new dn(0,0,1,2)),vessel:ae(new dn(0,0,999,0)),drips:ae(Array.from({length:24},()=>new dn(0,0,-99,0))),koi:ae(Array.from({length:7},()=>new dn(0,999,0,0)))},D={uniforms:O')
+patch('vec3 haze(vec3 c, vec3 p){', '''uniform float mist,calm,wild;uniform vec4 gloom,pond;
 vec3 misted(vec3 c,vec3 p){
   if(mist<=0.)return c;
   vec3 path=p-cameraPosition;float d=length(path),low=exp(-max(0.,p.y+1.)*.20);
   float m=1.-exp(-mist*max(0.,d-2.6)*(.30+.70*low));
   float glow=pow(max(0.,dot(path/d,normalize(vec3(-.25,.30,-1.)))),5.);
   vec3 air=mix(vec3(.082,.180,.186),vec3(.36,.45,.41),glow*.8+.16*low);
-  return mix(c,air,m*(1.-.5*smoothstep(.55,2.4,max(c.r,c.g))));
+  if(wild>0.)air=mix(vec3(.020,.052,.105),vec3(.20,.33,.50),glow*.75+.14*low);if(wild>0.)m*=1.-.62*smoothstep(38.,70.,d);
+  c=mix(c,air,m*(1.-.5*smoothstep(.55,2.4,max(c.r,c.g))));
+  // Nothing but Pip's own light.
+  if(gloom.w>0.){float e=length(p-gloom.xyz),k=smoothstep(2.7,.35,e);c*=mix(vec3(1.),vec3(.0016,.0022,.004)+k*mix(vec3(.9),vec3(2.5,1.45,.72),smoothstep(1.9,.2,e)),gloom.w);}
+  return c;
 }
 vec3 haze(vec3 c, vec3 p){''')
 patch('return mix(c,air,x);', 'return misted(mix(c,air,x*(1.-step(.0001,mist)*.6)),p);')
 patch('gl_FragColor=vec4(mix(col,evening,festival),1.);', 'gl_FragColor=vec4(misted(mix(col,evening,festival),p),1.);')
 patch('(1.-festival+.27*blueHour);\n  gl_FragColor=vec4(c,1.);', '(1.-festival+.27*blueHour);\n  gl_FragColor=vec4(misted(c,p),1.);')
-patch('length:152},', 'length:window.Bellweather.quiet?34:152},')
+patch('length:152},', 'length:window.Bellweather.quiet=="dark"?0:window.Bellweather.quiet?34:152},')
 patch('d(w,O*(1-.71*b.rain.value)', 'd(w,(window.Bellweather.quiet?0:1)*O*(1-.71*b.rain.value)')
 patch('return mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival),', 'return mix(mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival),vec3(.12,.22,.22),step(.0001,mist)),')
 patch('float k=smoothstep(-.04,.03,min(margin.x,margin.y));', 'float k=max(step(.0001,mist),smoothstep(-.04,.03,min(margin.x,margin.y)));')
@@ -103,14 +107,15 @@ patch('c+=glimmer*(.51*sky+vec3(.005,.014,.024))', 'c+=(1.-calm)*glimmer*(.51*sk
 patch('+.45*r)*(.86-.81*pool)*(1.-rain);', '+.45*r)*(.86-.81*pool)*(1.-rain)*(1.-calm);')
 patch("h+=${n}*vec3(sin(angle),k*cos(angle));", "h+=(1.-.9*calm)*${n}*vec3(sin(angle),k*cos(angle));")
 patch("g0=`${W1}\n", "g0=`uniform float calm;${W1}\n")
-patch('uniform float clock,festival,rain,blueHour;\nvarying vec3 ray;', 'uniform float clock,festival,rain,blueHour,mist;\nvarying vec3 ray;')
+patch('uniform float clock,festival,rain,blueHour;\nvarying vec3 ray;', 'uniform float clock,festival,rain,blueHour,mist,wild;uniform vec4 gloom;\nvarying vec3 ray;')
 patch('if(rain>0.)c=scud(dir,c,d);\n  gl_FragColor=vec4(c,1.);', '''if(rain>0.)c=scud(dir,c,d);
-  if(mist>0.)c=mix(c,mix(vec3(.082,.180,.186),vec3(.36,.45,.41),pow(max(0.,dot(dir,normalize(vec3(-.25,.30,-1.)))),5.)*.8+.16),clamp(mist*22.,0.,1.)*exp(-max(0.,dir.y)*1.15));
+  if(mist>0.)c=mix(c,mix(vec3(.082,.180,.186),vec3(.36,.45,.41),pow(max(0.,dot(dir,normalize(vec3(-.25,.30,-1.)))),5.)*.8+.16),clamp(mist*22.,0.,1.)*exp(-max(0.,dir.y)*1.15)*(1.-wild));
+  if(wild>0.){c=mix(c,max(c.b,dot(c,vec3(.34,.33,.33)))*vec3(.30,.60,1.),.85*step(c.b,1.));c=mix(c,vec3(.045,.105,.19),.60*exp(-max(0.,dir.y)*3.2));c*=1.-.9992*gloom.w;}
   gl_FragColor=vec4(c,1.);''')
 patch('  return c;\n}`,f1=`', '''  if(calm>0.){
     c+=ringGlow*(vec3(.10,.17,.165)+sky*.75);
-    vec3 moon=normalize(vec3(-.30,.33,-1.));float g=max(0.,dot(R,moon)),h=fract(sin(dot(floor(q*11.),vec2(12.9,78.2)))*43758.5);
-    c+=vec3(.70,.90,.86)*(pow(g,700.)*.7+pow(g,48.)*.07+pow(max(0.,sin(clock*(1.1+h)+h*61.)),30.)*step(.90,h)*pow(g,9.)*2.4*detail);
+    vec3 moon=normalize(vec3(-.30,.33,-1.));float g=max(0.,dot(R,moon)),h=fract(sin(dot(floor(q*11.),vec2(12.9,78.2)))*43758.5),pin=exp(-dot(fract(q*11.)-vec2(.3+.4*fract(h*37.),.3+.4*fract(h*71.)),fract(q*11.)-vec2(.3+.4*fract(h*37.),.3+.4*fract(h*71.)))*34.);
+    c+=vec3(.70,.90,.86)*(pow(g,700.)*.7+pow(g,48.)*.07+pow(max(0.,sin(clock*(1.1+h)+h*61.)),30.)*step(.80,h)*pow(g,9.)*3.4*pin*detail);
     // Low mist lies on the water in slow sheets, lit by whatever lamp is near, and parts round the boat.
     vec2 b=q-vessel.xy;float n=noiseMap(q*.031+vec2(clock*.0046,-clock*.0031)).r*.62+noiseMap(q*.094-vec2(clock*.0087,clock*.0024)+wind*.2).g*.38;
     float m=smoothstep(.40,.74,n)*smoothstep(.55,1.7,length(b/vec2(vessel.z,vessel.w+.001)))*smoothstep(1.,7.,dist);
@@ -124,13 +129,30 @@ patch('vec3 misted(vec3 c,vec3 p){\n  if(mist<=0.)return c;', '''vec3 misted(vec
   if(mist<=0.)return c;
   if(calm>0.&&p.y>-1.12&&p.y<3.2){
     vec2 q=p.xz*1.55+vec2(p.y*.55,-p.y*.4);float a=0.;for(int i=0;i<3;i++){float k=float(i);q+=vec2(sin(q.y*1.9+clock*(.62+.17*k)+k),cos(q.x*1.7-clock*(.51+.13*k)));a+=1./(1.+22.*abs(sin(q.x+q.y*.6)*cos(q.y*.8-q.x*.4)));}
-    c+=(c*1.5+vec3(.006,.012,.011))*pow(a/3.,1.35)*2.1*exp(-(p.y+1.12)*.85)*calm;
+    c+=(c*1.5+vec3(.006,.012,.011))*pow(a/3.,1.35)*2.1*exp(-(p.y+1.12)*.85)*calm*mix(1.,smoothstep(pond.w,pond.z,length(p.xz-pond.xy)),wild);
   }''')
 # Whatever floats rides the simulated waves.
 patch('  mat4 frame=modelMatrix;\n  vec3 local=position;', '''  mat4 frame=modelMatrix;
   vec3 local=position;
-  if(calm>0.&&abs(position.y+1.155)<.075){vec2 at=((position.xz-vec2(-32.))*4.+.5)/vec2(353.,281.);if(at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.)local.y+=(textureLod(tide,at,0.).r*255.-128.)/420.+.006*sin(clock*.9+position.x*1.3+position.z);}''')
-patch('attribute vec3 tint;\nattribute vec2 surface;\nuniform float clock;\nvarying vec3 p,n,albedo;\nvarying vec2 tag,st;\n#ifdef LANE', 'attribute vec3 tint;\nattribute vec2 surface;\nuniform float clock,calm;\nuniform sampler2D tide;\nvarying vec3 p,n,albedo;\nvarying vec2 tag,st;\n#ifdef LANE')
+  if(calm>0.&&wild<=0.&&abs(position.y+1.155)<.075){vec2 at=((position.xz-vec2(-32.))*4.+.5)/vec2(353.,281.);if(at.x>0.&&at.x<1.&&at.y>0.&&at.y<1.)local.y+=(textureLod(tide,at,0.).r*255.-128.)/420.+.006*sin(clock*.9+position.x*1.3+position.z);}''')
+patch('attribute vec3 tint;\nattribute vec2 surface;\nuniform float clock;\nvarying vec3 p,n,albedo;\nvarying vec2 tag,st;\n#ifdef LANE', 'attribute vec3 tint;\nattribute vec2 surface;\nuniform float clock,calm,wild;\nuniform sampler2D tide;\nvarying vec3 p,n,albedo;\nvarying vec2 tag,st;\n#ifdef LANE')
+# The shadow pass shares that vertex shader, so it needs the same water.
+patch('uniforms:{clock:O.clock,maps:O.maps,prints:O.prints},vertexShader:m0', 'uniforms:{clock:O.clock,maps:O.maps,prints:O.prints,tide:O.tide,calm:O.calm,wild:O.wild},vertexShader:m0')
+# On a slope, all of the cat leans with it.
+patch('r.rotation.set(lt?.rock??0,', 'r.rotation.set(lt?.rock??N.slant??0,')
+# No moonbeams in the dark.
+patch('rain:O.rain,aperture:ae(0)', 'rain:O.rain,gloom:O.gloom,aperture:ae(0)')
+patch('uniform float facing, clock, festival, focal, aperture, grainLevel,rain;', 'uniform float facing, clock, festival, focal, aperture, grainLevel,rain;uniform vec4 gloom;')
+patch('float scatter=facing*exp(', 'float scatter=(1.-gloom.w)*facing*exp(')
+# A frightened cat's tail.
+patch('uniform float pixel,gape;', 'uniform float pixel,gape,puff;')
+patch('float weight=fract(at);\n    #endif', 'float weight=fract(at);\n      p+=n*puff*.115*smoothstep(0.,.22,u)*(1.-.35*u);\n    #endif')
+patch('vec3 shaft=strand+n*fiber.x;', '''vec3 shaft=strand+n*fiber.x;
+    #ifdef FLEX
+    #ifndef LIMB
+      shaft=mix(shaft,n*length(shaft)*1.9+shaft*.5,puff*smoothstep(0.,.22,u));
+    #endif
+    #endif''')
 out = root / 'game/public/engine.js'
 out.write_text(code, encoding='utf8')
 print(f'{out.relative_to(root)}  {out.stat().st_size / 2**20:.1f} MB')

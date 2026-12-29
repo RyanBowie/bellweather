@@ -15,8 +15,8 @@ The wind has stopped, and Pip has fallen out of the sky. Walk him home as Brambl
 | 1. Firefly Lane | Rainy lantern-lit street | Playable |
 | 2. Lantern Market | Crowded, steaming night market | Playable |
 | 3. Sleeping Canal | Still teal water in the mist, by boat | Playable |
-| 4. Whispering Woods | Moonlit forest and waterfalls | Next |
-| 5. Mountain Bathhouse | Steam, cedar and gold light | Written |
+| 4. Whispering Woods | Moonlit forest, a waterfall and a row of stone cats | Playable |
+| 5. Mountain Bathhouse | Steam, cedar and gold light | Next |
 | 6. Silent Peaks | Deep snow | Written |
 | 7. Shrine Above the Clouds | Dawn above a sea of cloud | Written |
 

@@ -4,7 +4,8 @@ export const CHAPTERS = [
   { name: 'Firefly Lane', plates: [['F1-09', 'Three taps in the rain', 0], ['F1-10', 'The fallen lantern', 0], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
   { name: 'Lantern Market', first: 3, plates: [['F2-06', 'The far bank', 3], ['C2-fish', 'A hundred paper fish', 4], ['C2-ribbon', 'A ribbon for two', 5], ['C2-stanley', 'Nine, and now one', 6]] },
   { name: 'Sleeping Canal', first: 6, plates: [['F3-00', 'Mist on the water', 6], ['F3-02', 'Somebody down there', 8], ['F3-04', 'They keep going away', 8], ['C3-two', 'Two of us in it', 9]] },
-  ...['Whispering Woods', 'Mountain Bathhouse', 'Silent Peaks', 'Shrine Above the Clouds'].map(name => ({ name, plates: [0, 0, 0, 0] }))];
+  { name: 'Whispering Woods', first: 9, plates: [['C4-title', 'Not scared', 9], ['C4-gap', 'Your turn', 10], ['C4-dark', 'Just look at me', 11], ['C4-row', 'The stone cats', 12]] },
+  ...['Mountain Bathhouse', 'Silent Peaks', 'Shrine Above the Clouds'].map(name => ({ name, plates: [0, 0, 0, 0] }))];
 export class UI {
   constructor(game) {
     this.g = game; this.speaking = null; $('talk').onclick = () => this.next(); $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.page(); game.resume(); };

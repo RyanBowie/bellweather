@@ -1,0 +1,66 @@
+import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, WATER, Z0, END } from './whispering-woods-map.js';
+import { makeRibbon } from '../engine.js';
+import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
+// Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
+const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
+export function place(s, u = 0, y = 0) { const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
+export const woods = {
+  title: 'Whispering Woods', slopes: true, first: SCENE, end: END, place, spawn: [0, STOP, END], weather: 'night', boats, song: 'woods', reflect: true, quiet: 'dark', pace: .9, map: E => buildWoods(E),
+  floor: s => pathY(s), gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
+  build(E, view, kit, fx) {
+    this.fx = fx; this.view = view; view.scene.traverse(o => { if (o.name === 'Outer islands') o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view);
+    // The falls: a wide sheet over a narrower, quicker one, and what runs down either side.
+    const F = FALL, drop = (off, w, b0, b1) => (u, v) => cliff(off + (u - .5) * w * (1 + .30 * v), F.top - 1.0 + .08 * Math.sin(u * 9) * (1 - v) - (F.top - 1.0 - WATER) * v * v * .35 - (F.top - 1.0 - WATER) * v * .65, b0 + (b1 - b0) * Math.sqrt(v) + .05 * Math.sin(u * 11 + v * 3));
+    makeFall(E, view, drop(0, F.w * .8, .30, .92), { width: F.w, height: 6, speed: 3.0, nu: 18, nv: 34, glow: .05 }); makeFall(E, view, drop(.05, F.w * .5, .42, 1.12), { width: F.w * .6, height: 6, speed: 3.6, nu: 14, nv: 34, glow: .09, alpha: .6 }); makeFall(E, view, drop(-1.25, .30, .30, .72), { width: .3, height: 6, speed: 2.6, nu: 6, nv: 30, alpha: .6 }); makeFall(E, view, drop(1.5, .22, .3, .70), { width: .22, height: 6, speed: 2.5, nu: 6, nv: 30, alpha: .55 });
+    const foot = cliff(0, WATER, .98); this.sprays = [makeSpray(fx, this.water, { x: foot[0], y: WATER, z: foot[2], w: 1.5, d: .5, power: 1.25 }), makeSpray(fx, null, { x: foot[0] - .6, y: WATER, z: foot[2] + .5, w: .8, d: .5, power: .7 })]; this.foot = foot;
+    const m = []; for (let i = 0; i < 40; i++) { const z = 38 - i * 1.5, side = i % 2 ? 1 : -1, x = pathX(Math.max(0, Z0 - z)) + side * (1.8 + (i * 2.7 % 5)); m.push([x, height(x, z) - .1, z, 5 + (i * 1.9 % 4), .9 + (i * 1.3 % 1.2), .26 + (i * .7 % .2)]); } for (let i = 0; i < 9; i++) { const c = cliff(-2 + i * .5, WATER, 1.2 + i % 3); m.push([c[0], WATER - .05, c[2], 3.4, 1.7 + i % 3 * .5, .42]); } for (let i = 0; i < 10; i++) m.push([-14 + i * 3.2, -1.3, -21 - i % 3 * 3, 9, 1.8, .5]); makeMist(E, view, m, { tint: [.17, .27, .40], drift: .04 });
+    makeShafts(E, view, [[-1.6, -.5, 27, 1.5, 8, .30, .16], [1.9, -.4, 23.2, 1.2, 8, .34, .15], [-2.6, -.3, 17, 1.8, 8.5, .28, .16], [3.2, -1.2, 11.4, 1.9, 9, .20, .22], [.6, -1.1, 13.6, 1.1, 8, .30, .13], [-1.5, -.6, 6.2, 1.3, 8, .32, .13], [-3.6, 0, -9.6, 2.6, 9, .22, .11], [1.5, -.3, -8, 1.8, 9, .22, .10]]);
+    this.black = makeBlack(E, view, [0, -.75, .55], 2.7, 1.86); this.spores = [...Array(46)].map((_, i) => ({ p: i * 1.7, x: (i * 2.37 % 9) - 4.5, y: i * .61 % 2.6, z: i * 3.1 % 14, r: .012 + (i % 4) * .005 }));
+    this.leaves = [...Array(9)].map((_, i) => ({ i, t: i * 1.3 }));
+  },
+  update(t, dt, s, g) {
+    if (!this.seen) { this.seen = true; g.pip.mesh.layers.enable(5); } const fx = this.fx, U = this.view.u, P = g.pip.pos, h = g.hero, k = 1 - Math.exp(-dt * 1.5);
+    this.dark += (this.darkTo - this.dark) * k; U.gloom.value.set(P.x, P.y, P.z, this.dark); { const a = Math.max(0, 1 - this.dark * 1.6); this.black.dark.value = a; this.black.visible = a > .01 && s < 36; } this.puff += ((this.puffTo || 0) - this.puff) * (1 - Math.exp(-dt * (this.puffTo ? 14 : .9))); U.puff.value = this.puff;
+    g.pip.ground = pathY(s) + .20; g.pip.pool = .05; for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null);
+    // Eyes, watching. They blink out as you come near enough to see what they are.
+    const L = 1 - this.dark; for (const e of EYES) { const d = Math.hypot(e.x - g.eye.x, e.z - g.eye.z), b = Math.sin(t * .9 + e.x * 7) > .965 ? .1 : 1, a = smooth(d, 3, 9) * b * L; for (const q of [-.12, .12]) fx.dot(e.x + q * e.k, e.y, e.z + .04, .34 * e.k, 0x54ecd2, .16 * L + .22 * a, 0); }
+    for (const q of this.spores) { const z = g.eye.z - ((q.z + t * .05) % 14) - .5, x = g.eye.x + q.x + .5 * Math.sin(t * .23 + q.p), y = pathY(s) + .15 + ((q.y + t * .035) % 2.6); fx.dot(x, y, z, q.r, q.p % 3 < 1 ? 0xbfe4ff : 0x6fe8d4, (.35 + .3 * Math.sin(t * 1.3 + q.p)) * L, 0); }
+    // Leaves come down now and then, and some land on the pool.
+    for (const q of this.leaves) { q.t += dt; if (q.t > 11 || !q.y) { q.t = 0; q.x = pathX(s + 4) + (Math.random() - .5) * 6; q.z = Z0 - s - 2 - Math.random() * 7; q.y = 3.4; } const y = q.y - q.t * .5, x = q.x + .4 * Math.sin(t * 1.3 + q.i), G = Math.max(WATER, height(x, q.z)); if (y > G) fx.dot(x, y, q.z, .028, 0x9fc48a, .7 * L, 0); else if (!q.fell && G === WATER && q.t > 1) { this.water.ring(x, q.z, .8, .004); q.fell = true; } if (q.t < .1) q.fell = false; }
+    // Wet stones: every step sends a ring out.
+    if (s > 16.8 && s < 26.4 && g.speed > .2) { this.splash = (this.splash || 0) + dt; if (this.splash > .42) { this.splash = 0; const side = Math.random() < .5 ? -1 : 1; this.water.ring(h.pos.x + side * .62, h.pos.z, .75, .005); } }
+    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; R.low = pathY(s) + .03; R.update(t);
+    const near = 1 / (1 + Math.pow(Math.hypot(h.pos.x - this.foot[0], h.pos.z - this.foot[2]) / 6.5, 2)); g.sound.level.rain = 1.5 * near * (1 - .7 * this.dark); g.sound.level.wind = .30;
+  },
+  async story(g, from) {
+    const { ui, sound, pip, act } = g, say = (t, face, who = 'Pip') => ui.say(t, { who, face }), Y = pathY, S = STOP, near = (ds, y, u = 0, look = 'cat') => () => ({ s: g.s + ds, u: g.u + u, y: Y(g.s) + y, look, near: 1 });
+    sound.song = 'woods'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; g.lying = false; this.pace = .9; this.darkTo = this.dark = 0; this.puffTo = 0; act(null); g.goal = null;
+    if (from < 10) {
+      g.shot = null; g.control = true; g.cap = S; g.follow(); const base = g.pipAt; g.pipAt = (t, dt) => { const q = base(t, dt); q.y += Y(Math.min(g.s + 2, S)); q.u *= .7; q.s = Math.min(q.s, S + .8); return q; };
+      g.until(() => g.s > 2.4).then(async () => { await g.bark('I’m not scared.', 3.4); await g.wait(1.4); await g.until(() => g.s > 7.5); await g.bark('Are you scared? You can say if you are.', 4.4); });
+      const crack = g.until(() => g.s > 15.2).then(async () => { sound.hiss({ d: .07, f: 1500, q: .7, g: .34 }); sound.hiss({ t: .07, d: .16, f: 620, q: .8, g: .26 }); sound.tap(0, .4); this.puffTo = 1; act({ yaw: .55, pitch: -.12 }); await g.wait(1.0); act({ yaw: -.5, pitch: -.05 }); await g.wait(.9); act(null); await g.bark('Bramble, there’s a big animal behind you! Oh. It’s your tail.', 5.2); });
+      // However hard you push, he slows.
+      g.until(() => { this.pace = .9 - .50 * smooth(g.s, 19, 30); return g.s >= S - .03; }); await g.until(() => g.s >= S - .03); await crack; let pushed = 0; await g.until(() => { if (g.axis() > .1) pushed += g.dt; return pushed > 1.5 || g.idle > 3.5; }); g.save(10);
+    }
+    if (from < 11) {
+      g.s = Math.max(g.s, S - .03); g.control = false; g.free = false; this.puffTo = .35; const B = Y(S); g.pipAt = () => ({ s: S + 3.6, u: .05, y: B + .55, look: 'ahead' }); act({ pitch: -.02 }); await g.wait(1.7);
+      // The ribbon pulls tight, and he comes back.
+      this.ribbon.length = 1.5; sound.hiss({ d: .12, f: 2100, g: .05 }); await g.wait(.9); g.shot = () => ({ eye: [S - .75, 1.55, B + .80], look: [S + .75, -.05, B + .46], fov: 46, blur: 2.2, focus: 1.9 }); g.pipAt = near(1.25, .66, .12); await g.wait(2.0); this.ribbon.length = 3.4; await say('Oh. You *are* scared.'.replace(/\*/g, ''), 'pip-lost'); act({ yaw: .75, pitch: .22 }); await g.wait(1.9);
+      g.shot = () => ({ eye: [S + .55, 1.35, B + .62], look: [S + .52, -.1, B + .52], fov: 42, blur: 3, focus: 1.35 }); await say('That’s all right. I was scared in the lantern. Then you came, and I was only a bit scared.', 'pip');
+      // As bright as he can.
+      act({ yaw: .3, pitch: .1 }); pip.light = 1.0; g.pipAt = near(.98, .60, 0); await g.tween(1.6, k => { pip.light = 1 + 1.1 * Math.sin(k * 7) * (1 - k) + .7 * k; pip.sparkle = 1 + 2 * k; }); act({ yaw: 0, pitch: .02 }); this.darkTo = 1; await g.wait(1.5); await say('Don’t look at the woods. Just look at me.', 'pip'); await g.wait(.4);
+      // Everything else goes. There is only him to walk to.
+      act(null); g.shot = null; g.low = S - .03; g.cap = END; g.control = true; this.pace = .66; g.free = false; g.pipAt = t => ({ s: Math.min(g.s + 1.28 + .10 * Math.sin(t * .9), END + 1), u: .40 + .06 * Math.sin(t * .7), y: Y(Math.min(g.s, 48)) + .90 + .04 * Math.sin(t * 1.4), look: 'cat' });
+      g.until(() => g.s > S + 1.3).then(async () => { await g.bark('Foot. Other foot. Other foot. You’ve got so many.', 4.6); await g.until(() => g.s > 37.2); await g.bark('Nearly there. I don’t know that. I’m just saying it.', 4.4); });
+      await g.until(() => g.s > 39.6); this.darkTo = 0; this.puffTo = 0; await g.until(() => { this.pace = .66 + .26 * smooth(g.s, 40, 42); return g.s >= END - .04; }); pip.light = 1; g.save(11);
+    }
+    {
+      const B = Y(END); g.s = END; this.darkTo = 0; this.puffTo = 0; g.control = false; g.free = false; g.pipAt = t => ({ s: END + .60, u: -.80, y: B + 1.34 + .05 * Math.sin(t * 2), look: 'side', side: -1 }); act({ yaw: .7, pitch: .05 }); g.shot = () => ({ eye: [END + 2.5, 1.25, B + 1.05], look: [END - .1, -1.75, B + .48], fov: 46, blur: 1.5 }); g.cut = true; await g.wait(2.6); pip.sparkle = 3; await say('They look like us!', 'pip-happy');
+      // He sits at the end of the row, and Pip comes down on his back.
+      act({ yaw: .1, pitch: 0 }); await g.moveCat(END, 0, 0, .8); act(SIT); g.sit = true; await g.wait(1.6); g.pipAt = () => ({ s: END - .10, u: 0, y: B + 1.35, look: 'ahead', near: 1 }); await g.wait(1.3); g.shot = () => ({ eye: [END - 3.9, -1.75, B + 1.15], look: [END + 1.2, -1.55, B + .92], fov: 47 }); g.pipAt = () => ({ s: END + .03, u: 0, y: B + BACK, look: 'ahead', near: 1 }); pip.sparkle = .6; await g.wait(3.6); await say('I think people used to do this. Walk each other home.', 'pip');
+      g.shot = () => ({ eye: [END - 6.4, -1.75, B + 2.0], look: [END + 2, -1.5, B + 1.9], fov: 46 }); await g.wait(5.6); await g.fade(true); g.save(12);
+    }
+    act(null); g.finish();
+  }
+};
+const SIT = { pitch: .04, yaw: 0, dip: 0, tilt: -.46, rise: -.30 }, BACK = .80;

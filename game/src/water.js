@@ -35,3 +35,16 @@ export function makeSpray(fx, water, { x, y, z, w = 1, d = .3, power = 1, tint =
     ring += dt; if (ring > .30) { ring = 0; water?.ring(x + (Math.random() - .5) * w, z + (Math.random() - .5) * d, .8 * power, .010 * power); }
   };
 }
+// Moonlight coming down through leaves. shafts: [x, y, z, width, length, lean, strength].
+export function makeShafts(E, view, list) {
+  const pos = [], uv = [], at = [], sz = [], ix = []; list.forEach(([x, y, z, w, h, l, k], i) => { for (const [a, b] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { pos.push(a, b, l); uv.push(a + .5, b); at.push(x, y, z); sz.push(w, h, k + i * 10); } const o = i * 4; ix.push(o, o + 1, o + 2, o, o + 2, o + 3); });
+  const g = new E.Geometry(), A = (k, a, s) => g.setAttribute(k, new E.Attribute(new Float32Array(a), s)); A('position', pos, 3); A('uv', uv, 2); A('at', at, 3); A('size', sz, 3); g.setIndex(ix);
+  const m = new E.Mesh(g, new E.Shader({ uniforms: view.u, transparent: true, depthWrite: false, side: E.bothSides, vertexShader: `attribute vec3 at,size;varying vec2 q;varying vec3 P;varying float K,S;void main(){q=uv;S=floor(size.z/10.);K=size.z-S*10.;vec2 e=normalize(cameraPosition.xz-at.xz);P=at+vec3(e.y,0.,-e.x)*position.x*size.x*(1.25-.5*position.y)+vec3(position.z*position.y*size.y,position.y*size.y,-.25*position.y*size.y);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+    fragmentShader: `${E.common}${NOISE}varying vec2 q;varying vec3 P;varying float K,S;void main(){float d=length(P-cameraPosition),x=abs(q.x-.5)*2.;float ray=.35+.65*vn(vec2(q.x*7.+S*3.,clock*.06+S)),dust=.72+.5*fbm(vec2(q.x*3.+S,q.y*5.-clock*.05));float a=pow(1.-x,1.4)*ray*dust*smoothstep(0.,.22,q.y)*smoothstep(1.,.62,q.y)*smoothstep(1.2,5.,d)*K*(1.-gloom.w);if(a<.003)discard;gl_FragColor=vec4(vec3(.42,.66,.98),a);}` }));
+  m.layers.set(1); m.frustumCulled = false; m.renderOrder = 38; view.scene.add(m); return m;
+}
+// The dark inside a hole: a soft black sheet that can be lifted.
+export function makeBlack(E, view, [x, y, z], w, h) {
+  const g = new E.Geometry(); g.setAttribute('position', new E.Attribute(new Float32Array([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = { value: 1 };
+  const m = new E.Mesh(g, new E.Shader({ uniforms: { a }, transparent: true, depthWrite: true, side: E.bothSides, vertexShader: 'varying vec3 P;void main(){vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'uniform float a;varying vec3 P;void main(){float d=length(P-cameraPosition);gl_FragColor=vec4(mix(vec3(.0012,.0025,.005),vec3(.034,.066,.118),1.-exp(-.052*max(0.,d-3.))),a);}' })); m.position.set(x, y, z); m.scale.set(w, h, 1); m.layers.set(1); m.renderOrder = 30; view.scene.add(m); m.dark = a; return m;
+}

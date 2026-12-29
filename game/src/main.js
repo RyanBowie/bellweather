@@ -4,9 +4,10 @@ import { Sound } from './audio.js';
 import { UI } from './ui.js';
 import { route } from './route.js';
 import { canal } from './chapters/sleeping-canal.js';
+import { woods } from './chapters/whispering-woods.js';
 import { lane } from './chapters/firefly-lane.js';
 import { market } from './chapters/lantern-market.js';
-const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }, { ...canal, art: 'F3-00' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
+const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }, { ...canal, art: 'F3-00' }, { ...woods, art: 'C4-title' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
 const $ = id => document.getElementById(id), KEY = 'bellweather.story.1', Q = new URLSearchParams(location.search), dev = Q.has('dev');
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private browsing */ }
 const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z }), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turnTo = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
@@ -66,7 +67,7 @@ class Game {
     const a = this.control ? this.axis() : 0, want = a * (a < 0 ? 1.1 : 1.72) * (this.ch.pace || 1); this.speed = this.control ? ease(this.speed, want, 7, dt) : 0;
     if (this.control) { this.s = Math.max(this.low, Math.min(this.cap, this.s + this.speed * dt)); if (this.s >= this.cap && this.speed > 0) this.speed = 0; this.u = ease(this.u, .12 * Math.sin(this.s * .3) * Math.min(1, this.s / 5), .9 * Math.min(1, Math.abs(this.speed)), dt); this.yaw = ease(this.yaw, 0, 4, dt); }
     // Bramble follows the path; the engine still moves every leg, plants his paws and shakes his fur.
-    this.ch.before?.(t, dt, this.s, this); const p = this.ch.place(this.s, this.u), dx = p.x - (this.px ?? p.x), dz = p.z - (this.pz ?? p.z), ride = this.ch.ride?.(this.s, this.ps ?? this.s) || 0, d = Math.min(.2, Math.max(0, Math.hypot(dx, dz) - Math.abs(ride))) * (ride ? 1.5 : 1), back = this.speed < -.05; this.px = p.x; this.pz = p.z; this.ps = this.s; const up = this.ch.floor?.(this.s) || 0; h.pos.set(p.x, up, p.z); h.yaw = Math.PI + p.a + this.yaw; h.v.set(dx / dt, 0, dz / dt); h.speed = ease(h.speed, d / dt, 11, dt); h.grounded = true; h.rest = !!this.lying; const st = h.stride; h.stride += (back ? -1 : 1) * d / .92; if (Math.floor(h.stride * 4) !== Math.floor(st * 4) && d / dt > .2) this.sound.step_(.8);
+    this.ch.before?.(t, dt, this.s, this); const p = this.ch.place(this.s, this.u), dx = p.x - (this.px ?? p.x), dz = p.z - (this.pz ?? p.z), ride = this.ch.ride?.(this.s, this.ps ?? this.s) || 0, d = Math.min(.2, Math.max(0, Math.hypot(dx, dz) - Math.abs(ride))) * (ride ? 1.5 : 1), back = this.speed < -.05; this.px = p.x; this.pz = p.z; this.ps = this.s; const up = this.ch.floor?.(this.s) || 0; h.pos.set(p.x, up, p.z); if (this.ch.slopes) h.slant = -Math.atan((this.ch.floor(this.s + .22) - this.ch.floor(this.s - .22)) / .44) * Math.cos(this.yaw); else h.slant = 0; h.yaw = Math.PI + p.a + this.yaw; h.v.set(dx / dt, 0, dz / dt); h.speed = ease(h.speed, d / dt, 11, dt); h.grounded = true; h.rest = !!this.lying; const st = h.stride; h.stride += (back ? -1 : 1) * d / .92; if (Math.floor(h.stride * 4) !== Math.floor(st * 4) && d / dt > .2) this.sound.step_(.8);
     this.idle = this.control && d / dt < .05 ? this.idle + dt : 0; this.joy = Math.max(0, (this.joy || 0) - dt / 1.1);
     this.swim(t, dt);
     // Between scenes he watches Pip.
@@ -91,7 +92,7 @@ class Game {
     let eye, look, fov = 50, k = 3.4; const P = (s, u, y) => xyz(this.ch.place(s, u, y)), O = this.ch.place(0), line = (s, u, y) => ({ x: O.x + u, y, z: O.z - s });
     if (this.shot) { const f = this.last_ = this.shot(); const at = f.straight ? line : P; eye = at(...f.eye); look = at(...f.look); fov = f.fov; k = 2.3; if (this.cam.aspect < 1) fov = Math.min(78, fov * (1.12 / Math.sqrt(this.cam.aspect))); } else {
       if (this.lookHeld > 0) this.lookHeld -= dt * (this.speed > .2 ? 1 : .15); else { this.look.x = ease(this.look.x, 0, 1.6, dt); this.look.y = ease(this.look.y, 0, 1.6, dt); }
-      const c = P(this.s, this.u * .4, 0), h = this.ch.place(this.s - .8).a * .4 + this.ch.place(this.s + 2.4).a * .6 + this.look.x, fx = -Math.sin(h), fz = -Math.cos(h), back = this.cam.aspect < .8 ? 3.1 : 2.75; const up = this.ch.floor?.(this.s) || 0; eye = v3(c.x - fx * back, up + 1.28 + (this.ch.lift?.(this.s) || 0) + this.look.y * 2, c.z - fz * back); look = v3(c.x + fx * 2.6, .74 - this.look.y * 1.5, c.z + fz * 2.6); if (this.cam.aspect < .8) fov = 62;
+      const c = P(this.s, this.u * .4, 0), h = this.ch.place(this.s - .8).a * .4 + this.ch.place(this.s + 2.4).a * .6 + this.look.x, fx = -Math.sin(h), fz = -Math.cos(h), back = this.cam.aspect < .8 ? 3.1 : 2.75; const up = this.ch.floor?.(this.s) || 0; eye = v3(c.x - fx * back, up + 1.28 + (this.ch.lift?.(this.s) || 0) + this.look.y * 2, c.z - fz * back); look = v3(c.x + fx * 2.6, .74 + (this.ch.gaze?.(this.s) || 0) - this.look.y * 1.5, c.z + fz * 2.6); if (this.cam.aspect < .8) fov = 62;
       // Stay between the housefronts.
       const n = this.ch.place(this.s), rx = Math.cos(n.a), rz = -Math.sin(n.a), o = P(this.s), side = (eye.x - o.x) * rx + (eye.z - o.z) * rz, m = Math.max(-1.35, Math.min(1.35, side)) - side; eye.x += rx * m; eye.z += rz * m;
     }
