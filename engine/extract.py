@@ -27,10 +27,10 @@ b = code.index('requestAnimationFrame(()=>I6().catch(mu));')
 code = code[:a] + r'''
 window.Bellweather = {
   Shapes: Ye, Group: wn, Fish: Po, fishShape: t6, Shader: ge, fishVertex: e6, fishFragment: n6, bothSides: sn, sparks: p6, vec: nt, Hero: Bo, Cat: Bh,
-  Geometry: gn, Attribute: an, Mesh: Be, Many: to, Per: us,
+  Geometry: gn, Attribute: an, Mesh: Be, Many: to, Per: us, Pictures: Pa,
   // The original building kit, for new maps. Each takes a pen first; positions are metres.
   kit: { textures: Gt, prints: dt, seed: Zo, rand: pt, pick: tn, shade: Kt, lantern: ln, pot: fi, tree: hi, crate: hn, barrel: lo, house: cb, bush: Gn, bicycle: U0, bridge: Dp, ground: bi, steps: Ka,
-    table: ec, bowl: Rh, parasol: L0, fruitCart: $0, basket: D8, fruit: xp, fishCrates: X8, cloth: Ho, flag: jr, window: ei, cushion: pp, rope: Un, steam: mp, shrineGate: w0, archBridge: U1, teddyFish: u6, stake: Nr, vending: G0, plant: I0, blossom: is, maple: Wi, reeds: Gn,
+    table: ec, bowl: Rh, parasol: L0, fruitCart: $0, basket: D8, fruit: xp, fishCrates: X8, cloth: Ho, flag: jr, window: ei, cushion: pp, rope: Un, steam: mp, shrineGate: w0, archBridge: U1, teddyFish: u6, stake: Nr, vending: G0, plant: I0, blossom: is, ember: ho, maple: Wi, reeds: Gn,
     // Stanley's own seat, and where he lies on it.
     divan(pen, x, y, z, yaw) { const m = new we().makeRotationY(Ri.yaw).setPosition(Ri.x, Ri.y, Ri.z).invert(); const p = pen.at(x, y, z, yaw); zp(new Ye(p.world, p.matrix.clone().multiply(m), p.batches, p.batch)); const s = nt(.121, .398, -.064).applyMatrix4(p.matrix); return { x: s.x, y: s.y, z: s.z, yaw: yaw - 1.02 }; } },
   common: io,

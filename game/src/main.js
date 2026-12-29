@@ -6,8 +6,9 @@ import { route } from './route.js';
 import { canal } from './chapters/sleeping-canal.js';
 import { woods } from './chapters/whispering-woods.js';
 import { lane } from './chapters/firefly-lane.js';
+import { bathhouse } from './chapters/mountain-bathhouse.js';
 import { market } from './chapters/lantern-market.js';
-const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }, { ...canal, art: 'F3-00' }, { ...woods, art: 'C4-title' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
+const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }, { ...canal, art: 'F3-00' }, { ...woods, art: 'C4-title' }, { ...bathhouse, art: 'C5-title' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
 const $ = id => document.getElementById(id), KEY = 'bellweather.story.1', Q = new URLSearchParams(location.search), dev = Q.has('dev');
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private browsing */ }
 const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z }), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turnTo = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
@@ -60,7 +61,7 @@ class Game {
   // Other cats: a pose to ease into, and a walk across the street.
   pose(goal) { return { yaw: 0, pitch: 0, dip: 0, blink: 0, tilt: 0, curl: 0, goal: { yaw: 0, pitch: 0, dip: 0, ...goal } }; }
   lead_(c, goal) { c.lead ||= this.pose({}); Object.assign(c.lead.goal, goal); }
-  stroll(c, points, pace, yaw) { const R = route(points), P = c.actor; c.lead = null; P.rest = false; let last = 0, first = true; const step = d => { const q = R.at(d), a = this.ch.place(q.s, q.u), b = this.ch.place(q.s + q.ds, q.u + q.du); P.pos.set(a.x, 0, a.z); const to = d >= R.length ? yaw : Math.atan2(b.x - a.x, b.z - a.z); P.yaw = first ? to : turnTo(P.yaw, to, d >= R.length ? 4 : 14, this.dt); first = false; }; return this.tween(R.length / pace, k => { const d = k * R.length; step(d); P.v.set(0, 0, 0); P.speed = k < 1 ? pace : 0; P.stride += (d - last) / .92; last = d; }).then(() => this.tween(1.2, () => { P.speed = 0; step(R.length); })); }
+  stroll(c, points, pace, yaw) { const R = route(points), P = c.actor; c.lead = null; P.rest = false; P.support = null; /* or his paws stay where he was standing */ let last = 0, first = true; const step = d => { const q = R.at(d), a = this.ch.place(q.s, q.u), b = this.ch.place(q.s + q.ds, q.u + q.du); P.pos.set(a.x, this.ch.floor?.(q.s) || 0, a.z); const to = d >= R.length ? yaw : Math.atan2(b.x - a.x, b.z - a.z); P.yaw = first ? to : turnTo(P.yaw, to, d >= R.length ? 4 : 14, this.dt); first = false; }; return this.tween(R.length / pace, k => { const d = k * R.length; step(d); P.v.set(0, 0, 0); P.speed = k < 1 ? pace : 0; P.stride += (d - last) / .92; last = d; }).then(() => this.tween(1.2, () => { P.speed = 0; step(R.length); })); }
   go(from) { this.s = this.ch.spawn[from - this.ch.first]; this.running = true; $('title').hidden = true; $('open').hidden = false; this.sound.start(); this.at = from; this.u = 0; this.filming = false; if (from) { $('black').style.opacity = 0; Object.assign(this.pip.pos, xyz(this.ch.place(this.s + 1.9, .2, 1))); } this.cut = true; this.ch.story(Object.assign(this, { act: this.act.bind(this) }), from).catch(e => { console.error(e); throw e; }); $('view').focus(); }
   update(dt) {
     this.dt = dt; this.t += dt; const t = this.t, h = this.hero, B = this.B, now = this.waits; this.waits = []; for (const w of now) { if (w.step ? w.step() : w.f ? w.f() : t >= w.at) w.r(); else this.waits.push(w); }
@@ -71,7 +72,7 @@ class Game {
     this.idle = this.control && d / dt < .05 ? this.idle + dt : 0; this.joy = Math.max(0, (this.joy || 0) - dt / 1.1);
     this.swim(t, dt);
     // Between scenes he watches Pip.
-    if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip', 'tilt', 'rise', 'sit']) L[k] = ease(L[k] || 0, (q[k] || 0) + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); // Front paws can be placed on their own: out is how far forward, up is how high.
+    if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip', 'tilt', 'rise', 'sit', 'curl', 'sleep']) L[k] = ease(L[k] || 0, (q[k] || 0) + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); // Front paws can be placed on their own: out is how far forward, up is how high.
       L.reach ||= [0, 0, 0, 0]; L.paws ||= [0, 0, 0, 0]; for (const i of [0, 1]) { L.reach[i] = ease(L.reach[i], q.out?.[i] || 0, 6, dt); L.paws[i] = ease(L.paws[i], q.up?.[i] || 0, 6, dt); } L.blink = q.blink || (Math.sin(t * 1.31) > .995 ? 1 : 0); if (!G && Math.abs(L.yaw) < .04 && L.dip < .03) this.lead = null; }
     this.camera(dt);
     const v = this.view, U = v.u; B.life.advance(t, dt); B.cat.update(t, dt, false, false, this.lead || undefined); this.others(t, dt); U.catAt.value.copy(h.pos); U.catAngle.value = h.yaw; U.chase.value = this.shot ? 0 : 1; U.peek.value = 0; v.brush([{ actor: h }], dt); this.ch.update(t, dt, this.s, this); this.pip.update(t, dt); this.fx.flush(); B.life.update(t, dt, false, undefined); this.ui.update(dt);

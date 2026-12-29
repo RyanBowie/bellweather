@@ -209,3 +209,17 @@ void main(){""")
     # On the canal the mist thins over the water, so the banks can see themselves in it.
     patch('m*.46);', 'm*mix(.46,.15,anime));')
     patch('float f=mix(mix(.152,.60,calm)', 'float f=mix(mix(.152,mix(.60,.74,anime),calm)')
+
+    # Hot springs: steam that takes the lamplight, milky water, and a clear sky over it all.
+    patch('uniform float mist,calm,wild,anime;uniform vec4 gloom,pond;', 'uniform float mist,calm,wild,anime,warm;uniform vec4 gloom,pond;')
+    patch('soak:ae(0),anime:', 'soak:ae(0),warm:ae(0),anime:')
+    patch('  c=mix(c,air,m*(1.-.5*smoothstep(.55,2.4,max(c.r,c.g))));', '  if(warm>0.)air=mix(mix(vec3(.075,.085,.150),vec3(.40,.27,.19),.55*low),vec3(.45,.72,.86),1.-festival);\n  c=mix(c,air,m*(1.-.5*smoothstep(.55,2.4,max(c.r,c.g))));')
+    patch('uniform float clock,festival,rain,blueHour,mist,wild,anime;', 'uniform float clock,festival,rain,blueHour,mist,wild,anime,warm;')
+    patch('exp(-max(0.,dir.y)*1.15)*(1.-wild));', 'exp(-max(0.,dir.y)*1.15)*(1.-wild)*(1.-warm));')
+    patch('  deep=mix(deep,vec3(.006,.060,.062),calm*.85);', '  deep=mix(deep,vec3(.006,.060,.062),calm*.85);if(warm>0.)deep=mix(vec3(.040,.150,.150),vec3(.16,.50,.48),1.-festival)*(.7+.5*w0.r)+lamps(radiance(w+vec3(0.,.3,0.)))*vec3(.10,.13,.10);')
+    patch('m*mix(.46,.15,anime));', 'm*mix(.46,.15,anime)*(1.-warm));')
+
+    # Where it's warm, lamplight wins: less blue in the shade, and gold in the air.
+    patch('  if(anime>0.)hemi*=mix(vec3(1.),mix(vec3(1.7,1.9,2.0),vec3(1.45,1.60,1.85),festival),1.-gloom.w);', '  if(anime>0.)hemi*=mix(vec3(1.),mix(vec3(1.7,1.9,2.0),mix(vec3(1.45,1.60,1.85),vec3(1.55,1.22,1.12),warm),festival),1.-gloom.w);')
+    patch('  vec3 scatter=vec3(0.);\n  if(plant){', '  if(warm>0.)lamplight*=mix(1.,1.75,festival);\n  vec3 scatter=vec3(0.);\n  if(plant){')
+    patch('veil=mix(veil,veil*1.5+vec3(.05,.06,.10),pow(facing,3.));', 'veil=mix(veil,veil*1.5+vec3(.05,.06,.10),pow(facing,3.));if(warm>0.){veil=mix(vec3(.24,.135,.10),vec3(.10,.125,.28),smoothstep(12.,40.,dist));far*=.72;}')
