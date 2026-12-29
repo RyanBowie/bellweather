@@ -223,3 +223,20 @@ void main(){""")
     patch('  if(anime>0.)hemi*=mix(vec3(1.),mix(vec3(1.7,1.9,2.0),vec3(1.45,1.60,1.85),festival),1.-gloom.w);', '  if(anime>0.)hemi*=mix(vec3(1.),mix(vec3(1.7,1.9,2.0),mix(vec3(1.45,1.60,1.85),vec3(1.55,1.22,1.12),warm),festival),1.-gloom.w);')
     patch('  vec3 scatter=vec3(0.);\n  if(plant){', '  if(warm>0.)lamplight*=mix(1.,1.75,festival);\n  vec3 scatter=vec3(0.);\n  if(plant){')
     patch('veil=mix(veil,veil*1.5+vec3(.05,.06,.10),pow(facing,3.));', 'veil=mix(veil,veil*1.5+vec3(.05,.06,.10),pow(facing,3.));if(warm>0.){veil=mix(vec3(.24,.135,.10),vec3(.10,.125,.28),smoothstep(12.,40.,dist));far*=.72;}')
+    # High country: a white-out that closes in, a dawn that warms everything, and dusk drawn down over the picture.
+    patch('uniform float mist,calm,wild,anime,warm;uniform vec4 gloom,pond;', 'uniform float mist,calm,wild,anime,warm,white,dawn;uniform vec4 gloom,pond;')
+    patch('soak:ae(0),warm:ae(0),', 'soak:ae(0),warm:ae(0),white:ae(0),dawn:ae(0),')
+    patch('if(anime>0.&&festival<.01&&rain<=0.)return mix(c,vec3(.30,.72,.98),1.-exp(-.0075*max(0.,dist-9.)));', """if(anime>0.&&festival<.01&&rain<=0.){
+    c=mix(c,mix(vec3(.30,.72,.98),vec3(1.02,.74,.76),dawn),1.-exp(-.0075*max(0.,dist-9.)));
+    return white>0.?mix(c,mix(mix(vec3(.70,.79,.94),vec3(.40,.49,.67),smoothstep(.02,.15,white)),vec3(1.02,.80,.78),dawn),1.-exp(-white*max(0.,dist-3.2))):c;
+  }""")
+    patch('gold=mix(vec3(1.85,1.70,1.42),gold,festival);', 'gold=mix(mix(vec3(1.85,1.70,1.42),vec3(2.15,1.42,1.05),dawn),gold,festival);')
+    patch('mist,wild,anime,warm;', 'mist,wild,anime,warm,white,dawn;')
+    patch('c+=vec3(1.2,1.1,.8)*exp(-d*7.)*.5;c=cumulus(dir,c,d);}', """if(dawn>0.)c=mix(c,mix(vec3(1.42,.86,.66),mix(vec3(.86,.58,.82),vec3(.16,.32,.78),smoothstep(.10,.55,y)),smoothstep(0.,.20,y)),dawn);c+=vec3(1.2,1.1,.8)*exp(-d*7.)*.5;c=cumulus(dir,c,d);
+    if(white>0.)c=mix(c,mix(mix(vec3(.70,.79,.94),vec3(.40,.49,.67),smoothstep(.02,.15,white)),vec3(1.02,.80,.78),dawn),clamp(white*9.,0.,1.)*mix(1.,.72,smoothstep(.1,.9,y)));}""")
+    patch('else if(festival<.5)c=mix(mix(vec3(.30,.36,.80),vec3(.72,.66,1.02),up),vec3(1.75,1.52,1.68),crest)*1.15;', 'else if(festival<.5){c=mix(mix(vec3(.30,.36,.80),vec3(.72,.66,1.02),up),vec3(1.75,1.52,1.68),crest)*1.15;c=mix(c,mix(mix(vec3(.44,.34,.66),vec3(.92,.56,.70),up),vec3(1.85,1.18,.88),crest),dawn);}')
+    patch('shafts:ae(1),', 'shafts:ae(1),dusk:ae(0),')
+    patch('uniform float blueHour,wide,gouache,anime,shafts;', 'uniform float blueHour,wide,gouache,anime,shafts,dusk;')
+    patch('  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival));', '  if(dusk>0.){float g=smoothstep(.02,.30,c.r-c.b);c*=mix(vec3(1.),mix(vec3(.016,.026,.060),vec3(1.15,.95,.70),g),dusk);}\n  c+=light.rgb*(.18+.115*rain+.22*anime*mix(.25,1.,festival))*(1.-dusk);')
+    # The scarf comes off, once.
+    patch('return{root:r,hairs:f,', 'return{root:r,collar:q?.collar,hairs:f,')

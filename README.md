@@ -17,7 +17,7 @@ The wind has stopped, and Pip has fallen out of the sky. Walk him home as Brambl
 | 3. Sleeping Canal | Still teal water in the mist, by boat | Playable |
 | 4. Whispering Woods | Moonlit forest, a waterfall and a row of stone cats | Playable |
 | 5. Mountain Bathhouse | Steam, cedar and gold light | Playable |
-| 6. Silent Peaks | Deep snow | Next |
+| 6. Silent Peaks | Deep snow, a white-out, dawn above the clouds | Playable |
 | 7. Shrine Above the Clouds | Dawn above a sea of cloud | Written |
 
 ## Controls

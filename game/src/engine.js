@@ -34,8 +34,8 @@ export function props(E, view) {
 // The original skyfish, made young: orange back, cream belly, big eyes and no whiskers yet.
 export function skyfish(E, view, count, paper = false) {
   const swap = (text, a, b) => { if (!text.includes(a)) throw new Error('The skyfish has changed'); return text.replace(a, b); };
-  const shape = swap(E.fishVertex, 'vec3 q=position;', 'vec3 q=position;rest=position;if(surface.x>2.5&&surface.x<3.5){vec3 e=vec3(.67,.10,.262*sign(position.z));if(length(position-e)<.15)q=e+(position-e)*vec3(1.42,1.42,1.15);}').replace('varying float part;', 'varying float part;varying vec3 rest;');
-  const colour = swap(swap(E.fishFragment, 'varying float part;', 'varying float part;varying vec3 rest;'), 'gl_FragColor=vec4(haze(c*1.063,p),1.);', `if(part>3.5&&part<4.5)discard;
+  const shape = swap(E.fishVertex, 'vec3 q=position;', 'vec3 q=position;rest=position;if(surface.x>2.5&&surface.x<3.5){vec3 e=vec3(.67,.10,.262*sign(position.z));if(length(position-e)<.15)q=e+(position-e)*vec3(1.42,1.42,1.15);}if(snug>0.){vec3 h=q;h.x=h.x<0.?h.x*.30:h.x;float l=length(h.yz);h.yz*=min(1.,mix(.58,.72,smoothstep(-.1,.4,h.x))/max(l,.001));h.yz*=mix(.62,1.,smoothstep(-.3,.25,h.x));q=mix(q,h,snug);}').replace('varying float part;', 'varying float part;varying vec3 rest;uniform float snug;');
+  const colour = swap(swap(E.fishFragment, 'varying float part;', 'varying float part;varying vec3 rest;uniform float ail;'), 'gl_FragColor=vec4(haze(c*1.063,p),1.);', `if(part>3.5&&part<4.5)discard;
   float shade=dot(c,vec3(.3,.5,.2)),edge=pow(1.-abs(dot(normalize(N),eye)),2.);vec2 look=(rest.xy-vec2(.675,.102))/.115;
   if(part>2.5&&part<3.5&&rest.x<.86){
     float r=length(look);c=mix(vec3(.030,.014,.018),vec3(.22,.075,.02),smoothstep(.25,.72,r)*step(look.y,.1));c=mix(c,vec3(1.,.60,.24),smoothstep(.80,.88,r));
@@ -52,13 +52,15 @@ export function skyfish(E, view, count, paper = false) {
     vec3 k=mix(vec3(1.,.46,.13),mix(vec3(1.,.20,.012),vec3(.80,.10,.008),step(.13,h)),step(-.12,h));k=mix(k,vec3(1.,.62,.20),step(.75,up)*step(part,1.5));if(part>1.5)k=mix(vec3(.92,.15,.01),vec3(1.,.42,.08),step(.45+.12*rag,st.y));
     c=k*(.98+.16*step(0.,rag))+k*step(.72,edge)*.35;
   }
+  // As his light goes: gold, then pale, then grey.
+  if(ail>0.){float l=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(1.02,.86,.50)*(l*.75+.22),min(1.,ail*2.));c=mix(c,vec3(.50,.55,.66)*(l*.62+.10),max(0.,ail*2.-1.));}
   gl_FragColor=vec4(haze(c,p),1.);`);
-  const mesh = new E.Fish(E.fishShape(false), new E.Shader({ uniforms: paper ? { ...view.u, clock: { value: 0 } } : view.u, vertexShader: shape, fragmentShader: paper ? swap(colour, 'gl_FragColor=', 'c=(part>2.5?vec3(.05,.025,.02):mix(vec3(1.,.25,.018),vec3(1.,.50,.10),smoothstep(-.3,.2,rest.y))*(.55+.95*abs(dot(normalize(N),normalize(vec3(.4,.7,.3)))))*(.86+.2*step(.5,fract(rest.x*3.1+rest.y*2.))));gl_FragColor=') : colour, side: E.bothSides }), count); mesh.layers.set(1); mesh.frustumCulled = false; view.scene.add(mesh); return mesh;
+  const mesh = new E.Fish(E.fishShape(false), new E.Shader({ uniforms: { ...view.u, ...(paper ? { clock: { value: 0 } } : {}), ail: { value: 0 }, snug: { value: 0 } }, vertexShader: shape, fragmentShader: paper ? swap(colour, 'gl_FragColor=', 'c=(part>2.5?vec3(.05,.025,.02):mix(vec3(1.,.25,.018),vec3(1.,.50,.10),smoothstep(-.3,.2,rest.y))*(.55+.95*abs(dot(normalize(N),normalize(vec3(.4,.7,.3)))))*(.86+.2*step(.5,fract(rest.x*3.1+rest.y*2.))));gl_FragColor=') : colour, side: E.bothSides }), count); mesh.layers.set(1); mesh.frustumCulled = false; view.scene.add(mesh); return mesh;
 }
 export function makePip(E, view, fx) {
-  const mesh = skyfish(E, view, 1), body = new E.Group(), P = { mesh, pos: body.position, yaw: Math.PI, pitch: 0, roll: 0, light: 1, sparkle: 1, visible: true, last: null, carry: 0, dust: [] };
+  const mesh = skyfish(E, view, 1), body = new E.Group(), P = { mesh, pos: body.position, yaw: Math.PI, pitch: 0, roll: 0, light: 1, ail: 0, snug: 0, sparkle: 1, visible: true, last: null, carry: 0, dust: [] };
   P.update = (t, dt) => {
-    mesh.visible = P.visible; const p = body.position, v = P.last ? Math.hypot(p.x - P.last.x, p.y - P.last.y, p.z - P.last.z) / Math.max(dt, .001) : 0; P.last = p.clone();
+    mesh.visible = P.visible; mesh.material.uniforms.ail.value = P.ail; mesh.material.uniforms.snug.value = P.snug; const p = body.position, v = P.last ? Math.hypot(p.x - P.last.x, p.y - P.last.y, p.z - P.last.z) / Math.max(dt, .001) : 0; P.last = p.clone();
     // The skyfish model faces +x; baby Pip is shorter and rounder than his family.
     body.rotation.set(0, P.yaw - Math.PI / 2, P.pitch + .06 * Math.sin(t * 2.4), 'YXZ'); body.rotation.x = P.roll + .05 * Math.sin(t * 1.9); body.scale.set(.150, .176, .182); const y = p.y; p.y += .014 * Math.sin(t * 2.7); body.updateMatrix(); p.y = y; mesh.setMatrixAt(0, body.matrix); mesh.instanceMatrix.needsUpdate = true;
     if (!P.visible) return; const { x, z } = p; fx.dot(x, p.y, z, 1.0, 0xff8a24, .045 * P.light, 0); fx.dot(x, P.ground ?? .03, z, 1.0, 0xff8f2e, (P.pool ?? .12) * P.light * Math.max(0, 1 - p.y * .5), 0);
