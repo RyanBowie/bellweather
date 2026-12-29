@@ -1,19 +1,22 @@
-import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, LOBES, GRASS, WATER, Z0, END } from './whispering-woods-map.js';
+import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, ROCKS, BUSHES, CLUSTERS, TREE_AT, pond, LOBES, GRASS, WATER, Z0, END } from './whispering-woods-map.js';
 import { makeGrass, makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
 import { SIT } from '../pose.js';
 import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
 // Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
-const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
+const pipJoy = g => { if (g.free) g.pip.sparkle = 2.4; }, smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
 export function place(s, u = 0, y = 0) { const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
 export const woods = {
   title: 'Whispering Woods', slopes: true, first: SCENE, end: END, place, spawn: [0, STOP, END], weather: 'night', boats, song: 'woods', reflect: true, quiet: 'dark', pace: .9, map: E => buildWoods(E),
-  floor: s => pathY(s), gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
+  // How far he may wander: wide in the wood, close at the pool's stones and the fallen tree, wide again in the clearing.
+  roam: { solid: [], ground: (x, z) => Math.max(height(x, z), WATER), width: s => { const w = .5 + 4.3 * smooth(s, -.5, 2.5) * (1 - smooth(s, 29.6, 31.8)) + 3.4 * smooth(s, 37, 40.5) * (1 - smooth(s, 44.4, 45.4)); return [-w, w]; }, wet: (s, u) => { const p = place(s, u); return Math.abs(u) > .55 && pond(p.x, p.z) > .45; } },
+  floor: (s, u = 0) => { const a = Math.abs(u); if (a < .45) return pathY(s); const p = place(s, u); return pathY(s) + (Math.max(height(p.x, p.z), WATER) - pathY(s)) * smooth(a, .45, .95); }, gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; view.scene.traverse(o => { if (['Outer islands', 'The north ravine', 'Floating market', 'Outer shore'].includes(o.name)) o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view);
     // Hardly any of the gold got through the leaves.
     this.trail = makeTrail(E, view, { place, from: -3, to: END + 5, per: 30, wide: .7, layers: [5], show: s => .16 + .42 * Math.pow(Math.max(0, Math.sin(s * .74)), 5) + .5 * smooth(s, 42, 47), ground: (x, z, s, u) => Math.abs(u) < .42 ? pathY(s) + .008 : Math.max(height(x, z), WATER) + .012 });
+    this.roam.solid = [...TREE_AT.map(([x, z, r]) => [x, z, r * 1.7 + .22]), ...ROCKS.map(([x, z, k]) => [x, z, k * .92 + .18]), ...BUSHES.map(([x, z, k]) => [x, z, k * 1.25 + .16, 1])]; this.songs = [...CLUSTERS, ...EYES.map(e => [e.x, e.z, e.k * .8])].map(([x, z, k], i) => ({ x, z, k, y: height(x, z), n: [0, 3, 5, 7, 10, 12, 15][i % 7], lit: 0 }));
     this.grass = makeGrass(E, view, GRASS); makeLeaves(E, view, LOBES);
     // The falls: a wide sheet over a narrower, quicker one, and what runs down either side.
     const F = FALL, drop = (off, w, b0, b1) => (u, v) => cliff(off + (u - .5) * w * (1 + .30 * v), F.top - 1.0 + .08 * Math.sin(u * 9) * (1 - v) - (F.top - 1.0 - WATER) * v * v * .35 - (F.top - 1.0 - WATER) * v * .65, b0 + (b1 - b0) * Math.sqrt(v) + .05 * Math.sin(u * 11 + v * 3));
@@ -31,6 +34,8 @@ export const woods = {
     this.grass.update(g.eye);
     // Eyes, watching. They blink out as you come near enough to see what they are.
     const L = 1 - this.dark; for (const e of EYES) { const d = Math.hypot(e.x - g.eye.x, e.z - g.eye.z), b = Math.sin(t * .9 + e.x * 7) > .965 ? .1 : 1, a = smooth(d, 3, 9) * b * L; for (const q of [-.12, .12]) fx.dot(e.x + q * e.k, e.y, e.z + .04, .34 * e.k, 0x54ecd2, .16 * L + .22 * a, 0); }
+    // Come close to a patch of mushrooms and it lights up and gives one note. Each patch has its own.
+    if (g.roams) for (const m of this.songs) { const d = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (d < .95 && !m.on && g.control) { m.on = true; m.lit = 1; m.at = t; g.sound.tone(392 * 2 ** (m.n / 12), { a: .01, d: 2.4, g: .040, wet: 1.8 }); g.sound.tone(784 * 2 ** (m.n / 12), { t: .05, a: .01, d: 1.6, g: .014, wet: 1.8 }); pipJoy(g); } if (d > 2.2) m.on = false; m.lit = Math.max(m.on ? .45 : 0, m.lit - dt * .5); if (m.lit > .01) { fx.dot(m.x, m.y + .22, m.z, .9 * m.k + .3, 0x54ecd2, .42 * m.lit, 0); const a = t - m.at; if (a < 2.6) for (let i = 0; i < 12; i++) { const w = i * 2.4, r = .12 + .30 * a * (.6 + i % 3 * .3); fx.dot(m.x + Math.cos(w + a) * r, m.y + .15 + a * (.35 + i % 4 * .10), m.z + Math.sin(w + a) * r, .024, i % 2 ? 0x9ffbe6 : 0xffe2a0, 1.3 * (1 - a / 2.6), 0); } } }
     for (const q of this.spores) { const z = g.eye.z - ((q.z + t * .05) % 14) - .5, x = g.eye.x + q.x + .5 * Math.sin(t * .23 + q.p), y = pathY(s) + .15 + ((q.y + t * .035) % 2.6); fx.dot(x, y, z, q.r, q.p % 3 < 1 ? 0xbfe4ff : 0x6fe8d4, (.35 + .3 * Math.sin(t * 1.3 + q.p)) * L, 0); }
     // Leaves come down now and then, and some land on the pool.
     for (const q of this.leaves) { q.t += dt; if (q.t > 11 || !q.y) { q.t = 0; q.x = pathX(s + 4) + (Math.random() - .5) * 6; q.z = Z0 - s - 2 - Math.random() * 7; q.y = 3.4; } const y = q.y - q.t * .5, x = q.x + .4 * Math.sin(t * 1.3 + q.i), G = Math.max(WATER, height(x, q.z)); if (y > G) fx.dot(x, y, q.z, .028, 0x9fc48a, .7 * L, 0); else if (!q.fell && G === WATER && q.t > 1) { this.water.ring(x, q.z, .8, .004); q.fell = true; } if (q.t < .1) q.fell = false; }

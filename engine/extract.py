@@ -159,13 +159,14 @@ patch('vec3 shaft=strand+n*fiber.x;', '''vec3 shaft=strand+n*fiber.x;
     #endif''')
 # Wet fur is darker fur.
 patch('  albedo=pigment.rgb;', '  albedo=pigment.rgb;albedo*=mix(vec3(1.),vec3(.80,.76,.80),drench*step(length(modelMatrix[3].xz-catAt.xz),.5));')
-import realism, painted, anime, pose
+import realism, painted, anime, pose, film_cat
 realism.cats(patch)
 realism.world(patch)
 painted.cats(patch, lambda: code)
 painted.world(patch)
 anime.patches(patch)
 pose.poses(patch)
+film_cat.patches(patch)
 out = root / 'game/public/engine.js'
 out.write_text(code, encoding='utf8')
 print(f'{out.relative_to(root)}  {out.stat().st_size / 2**20:.1f} MB')
