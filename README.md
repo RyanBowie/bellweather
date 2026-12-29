@@ -8,13 +8,13 @@ A walking storybook about a small cat and a lost baby skyfish.
 
 The wind has stopped, and Pip has fallen out of the sky. Walk him home as Bramble: hold **W** and follow the path. There are no quests, scores or timers. Painted story scenes join one chapter to the next, and every chapter has its own map.
 
-**Chapter 1, Firefly Lane, is playable.** The full story is in [docs/SCRIPT.md](docs/SCRIPT.md).
+**Chapters 1 and 2 are playable.** The full story is in [docs/SCRIPT.md](docs/SCRIPT.md).
 
 | Chapter | Map | State |
 | --- | --- | --- |
 | 1. Firefly Lane | Rainy lantern-lit street | Playable |
-| 2. Lantern Market | Crowded, steaming night market | Next |
-| 3. Sleeping Canal | Still teal water, by boat | Written |
+| 2. Lantern Market | Crowded, steaming night market | Playable |
+| 3. Sleeping Canal | Still teal water, by boat | Next |
 | 4. Whispering Woods | Moonlit forest and waterfalls | Written |
 | 5. Mountain Bathhouse | Steam, cedar and gold light | Written |
 | 6. Silent Peaks | Deep snow | Written |
@@ -45,7 +45,7 @@ Then open http://127.0.0.1:5210. `npm run build` writes the finished game to `pl
 - `game/src/chapters/` holds one file per chapter: its map, camera and scenes.
 - `game/src/film.js` plays the painted scenes. `game/src/ui.js` is the dialogue and storybook.
 
-New maps can be built with the original drawing tools: pass a `map` function to `Bellweather.open`.
+New maps are drawn with the original building tools, exported as `Bellweather.kit`. `lantern-market-map.js` is the first one: a `map` function lays out the place, and `people` puts residents in it.
 
 ## Credits and licence
 

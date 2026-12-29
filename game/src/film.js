@@ -17,8 +17,8 @@ export const FILMS = {
     { id: 'F2-02', secs: 6.5, move: M([1.02, 0, 0], [1.12, 0, 1]), lights: [[.51, .44, .035, .3]], wet: 0, music: 1 },
     { id: 'F2-03', secs: 4, move: M([1.08, -1.5, 0], [1.04, 1, 0]), lights: [[.69, .57, .17, .15]], music: 1 },
     { id: 'F2-04', secs: 6.2, move: M([1.02, 0, 0], [1.14, 2, 3]), lights: [[.5, .23, .11, .15]], music: 1, cue: s => setTimeout(() => s.sparkle(), 900) },
-    { id: 'F2-05', secs: 5, move: M([1.08, 0, 1], [1.02, 0, 0]), lights: [[.09, .36, .13, .5], [.2, .38, .1, .4], [.9, .36, .13, .5], [.8, .38, .1, .4]], music: 1, cue: s => [0, 1, 2].forEach(i => s.chime(i, i * .5, .05)) },
-    { id: 'F2-06', secs: 6, move: M([1.1, 0, -1], [1, 0, 0]), lights: [[.57, .65, .09, .15]], music: 1 }] };
+    { id: 'F2-05', secs: 5, move: M([1.08, 0, 1], [1.02, 0, 0]), lights: [[.09, .36, .13, .5], [.2, .38, .1, .4], [.9, .36, .13, .5], [.8, .38, .1, .4]], music: 1, cue: s => [0, 1, 2].forEach(i => s.chime(i, i * .5, .05)) }] };
+// The last bridge painting, F2-06, is the title page of chapter 2.
 export function preload(name) { return Promise.all(FILMS[name].map(s => { const i = new Image(); i.src = `panels/${s.id}.webp`; s.img = i; i.alt = ''; return i.decode().catch(() => {}); })); }
 export async function playFilm(name, { sound, calm, isPaused, onLast }) {
   const box = document.getElementById('film'), skip = document.getElementById('skip'); await preload(name); box.innerHTML = '<canvas></canvas><div id="tale"></div>'; box.className = ''; box.hidden = skip.hidden = false;

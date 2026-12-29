@@ -8,8 +8,8 @@ export function props(E, view) {
   const add = pen => { const o = pen.finish(view.material); o.traverse(c => c.layers.set(1)); view.scene.add(o); return o; };
   return { pen: () => new E.Shapes(), loose, add, group: () => { const g = new E.Group(); view.scene.add(g); return g; } };
 }
-export function makePip(E, view, fx) {
-  // The original skyfish, made young: orange back, cream belly, big eyes and no whiskers yet.
+// The original skyfish, made young: orange back, cream belly, big eyes and no whiskers yet.
+export function skyfish(E, view, count, paper = false) {
   const swap = (text, a, b) => { if (!text.includes(a)) throw new Error('The skyfish has changed'); return text.replace(a, b); };
   const shape = swap(E.fishVertex, 'vec3 q=position;', 'vec3 q=position;rest=position;if(surface.x>2.5&&surface.x<3.5){vec3 e=vec3(.67,.10,.262*sign(position.z));if(length(position-e)<.15)q=e+(position-e)*vec3(1.42,1.42,1.15);}').replace('varying float part;', 'varying float part;varying vec3 rest;');
   const colour = swap(swap(E.fishFragment, 'varying float part;', 'varying float part;varying vec3 rest;'), 'gl_FragColor=vec4(haze(c*1.063,p),1.);', `if(part>3.5&&part<4.5)discard;
@@ -24,8 +24,10 @@ export function makePip(E, view, fx) {
     c=warm*(.72+.52*shade)+vec3(1.,.40,.08)*edge*.5;c+=vec3(1.,.25,.10)*.18*smoothstep(.13,.03,length(rest.xy-vec2(.52,-.07)))*step(part,1.5);
   }
   gl_FragColor=vec4(haze(c,p),1.);`);
-  const mesh = new E.Fish(E.fishShape(false), new E.Shader({ uniforms: view.u, vertexShader: shape, fragmentShader: colour, side: E.bothSides }), 1); mesh.layers.set(1); mesh.frustumCulled = false; view.scene.add(mesh);
-  const body = new E.Group(), P = { pos: body.position, yaw: Math.PI, pitch: 0, roll: 0, light: 1, sparkle: 1, visible: true, last: null, carry: 0, dust: [] };
+  const mesh = new E.Fish(E.fishShape(false), new E.Shader({ uniforms: paper ? { ...view.u, clock: { value: 0 } } : view.u, vertexShader: shape, fragmentShader: paper ? swap(colour, 'gl_FragColor=', 'c=(part>2.5?vec3(.05,.025,.02):mix(vec3(1.,.25,.018),vec3(1.,.50,.10),smoothstep(-.3,.2,rest.y))*(.55+.95*abs(dot(normalize(N),normalize(vec3(.4,.7,.3)))))*(.86+.2*step(.5,fract(rest.x*3.1+rest.y*2.))));gl_FragColor=') : colour, side: E.bothSides }), count); mesh.layers.set(1); mesh.frustumCulled = false; view.scene.add(mesh); return mesh;
+}
+export function makePip(E, view, fx) {
+  const mesh = skyfish(E, view, 1), body = new E.Group(), P = { pos: body.position, yaw: Math.PI, pitch: 0, roll: 0, light: 1, sparkle: 1, visible: true, last: null, carry: 0, dust: [] };
   P.update = (t, dt) => {
     mesh.visible = P.visible; const p = body.position, v = P.last ? Math.hypot(p.x - P.last.x, p.y - P.last.y, p.z - P.last.z) / Math.max(dt, .001) : 0; P.last = p.clone();
     // The skyfish model faces +x; baby Pip is shorter and rounder than his family.
@@ -34,4 +36,17 @@ export function makePip(E, view, fx) {
     P.carry += dt * P.sparkle * (9 + Math.min(70, v * 30)); while (P.carry > 1) { P.carry--; P.dust.push({ x: x + (Math.random() - .5) * .10, y: p.y + (Math.random() - .5) * .1, z: z + (Math.random() - .5) * .1, a: 1, d: .5 + Math.random() * .7 }); }
     P.dust = P.dust.filter(d => { d.a -= dt * d.d; d.y -= dt * .07; if (d.a > 0) fx.dot(d.x, d.y, d.z, .03 + .022 * d.a, 0xffd27a, d.a * .9, 1); return d.a > 0; });
   }; return P;
+}
+
+// A length of ribbon between two points. slack is how much longer it is than the gap.
+export function makeRibbon(E, view) {
+  const n = 44, g = new E.Geometry(), pos = new Float32Array(n * 6), nor = new Float32Array(n * 6), ix = []; for (let i = 0; i < n - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+  g.setAttribute('position', new E.Attribute(pos, 3)); g.setAttribute('normal', new E.Attribute(nor, 3)); g.setIndex(ix);
+  const m = new E.Mesh(g, new E.Shader({ side: E.bothSides, vertexShader: 'varying vec3 N,P;void main(){N=normal;P=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 N,P;void main(){vec3 v=normalize(cameraPosition-P),n=normalize(N);float d=abs(dot(n,v)),s=pow(abs(dot(n,normalize(v+vec3(.2,.9,.1)))),14.);gl_FragColor=vec4(vec3(.80,.27,.022)*(.22+.78*d)+vec3(1.,.62,.22)*s*.7,1.);}' })); m.layers.set(1); m.frustumCulled = false; m.visible = false; view.scene.add(m);
+  const R = { mesh: m, a: null, b: null, length: 3.4, sway: 0 };
+  R.update = t => {
+    m.visible = !!(R.a && R.b); if (!m.visible) return; const a = R.a, b = R.b, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, gap = Math.hypot(dx, dy, dz), slack = Math.max(0, Math.min(R.length, gap * 1.13 + .22) - gap), sag = Math.min(.62 * Math.sqrt(slack * Math.max(gap, .4)), 1.2), h = Math.hypot(dx, dz) || 1, sx = -dz / h, sz = dx / h; let px, py, pz;
+    for (let i = 0; i < n; i++) { const k = i / (n - 1), f = Math.sin(Math.PI * k), w = .075 * Math.sin(t * 1.7 + k * 9) * f * Math.min(1, slack); let x = a.x + dx * k + sx * w, y = a.y + dy * k - sag * f * (1 - .25 * Math.cos(k * 6.28)), z = a.z + dz * k + sz * w; y = Math.max(.02 + .008 * Math.sin(i), y); if (!i) { px = x - dx * .01; py = y; pz = z - dz * .01; } const tw = k * 7 + Math.sin(t * .9) * .4, c = Math.cos(tw) * .016, u = Math.sin(tw) * .016; pos.set([x - sx * c, y - u, z - sz * c, x + sx * c, y + u, z + sz * c], i * 6); const ax = sx * c, ay = u, az = sz * c, bx = x - px, by = y - py, bz = z - pz; let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; nor.set([nx, ny, nz, nx, ny, nz], i * 6); px = x; py = y; pz = z; }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+  }; return R;
 }

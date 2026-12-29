@@ -4,7 +4,7 @@ import { playFilm, preload } from '../film.js';
 const X = 56.5, Z = 22.5, TURNZ = -12.9, R = 1.8, BEND = Z - TURNZ - R, ARC = R * Math.PI / 2, END = BEND + ARC + X - R - 53.2, GATE = 30.4, LAMP = [3.1, -.86];
 export function place(s, u = 0, y = 0) { const a = Math.max(0, Math.min(Math.PI / 2, (s - BEND) / R)), past = Math.max(0, s - BEND - ARC); return { x: X - R * (1 - Math.cos(a)) - past + Math.cos(a) * u, y, z: Z - Math.min(s, BEND) - R * Math.sin(a) - Math.sin(a) * u, a }; }
 export const lane = {
-  end: END, place, spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
+  title: 'Firefly Lane', first: 0, end: END, place, song: 'home', spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; const wood = 0x7d3126, dark = 0x4a2a24, gold = 0xe0a94a, tile = 0x3f4a5c, T = E.kit.textures;
     // One of the lane's own paper lanterns, fallen on its side.
@@ -49,9 +49,9 @@ export const lane = {
       g.pipAt = () => ({ s: GATE + 2.0, u: .12, y: 1.35, look: 'ahead' }); g.shot = () => ({ straight: 1, eye: [GATE + .9, .35, 1.25], look: [GATE + 12, -.3, 2.75], fov: 36 }); await g.wait(3); g.pipAt = near(1.0, .3, .16); g.shot = () => ({ eye: [GATE + 1.35, 1.5, .55], look: [GATE + .1, 0, .36], fov: 42 }); act({ pitch: .5 }); await g.wait(1.7); await say('You’ve got legs.', 'pip');
       // He looks back at his dry doorway, then at Pip. Then he steps out.
       g.shot = () => ({ eye: [GATE + 2.0, -.75, .95], look: [GATE - 3, .15, .8], fov: 44 }); g.pipAt = near(1.0, .7, .45); act({ pitch: .05, yaw: 0 }); await g.moveCat(g.s, 0, .9, .7); act({ pitch: .02, yaw: .8 }); await g.wait(2.2); act({ yaw: 0 }); await g.moveCat(g.s, 0, 0, .8); act({ yaw: -.4 }); await g.wait(1.2); act({ yaw: 0 });
-      sound.musicOn = true; g.pipAt = near(1.1, .75, .2); g.shot = () => ({ straight: 1, eye: [g.s + 1.05, 1.9, .85], look: [g.s + .72, 0, .55], fov: 42 }); await g.moveCat(GATE + 2.1, 0, 0, 2.3); act({ pitch: .02, yaw: 0 }); await g.wait(.6); await say('I’m faster than you, so I’ll go in front. But I’ll wait for you. I’ll always wait. I promise.', 'pip'); act(null); g.save(2);
+      sound.song = 'home'; sound.musicOn = true; g.pipAt = near(1.1, .75, .2); g.shot = () => ({ straight: 1, eye: [g.s + 1.05, 1.9, .85], look: [g.s + .72, 0, .55], fov: 42 }); await g.moveCat(GATE + 2.1, 0, 0, 2.3); act({ pitch: .02, yaw: 0 }); await g.wait(.6); await say('I’m faster than you, so I’ll go in front. But I’ll wait for you. I’ll always wait. I promise.', 'pip'); act(null); g.save(2);
     }
-    if (from < 3) { L.power = .2; pip.visible = true; sound.musicOn = true; g.shot = null; g.follow(); g.control = true; g.cap = END; await g.until(() => g.s >= END - .05); g.control = false; await g.fade(true); g.save(3); g.fade(false); await g.film(() => film('bridge')); }
+    if (from < 3) { L.power = .2; pip.visible = true; sound.song = 'home'; sound.musicOn = true; g.shot = null; g.follow(); g.control = true; g.cap = END; await g.until(() => g.s >= END - .05); g.control = false; await g.fade(true); g.save(3); g.fade(false); await g.film(() => film('bridge')); }
     g.finish();
   }
 };

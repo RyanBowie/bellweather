@@ -7,11 +7,11 @@
 <meta name="description" content="A small cat walks a lost baby skyfish home. A walking storybook.">
 <title>Bellweather: The Last Wind Bell</title>
 <link rel="icon" href="portraits/bramble.webp">
-  <script type="module" crossorigin src="./assets/index-dD1QdS_x.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BhvD5gQy.css">
+  <script type="module" crossorigin src="./assets/index-CP97aEkg.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ByC8t04M.css">
 </head>
 <body>
-<canvas id="harbour" tabindex="0" aria-label="Firefly Lane. Hold W to walk."></canvas>
+<div id="view" tabindex="0" role="application" aria-label="The story. Hold W to walk."><canvas id="harbour"></canvas></div>
 <div id="hud" hidden></div>
 <div id="film" hidden></div>
 <div id="bark" class="speech" aria-live="polite" hidden></div>
@@ -22,6 +22,7 @@
 </section>
 <button id="skip" hidden>Skip scene</button>
 <button id="open" hidden aria-label="Open the storybook"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8C12 5 7 5 3 6v19c4-1 9-1 13 2 4-3 9-3 13-2V6c-4-1-9-1-13 2Zm0 0v19"/></svg></button>
+<section id="card" hidden><div id="cardArt"></div><div><p class="over"></p><h2></h2></div></section>
 <main id="title" hidden>
   <div><p class="over">Bellweather</p><h1>The Last Wind Bell</h1><p class="tag">A cat, a lost skyfish and the long walk home</p>
   <div id="boot"><p id="progress" role="status">Opening the book</p></div>
