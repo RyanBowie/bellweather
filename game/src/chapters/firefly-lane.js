@@ -1,3 +1,4 @@
+import { regrow, seams, makeGrass } from '../foliage.js';
 import { playFilm, preload } from '../film.js';
 // Chapter 1, in the original Firefly Lane. Dialogue follows docs/SCRIPT.md word for word.
 // The walk: s is metres travelled, u is metres right of centre. North up the lane, then left to the canal.
@@ -7,6 +8,8 @@ export const lane = {
   title: 'Firefly Lane', first: 0, end: END, place, song: 'home', spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; const wood = 0x7d3126, dark = 0x4a2a24, gold = 0xe0a94a, tile = 0x3f4a5c, T = E.kit.textures;
+    // The lane is only this end of the old town: what nobody comes near is grown more coarsely.
+    const S0 = [...Array(60)].map((_, i) => place(i / 59 * END)), away = p => Math.min(...S0.map(q => Math.hypot(q.x - p.x, q.z - p.z))); regrow(E, view, { from: away }); const xs = S0.map(q => q.x), zs = S0.map(q => q.z); this.grass = makeGrass(E, view, seams(E.stage, [Math.min(...xs) - 4, Math.max(...xs) + 4, Math.min(...zs) - 4, Math.max(...zs) + 4], { count: 9000, reach: .20, tall: .8, test: (x, z) => { const d = away({ x, z }); return d > .95 && d < 4.2; } }));
     // One of the lane's own paper lanterns, fallen on its side.
     const L = kit.loose(); E.kit.lantern(L, 0, 0, 0, 1.18, false, 0, -1); const lamp = kit.add(L), holder = kit.group(), p = place(...LAMP); holder.add(lamp); holder.position.set(p.x, .235, p.z); holder.rotation.set(0, .5, 0); this.lamp = { holder, lamp, rock: 0, beat: 0, power: 1, open: 0, knock: () => { this.lamp.rock = this.lamp.beat = 1; } };
     // A small roofed gate at the end of the lane, dry underneath, with three chimes that hang still.
@@ -22,6 +25,7 @@ export const lane = {
   },
   ring(i, sound) { sound.chime(i); this.chimes[i].swing = this.chimes[i].lit = 1; },
   update(t, dt, s, g) {
+    this.grass.update(g.eye);
     const L = this.lamp, fx = this.fx; L.rock *= Math.exp(-dt * 5); L.beat *= Math.exp(-dt * 6); const roll = Math.sin(t * 31) * .09 * L.rock; L.lamp.rotation.set(roll, 0, Math.PI / 2 - .06); L.lamp.position.y = Math.abs(Math.sin(t * 24)) * .014 * L.rock; const h = L.holder.position, f = L.power * (.84 + .1 * Math.sin(t * 9.1) * Math.sin(t * 3.3) + .06 * Math.sin(t * 17) + .5 * L.beat);
     fx.dot(h.x, h.y, h.z, 1.7, 0xff7a24, .10 * f, 0); fx.dot(h.x + .1, .03, h.z + .25, 1.9, 0xff7a24, .16 * f, 0); if (L.power > .6) fx.dot(h.x + .03 * Math.sin(t * 2), h.y + .02, h.z + .2, .36, 0xffb050, .10 + .22 * L.beat, 0);
     for (const p of this.gateLamps) fx.dot(p.x, p.y, p.z, 1.1, 0xffa040, .12, 0); for (const c of this.chimes) { c.swing *= Math.exp(-dt * .9); c.lit *= Math.exp(-dt * .5); c.m.rotation.z = Math.sin(t * 5.2) * .2 * c.swing; fx.dot(c.x, c.y, c.z, .5 + .5 * c.lit, 0xffc070, .05 + .25 * c.lit, 0); }

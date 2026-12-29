@@ -1,10 +1,10 @@
 // Sleeping Canal: a drowned old waterway in the mist. The boat drifts north along -z from a stone landing at z = 26.
 const PI = Math.PI;
-export const WATER = -1.19, DECK = -.86;
+export const WATER = -1.19, DECK = -.86, LOOSE = [];
 export const boats = [[-5.1, 15.2, .35, 0, .95, .12], [9.4, -30, .4, 1, 1.2, .3], [-14, -38, -.5, 1, 1.3, .3], [5.0, 2.6, -.5, 0, .9, .1]];
 export function buildCanal(E) {
   return (pen, world) => {
-    const K = E.kit, T = K.textures, D = K.prints, r = (a, b) => K.rand(a, b), WOOD = 0x6b4b3a, DARK = 0x41322e, STONE = 0x7f8a8a, RED = 0xb04a38, GOLD = 0xc9a060, MOSS = 0x4d6b4a; K.seed(30617);
+    const K = E.kit, T = K.textures, D = K.prints, r = (a, b) => K.rand(a, b), WOOD = 0x6b4b3a, DARK = 0x41322e, STONE = 0x7f8a8a, RED = 0xb04a38, GOLD = 0xc9a060, MOSS = 0x4d6b4a; K.seed(30617); LOOSE.length = 0;
     // The landing: worn steps down to the water.
     K.ground(pen, -4.2, 4.2, 26, 40, 0, T.paving); K.ground(pen, -15, -4.2, 21, 40, .05, 9); K.ground(pen, 4.2, 15, 19, 40, .05, 9); for (let x = -3.9; x < 4.2; x += 1.12) pen.box(x + .1, .03, 26.12, 1.06, .16, .42, 0x98a09c, T.stone); for (let i = 0; i < 3; i++) pen.box(-3.1, -.2 - i * .3, 25.7 - i * .34, 1.7, .3, .4, STONE, T.stone);
     for (const x of [-2.1, 2.1]) { pen.post(x, .42, 26.2, .11, .9, DARK, T.bark, .13, 10); for (let i = 0; i < 3; i++) pen.post(x, .56 + i * .05, 26.2, .145, .045, GOLD, T.silk, .145, 10); }
@@ -14,7 +14,7 @@ export function buildCanal(E) {
     // Old houses asleep behind the banks: one window lit between them all.
     let n = 40; for (const z of [28.5, 23.2, 16.6, 10.6]) K.house(pen.at(11.6, 0, z, -PI / 2), 4.6, 4.2, n += 7, false); for (const z of [29.5, 24.2]) K.house(pen.at(-11.2, 0, z, PI / 2), 4.6, 4.2, n += 5, false); K.house(pen.at(-12.6, 0, 1, PI / 2), 4.6, 4.2, n += 5, false);
     // Willows, trailing into the water.
-    const willow = (x, z, s) => { K.tree(pen, x, 0, z, s, [0x5f8a6a, 0x4b7560, 0x7a9c74, 0x3f6656, 0x86a884]); const side = -Math.sign(x); for (let i = 0; i < 58; i++) { const a = r(0, 6.28), d = s * r(.14, .47), px = x + Math.cos(a) * d + side * s * .10, pz = z + Math.sin(a) * d, top = s * r(.62, .86) - d * .25, len = r(.35, .74) * s; const c = K.pick([0x6d9674, 0x557f64, 0x86a67c]); for (let k = 0; k < Math.floor(len / .30); k++) pen.at(px + .05 * Math.sin(k * 1.3 + i), top - k * .30, pz + .05 * Math.cos(k + i), a + k * .7, .12, r(-.3, .3)).front(0, 0, 0, .22, .42, K.shade(c, 1 - k * .02), T.leaf); } };
+    const willow = (x, z, s) => { K.tree(pen, x, 0, z, s, [0x5f8a6a, 0x4b7560, 0x7a9c74, 0x3f6656, 0x86a884]); const side = -Math.sign(x); for (let i = 0; i < 58; i++) { const a = r(0, 6.28), d = s * r(.14, .47), px = x + Math.cos(a) * d + side * s * .10, pz = z + Math.sin(a) * d, top = s * r(.62, .86) - d * .25, len = r(.35, .74) * s; const c = K.pick([0x6d9674, 0x557f64, 0x86a67c]); void c; const N = Math.floor(len / .085); for (let k = 0; k < N; k++) LOOSE.push([px + .06 * Math.sin(k * .37 + i), top - k * .085, pz + .06 * Math.cos(k * .31 + i), a + k * 2.4, .085 * (1 - .35 * k / N), .75 - .6 * k / N, 5]); } };
     willow(-7.6, 18.3, 5.6); willow(7.6, 13.4, 6); willow(-8.4, 3.0, 6.4); willow(8.2, 1.2, 5.4); willow(-8.6, -9.4, 5.2);
     for (const [x, z] of [[-6.9, 20], [-7, 12], [6.8, 17.2], [6.9, 9.4], [-7.8, -2], [7.6, -4.6], [7.7, -9.4], [-7.7, -12.4]]) for (let i = 0; i < 3; i++) K.bush(pen, x + r(-.3, .6) * Math.sign(x), -.05, z + r(-1.2, 1.2), r(.5, .9));
     // Reeds and lily pads, with a few closed lotus flowers.
@@ -49,7 +49,7 @@ export function buildCanal(E) {
     // A carved spout, still running, and ferns where it splashes.
     { const p = pen.at(6.62, -.34, 11.4, -PI / 2); p.box(0, .02, -.18, .56, .44, .5, STONE, T.stone); p.box(0, -.10, .16, .30, .07, .46, STONE, T.stone); for (const s of [-1, 1]) p.box(s * .13, -.03, .16, .05, .12, .46, STONE, T.stone); p.ball(0, .16, .1, .15, .14, .12, 0x8b9692, T.stone, 14, 10); for (const s of [-1, 1]) { p.ball(s * .06, .21, .19, .02, .02, .012, 0x20282a, 0, 7, 5); p.at(s * .1, .27, .06, 0, 0, -s * .4).lathe(0, 0, 0, [[0, .045], [.05, .032], [.1, .002]], 0x8b9692, T.stone, 8); } for (let i = 0; i < 5; i++) K.bush(pen, 6.7 + r(0, .3), -.05, 11.4 + r(-1.3, 1.3), r(.35, .6)); }
     // Ivy down the walls, moss at the waterline, fallen petals gathered in the still corners.
-    for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, z = s > 0 ? r(5.4, 18.6) : r(6.4, 20.6), x = s > 0 ? 6.56 : -6.76, n = 3 + (i * 5) % 6; for (let k = 0; k < n; k++) pen.at(x - s * .03, .02 - k * .15, z + .06 * Math.sin(k * 1.9 + i), -s * PI / 2, .1, r(-.5, .5)).front(0, 0, 0, .19, .21, K.shade(K.pick([0x567a4c, 0x3f6546, 0x6c8a50]), 1 - k * .05), T.leaf); }
+    for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, z = s > 0 ? r(5.4, 18.6) : r(6.4, 20.6), x = s > 0 ? 6.56 : -6.76, n = 3 + (i * 5) % 6; for (let k = 0; k < n * 7; k++) LOOSE.push([x - s * (.03 + r(0, .06)), .06 - k * .022, z + .10 * Math.sin(k * .27 + i) + r(-.10, .10), s > 0 ? PI : 0, r(.05, .085), .8 - .6 * k / (n * 7), 1]); }
     for (let i = 0; i < 260; i++) { const c = [[-3.0, 13.6], [2.9, 16.3], [-3.4, 9.6], [3.6, 4.2], [-3.1, -.6], [2.1, 19.4], [-2.1, 22.6], [3.2, -5.4]][i % 8], a = r(0, 6.28), d = Math.pow(r(0, 1), .6) * 1.15; pen.at(c[0] + Math.cos(a) * d, WATER + .022, c[1] + Math.sin(a) * d * .8, r(0, 6.28)).top(0, 0, 0, r(.03, .055), r(.03, .05), K.pick([0xf3c1cb, 0xe89aae, 0xf8e4e0, 0xd8743c]), T.flat, .22); }
     K.tree(pen, -7.0, 0, 8.6, 4.4, K.blossom);
     // Beyond the last bank: open water, and the shapes of trees.

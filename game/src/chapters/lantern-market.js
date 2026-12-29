@@ -1,4 +1,5 @@
 import { buildMarket, boats, FISH } from './lantern-market-map.js';
+import { regrow, seams, makeGrass } from '../foliage.js';
 import { skyfish, makeRibbon } from '../engine.js';
 // Chapter 2. Dialogue follows docs/SCRIPT.md word for word. s is metres walked from the step, u metres right of centre.
 const Z0 = 26.8, END = 38.6, STALLS = [[5.2, -2.05, 1.25], [7.6, 2.05, 1.2], [9.9, -2.1, 1.35], [12.2, 2.05, 1.15], [14.4, -2.05, 1.2], [16.9, 1.95, 1.25]];
@@ -24,8 +25,10 @@ export const market = {
   },
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; this.ribbon = makeRibbon(E, view); this.paper = skyfish(E, view, FISH.length, true); this.hold = new E.Group();
+    view.u.soak.value = 1; regrow(E, view, { from: p => p.z < -10 ? 7 : 4 }); this.grass = makeGrass(E, view, seams(E.stage, [-7, 7, -16, 34], { count: 9000, reach: .22, tall: .85 }));
   },
   update(t, dt, s, g) {
+    this.grass.update(g.eye);
     const o = this.hold, P = g.pip.pos; for (let i = 0; i < FISH.length; i++) { const f = FISH[i], near = g.pip.visible ? Math.max(0, 1 - Math.hypot(P.x - f.x, P.y - f.y, P.z - f.z) / .7) : 0; f.push = (f.push || 0) + (near - (f.push || 0)) * Math.min(1, dt * 5); o.position.set(f.x + .02 * Math.sin(t * .8 + i), f.y, f.z); o.rotation.set(f.flat ? 1.45 : .05 * Math.sin(t + i * 1.7), f.yaw + (f.flat ? 0 : .25 * Math.sin(t * .5 + i * 2.1) + f.push * 1.6 * Math.sin(t * 6 + i)), 0, 'YXZ'); o.scale.set(.118 * f.s, .134 * f.s, .075 * f.s); o.updateMatrix(); this.paper.setMatrixAt(i, o.matrix); } this.paper.instanceMatrix.needsUpdate = true;
     const R = this.ribbon; if (this.tied) { const h = g.hero, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.update(t);
     g.sound.level.rain = 0; const hush = this.lost ? .12 : 1 - .7 * smooth(s, 33, 37.5); this.hush = (this.hush ?? 1) + (hush - (this.hush ?? 1)) * Math.min(1, dt * 1.3); g.sound.crowd(dt, g.filming ? 0 : this.hush);

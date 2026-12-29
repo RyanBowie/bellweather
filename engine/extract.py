@@ -41,9 +41,10 @@ window.Bellweather = {
   async open({ say = () => {}, emit = () => {}, map, more, canvas, weather = 'rain', boats, birds, quiet = false } = {}) {
     if (canvas) Wm = canvas; this.boats = map ? boats || [] : null; this.birds = map ? birds || [] : null; this.quiet = quiet;
     const parts = { condenser: Zm, oni: jm, toro: Hm };
-    let world;
+    let world; this.planted = [];
     if (map) { world = { parts, space: new vh, lights: [], glows: [], petals: [], steam: [], piles: [], items: [], bake: null }; world.pen = new Ye(world); map(world.pen, world); Wp(world.pen); }
     else { world = Ip(Om, parts); world.bake = j1(world.pen, await W6(Dm)); }
+    this.stage = world;
     say('Lighting the lanterns');
     const view = await tp(Wm, world); view.weather = weather; if (map) view.scene.traverse(o => { if (o.name === 'Opaque panels') o.visible = false; });
     const hero = new Bo(world.space, (...z) => event(...z)); hero.reset(Zh);
@@ -156,12 +157,13 @@ patch('vec3 shaft=strand+n*fiber.x;', '''vec3 shaft=strand+n*fiber.x;
       shaft=mix(shaft,n*length(shaft)*1.9+shaft*.5,puff*smoothstep(0.,.22,u));
     #endif
     #endif''')
-import realism, painted, anime
+import realism, painted, anime, pose
 realism.cats(patch)
 realism.world(patch)
 painted.cats(patch, lambda: code)
 painted.world(patch)
 anime.patches(patch)
+pose.poses(patch)
 out = root / 'game/public/engine.js'
 out.write_text(code, encoding='utf8')
 print(f'{out.relative_to(root)}  {out.stat().st_size / 2**20:.1f} MB')

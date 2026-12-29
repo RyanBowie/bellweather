@@ -128,7 +128,7 @@ t.setAttribute("pigment",new an(u,4)),Y0(i,t,e,n,"BASE");''')
     patch('vec3 haze(vec3 c, vec3 p){\n  vec3 path', """float dapple(vec3 p){vec2 q=p.xz+.10*sin(clock*.5+p.zx*.7);float a=sin(q.x*1.10+sin(q.y*.83)*1.7)+sin(q.y*1.31+sin(q.x*.61+2.)*1.9)+.7*sin(q.x*2.7-q.y*2.1+sin(q.y*1.9)*1.2);return smoothstep(-.55,.45,a);}
 vec3 turf(vec3 p){float a=.5+.5*sin(p.x*.7+sin(p.z*.9)*1.6),b=.5+.5*sin(p.z*1.7+p.x*1.3+sin(p.x*2.3)*1.3);return mix(vec3(.050,.215,.030),vec3(.135,.40,.040),.55*a+.45*b);}
 vec3 haze(vec3 c, vec3 p){\\n  vec3 path""")
-    patch('  if(anime>0.&&id!=-6.){\n', '  if(anime>0.&&id==9.&&wild>0.){N=normalize(mix(N,normalize(n)*(gl_FrontFacing?1.:-1.),.9));base=sqrt(turf(p)*mix(.36,.72,dapple(p)));spec=0.;}\n  else if(anime>0.&&id!=-6.){\n')
+    patch('  if(anime>0.&&id!=-6.){\n', '  if(anime>0.&&id==9.&&(wild>0.||calm>0.)){N=normalize(mix(N,normalize(n)*(gl_FrontFacing?1.:-1.),.9));base=sqrt(turf(p)*mix(.36,.72,dapple(p)));spec=0.;}\n  else if(anime>0.&&id!=-6.){\n')
     # Whiskers as they are drawn: four a side, two above each eye, one clean tapering stroke each.
     patch('function Gp(i,t){let e=co(9027),n=[];for(let{side:s,x:o,y:a,row:r,col:c}of ic){', f'function Gp(i,t){{let e=co(9027),n=[],wk={look};for(let{{side:s,x:o,y:a,row:r,col:c}}of ic){{if(wk&&c!==3)continue;')
     patch('n.push({curve:new gr(l,p,x,m),width:.00132+e()*.00108,color:e()<.118&&c>1?ve(92,76,59):ve(255,251,236),opacity:.723+.277*e(),segments:24})', 'if(wk){o=.175+.022*(r===1||r===2);a=-.165-.052*r;l=$e(s*o,a,Gr(o,a)+.002);let q=.50+.06*(r===1||r===2),D=[.13,.045,-.045,-.135][r],B=$e(s*(Re(o)+q),a+D+.01,l.z-.36);n.push({curve:new gr(l,$e(s*(Re(o)+q*.36),a+D*.42+.030,l.z-.015),$e(s*(Re(o)+q*.74),a+D*.82+.032,l.z-.14),B),width:.0056,color:ve(255,250,240),opacity:1,segments:30});continue}n.push({curve:new gr(l,p,x,m),width:.00132+e()*.00108,color:e()<.118&&c>1?ve(92,76,59):ve(255,251,236),opacity:.723+.277*e(),segments:24})')
@@ -144,3 +144,68 @@ vec3 haze(vec3 c, vec3 p){\\n  vec3 path""")
     patch('c=mix(c,vec3(.045,.105,.19),.60*exp(-max(0.,dir.y)*3.2));', 'if(anime<.5||festival>.5)c=mix(c,vec3(.045,.105,.19),.60*exp(-max(0.,dir.y)*3.2));')
     patch('if(wild>0.){c=mix(c,max(c.b,', 'if(wild>0.){if(anime<.5||festival>.5)c=mix(c,max(c.b,')
     patch('if(mist>0.)c=mix(c,mix(vec3(.082,.180,.186)', 'if(mist>0.&&(anime<.5||festival>.5))c=mix(c,mix(vec3(.082,.180,.186)')
+
+    # Remember where every tree and bush stands, so foliage.js can grow new ones there; and leave the old leaf cards undrawn.
+    patch('function hi(i,t,e,n,s,o=Wi,a=.18,r=0){', 'function hi(i,t,e,n,s,o=Wi,a=.18,r=0){(window.Bellweather.planted||=[]).push({tree:1,p:i.point(t,e,n),s,o,ends:i.__e=[],kind:o===is?3:o===ho?4:0});')
+    patch('else d8(c,...b,l*pt(.123,.209),o,pt(7,13))}', 'else{let q=l*pt(.123,.209);i.__e?.push([c.point(...b),q]);d8(c,...b,q,o,pt(7,13))}}')
+    patch('function Gn(i,t,e,n,s=1,o=!1){', 'function Gn(i,t,e,n,s=1,o=!1){(window.Bellweather.planted||=[]).push({p:i.point(t,e,n),s,o});')
+    patch('  if(id==-7.){\n    gl_FragColor=vec4(windowLight(),1.);', '  if(anime>0.&&wild<=0.&&(id==12.||id==14.||(id==13.&&n.y<.98)))discard;\n  if(id==-7.){\n    gl_FragColor=vec4(windowLight(),1.);')
+
+    # Dusk over the lane gets its own tall clouds, lit from low down.
+    patch('gl_FragColor=vec4(scud(dir,color,a),1.);', 'if(anime>0.){color=mix(color*1.1,vec3(.30,.20,.42),.25);gl_FragColor=vec4(cumulus(dir,color,a),1.);return;}\n    gl_FragColor=vec4(scud(dir,color,a),1.);')
+    patch('  if(festival<.5)c=mix(mix(vec3(.30,.36,.80)', '  if(blueHour>0.)c=mix(mix(vec3(.085,.070,.21),vec3(.30,.17,.36),up),vec3(1.05,.52,.42),crest*(.55+.45*exp(-d*1.2)));\n  else if(festival<.5)c=mix(mix(vec3(.30,.36,.80)')
+    # Wet ground is a mirror: calmer puddles, more of them, and a clearer picture in each.
+    patch('float still=smoothstep(.46,.574,basin);', 'float still=mix(smoothstep(.46,.574,basin),smoothstep(.40,.47,basin),anime);')
+    patch('float k=(.212+.693*rim)*film*coverage;', 'upside=mix(upside,streetMirror(p,offset*(1.-.72*still)),anime);\n      float k=mix(.212+.693*rim,.50+.45*rim,anime*still)*film*coverage;')
+    patch('O.rain.value&&!Ae&&(Te||', '(O.rain.value||O.soak.value>0)&&!Ae&&(Te||')
+    patch('  }else if(rain==0. && wet>.03 && dist<33.){', """  }else if(rain==0.&&anime>0.&&soak>0.&&(id==4.||id==5.)&&n.y>.9&&dist<30.){
+    // After the rain: shallow puddles in the low places between the stones.
+    float low=.62*noiseMap(p.xz*.105).g+.26*noiseMap(p.xz*.31+.3).r+.12*(1.-tex_b),lip=smoothstep(.540,.560,low);
+    vec3 up2=streetMirror(p,(noiseMap(p.xz*.7+clock*.01).rg-.5)*.010);float kk=soak*lip*(.46+.50*rim)*(1.-smoothstep(18.,30.,dist));
+    c=mix(c*mix(1.,.62,soak*smoothstep(.47,.53,low)),up2,kk);
+  }else if(rain==0. && wet>.03 && dist<33.){""")
+    patch('vec3 base=albedo;\n  vec2 sUV', 'vec3 base=albedo;float tex_b=.6;\n  vec2 sUV')
+    patch('roughness=tex.a;\n    base*=tex.b*1.475', 'roughness=tex.a;tex_b=tex.b;\n    base*=tex.b*1.475')
+    patch('uniform float mirrorPass,catAngle,chase,peek;', 'uniform float mirrorPass,catAngle,chase,peek,soak;')
+    patch('puff:ae(0),anime:', 'puff:ae(0),soak:ae(0),anime:')
+    # The mirror keeps up with the camera, and sees nearly as sharply as you do.
+    patch('let pi=Ae<.87?.33:.48;', f'let pi={look}?(Ae<.87?.45:.70):Ae<.87?.33:.48;')
+    patch('(Li||Ot-zt>9)', f'(Li||Ot-zt>({look}?1:9))')
+    # Leaves are drawn into the shadow map after everything else, so light has real gaps to come through.
+    patch('e.render(n,E),n.overrideMaterial=null,e.setRenderTarget(null)}n.add(yt', 'e.render(n,E),n.overrideMaterial=null;E.layers.set(7);let ac=e.autoClear;e.autoClear=!1;e.render(n,E);e.autoClear=ac;E.layers.set(w);e.setRenderTarget(null)}n.add(yt')
+    patch('brush:ct,tide:$,weather:"dusk"', 'brush:ct,tide:$,recast(){lt(rt)},weather:"dusk"')
+    # Light you can see: a walk along each line of sight, asking the shadow map at every step whether the sun gets there.
+    patch('gouache:ae(0),anime:O.anime,', 'gouache:ae(0),anime:O.anime,shade:O.shade,lightPV:O.lightPV,sun:O.sun,gloom:O.gloom,shafts:ae(1),')
+    patch('uniform float facing,anime;\nvoid main(){', """uniform float facing,anime,festival,rain,tick;
+uniform highp sampler2DShadow shade;uniform mat4 lightPV,fromView;uniform vec2 frustum,limits;uniform vec3 sun;
+float rays(){
+  float z=textureLod(zBuffer,v,0.).x,d=limits.x*limits.y/(limits.y-z*(limits.y-limits.x));
+  vec3 dir=mat3(fromView)*vec3((v*2.-1.)*frustum,-1.),o=fromView[3].xyz;float far=min(d,38.),st=far/26.,sum=0.,all=0.;
+  float t=st*fract(52.982*fract(dot(gl_FragCoord.xy+5.588*tick,vec2(.06711056,.00583715))));
+  for(int i=0;i<26;i++){vec3 p=o+dir*t,q=(lightPV*vec4(p,1.)).xyz*.5+.5;q.z-=.0006;vec2 e=abs(q.xy-.5);
+    float lit=max(e.x,e.y)>.495?1.:texture(shade,q),fog=(.16+.84*exp(-max(0.,p.y+.8)*.30))*exp(-t*.040);sum+=lit*fog*st;all+=fog*st;t+=st;}
+  float g=dot(normalize(dir),sun)*.5+.5,part=sum/max(all,1e-4);
+  // Broken light shows as beams. Open sky, or solid shade, shows almost nothing.
+  float raw=all*(3.4*part*part*(1.-part)+.030*part)*(.30+1.9*pow(g,5.));
+  return 2.6*(1.-exp(-raw*.25));
+}
+void main(){""")
+    patch('  gl_FragColor=vec4(glow,vLight);', '  if(anime>0.)vLight=rays();\n  gl_FragColor=vec4(glow,vLight);')
+    patch('uniform float blueHour,wide,gouache,anime;', 'uniform float blueHour,wide,gouache,anime,shafts;uniform vec3 sun;')
+    patch('*scatter*(.017+.336*light.a)*(1.-.78*rain);', '*scatter*(.017+.336*light.a*(1.-anime))*(1.-.78*rain);\n  if(anime>0.){vec3 beam=mix(vec3(1.10,.94,.62),vec3(.26,.46,.86),festival);beam=mix(beam,vec3(.95,.52,.34),blueHour);c+=beam*light.a*shafts*mix(.058,.100,festival)*(1.-gloom.w);}')
+    # Distance: contrast and colour drain away towards the colour of the air.
+    patch('return misted(mix(c,air,x*(1.-step(.0001,mist)*.6)),p);', """if(anime>0.){
+    float far=1.-exp(-.030*max(0.,dist-9.)),l=dot(c,vec3(.3,.5,.2)),glow=smoothstep(.55,1.6,max(c.r,c.g));
+    vec3 veil=mix(vec3(.085,.115,.30),vec3(.36,.21,.36),blueHour);veil=mix(veil,veil*1.5+vec3(.05,.06,.10),pow(facing,3.));
+    c=mix(c,mix(vec3(l),c,.45),far*.75*(1.-.6*glow));c=mix(c,veil,far*.44*(1.-.75*glow));
+    return misted(c,p);
+  }
+  return misted(mix(c,air,x*(1.-step(.0001,mist)*.6)),p);""")
+    # A wide lens: rounder, softer, and bright lights open into discs.
+    patch('float blur=min(13.,aperture*abs(1.-focal/max(dist,.15)));', 'float blur=min(mix(13.,24.,anime),aperture*abs(1.-focal/max(dist,.15)))*mix(1.,max(1.,(1./inv.y)/900.),anime);')
+    patch('for(int i=0;i<20;i++){\n    vec2 at=u+inv*dir*blur*sqrt(.05*float(i+1));', 'int taps=anime>0.?36:20;\n  for(int i=0;i<taps;i++){\n    vec2 at=u+inv*dir*blur*sqrt(float(i+1)/float(taps));')
+    patch('s+=textureLod(image,at,0.).rgb*take;\n    weight+=take;', 'vec3 tap=textureLod(image,at,0.).rgb;if(anime>0.&&dist>focal*1.06)take=smoothstep(mix(focal,dist,.12),mix(focal,dist,.55),depth(at));take*=1.+anime*min(4.,dot(tap,vec3(.8)));s+=tap*take;\n    weight+=take;')
+
+    # On the canal the mist thins over the water, so the banks can see themselves in it.
+    patch('m*.46);', 'm*mix(.46,.15,anime));')
+    patch('float f=mix(mix(.152,.60,calm)', 'float f=mix(mix(.152,mix(.60,.74,anime),calm)')

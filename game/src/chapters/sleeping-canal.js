@@ -1,4 +1,5 @@
-import { buildCanal, buildBoat, boats, DECK, WATER } from './sleeping-canal-map.js';
+import { buildCanal, buildBoat, boats, DECK, WATER, LOOSE } from './sleeping-canal-map.js';
+import { regrow, seams, makeGrass } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
 import { playFilm, preload } from '../film.js';
 import { makeWater, makeMist, makeFall, makeSpray } from '../water.js';
@@ -17,10 +18,13 @@ export const canal = {
   on(l) { return Z0 - (ZB - this.D + l); },
   people({ cast }, E) { this.odin = cast({ ...E.residents.Odin, size: .272, build: .98 }, { x: 0, y: DECK, z: ZB + 1.75, yaw: 0 }); this.odinAt = { l: 1.75, u: 0, yaw: 0 }; },
   build(E, view, kit, fx) {
-    this.fx = fx; this.view = view; this.D = 0; view.u.mist.value = .062; view.u.calm.value = 1; const see = o => { o.traverse(c => c.layers.enable(5)); return o; };
+    this.fx = fx; this.view = view; this.D = 0; view.u.mist.value = .034; view.u.calm.value = 1; const see = o => { o.traverse(c => c.layers.enable(5)); return o; };
     const p = kit.loose(); buildBoat(E, p); this.boat = see(kit.add(p)); const t = kit.loose(); this.toy = kit.group(); const eyes = E.kit.teddyFish(t); this.toy.add(kit.add(t)); if (eyes?.finish) { const m = kit.add(eyes); m.position.set(0, .431, .032); this.toy.add(m); } see(this.toy); this.toyAt = { l: 2.45, u: .16, yaw: -.5 };
     this.ribbon = makeRibbon(E, view); see(this.ribbon.mesh); this.odin.rig.root.traverse(c => c.layers.enable(5)); this.see = see; this.water = makeWater(view); this.water.addKoi([[1.9, 20.2, .62], [-1.8, 15.4, .54], [2.3, 9.2, .60], [-2.0, 4.8, .70], [1.7, -.6, .52], [-1.9, -8.4, .62], [2.5, -10.6, .50]]);
-    const spots = []; for (let i = 0; i < 44; i++) { const s = i % 2 ? 1 : -1; spots.push([s * (2.2 + (i * 3.7 % 6)), -1.12, 25 - i * 1.25, 5.5 + (i * 2.3 % 4), .9 + (i * 1.7 % 1.5), .30 + (i * .7 % .25)]); } this.mist = makeMist(E, view, spots);
+    regrow(E, view, { from: p => Math.abs(p.x) + Math.max(0, -p.z - 12), willow: q => q.kind === 0 && Math.abs(q.p.x) < 10, loose: LOOSE });
+    // Long grass on both banks.
+    const W = this.world = E.stage, bank = (x0, x1, z0, z1, y, count) => seams(W, [x0, x1, z0, z1], { count, y, reach: 99, tall: 1.25, flowers: .02 }); this.grass = makeGrass(E, view, [...bank(-12.5, -7.1, 6, 21, 0, 15000), ...bank(-12.5, -7.9, -14, 4.6, -.1, 13000), ...bank(6.9, 12.5, 5, 19, 0, 15000), ...bank(7.7, 12.5, -11, 3.6, -.05, 12000), ...bank(-14, -4.4, 21, 34, .05, 12000), ...bank(4.4, 14, 19, 34, .05, 12000)]);
+    const spots = []; for (let i = 0; i < 44; i++) { const s = i % 2 ? 1 : -1; spots.push([s * (2.2 + (i * 3.7 % 6)), -1.12, 25 - i * 1.25, 5.5 + (i * 2.3 % 4), .9 + (i * 1.7 % 1.5), .17 + (i * .7 % .15)]); } this.mist = makeMist(E, view, spots);
     makeFall(E, view, (u, v) => [6.62 - .40 - .30 * Math.sqrt(v), -.42 - .77 * v * v, 11.4 + (u - .5) * (.20 + .06 * v)], { width: .22, height: .8, speed: 1.9, nu: 6, nv: 14 }); this.spray = makeSpray(fx, this.water, { x: 5.92, y: WATER, z: 11.4, w: .28, d: .22, power: .45 });
     // Where drops fall from: the willows, the gate, the bridge, the boat's lantern pole.
     this.drops = []; this.from = [[-3.6, 1.4, 17.6], [3.9, 1.5, 13.6], [-1.6, 1.44, 12.5], [1.3, 1.44, 12.5], [-4.2, 1.6, 3.4], [2.2, 2.4, -2.2], [-1.1, 2.7, -2.2], [4.3, 1.3, 1.6], [-4.6, 1.2, -9.2], [1.6, 1.2, 21], [-1.7, 1.3, 6.4], [2.0, 1.4, -9]];
@@ -33,6 +37,7 @@ export const canal = {
     this.view.u.vessel.value.set(0, z, 1.25, 5.2);
   },
   update(t, dt, s, g) {
+    this.grass.update(g.eye);
     if (!this.seen) { this.seen = true; g.pip.mesh.layers.enable(5); } const fx = this.fx, z = ZB - this.D, l = this.boat.position; fx.dot(-.62, l.y + 1.28, z - 4.36, 1.3, 0xff9a40, .13, 0);
     const W = this.water, near = g.filming ? 0 : 1; this.spray(t, dt); if (Math.random() < dt * 2.6) { const f = this.from[Math.random() * this.from.length | 0]; if (Math.abs(f[2] - g.eye.z) < 16) this.drops.push({ x: f[0] + (Math.random() - .5) * 1.6, y: f[1], z: f[2] + (Math.random() - .5) * 1.2, v: 0 }); }
     this.drops = this.drops.filter(d => { d.v += 7 * dt; d.y -= d.v * dt; if (d.y > WATER) { fx.dot(d.x, d.y, d.z, .022, 0xd8f0ee, .55, 0); return true; } W.ring(d.x, d.z, 1.1, .014); const q = Math.hypot(d.x - g.eye.x, d.z - g.eye.z); if (near && q < 9) g.sound.tone(900 + Math.random() * 1100, { d: .08, g: .016 / (1 + q * .25), to: 2100, wet: 1.6 }); return false; });
