@@ -89,13 +89,15 @@ class Game {
   }
   camera(dt) {
     let eye, look, fov = 50, k = 3.4; const P = (s, u, y) => xyz(this.ch.place(s, u, y)), O = this.ch.place(0), line = (s, u, y) => ({ x: O.x + u, y, z: O.z - s });
-    if (this.shot) { const f = this.shot(); const at = f.straight ? line : P; eye = at(...f.eye); look = at(...f.look); fov = f.fov; k = 2.3; if (this.cam.aspect < 1) fov = Math.min(78, fov * (1.12 / Math.sqrt(this.cam.aspect))); } else {
+    if (this.shot) { const f = this.last_ = this.shot(); const at = f.straight ? line : P; eye = at(...f.eye); look = at(...f.look); fov = f.fov; k = 2.3; if (this.cam.aspect < 1) fov = Math.min(78, fov * (1.12 / Math.sqrt(this.cam.aspect))); } else {
       if (this.lookHeld > 0) this.lookHeld -= dt * (this.speed > .2 ? 1 : .15); else { this.look.x = ease(this.look.x, 0, 1.6, dt); this.look.y = ease(this.look.y, 0, 1.6, dt); }
       const c = P(this.s, this.u * .4, 0), h = this.ch.place(this.s - .8).a * .4 + this.ch.place(this.s + 2.4).a * .6 + this.look.x, fx = -Math.sin(h), fz = -Math.cos(h), back = this.cam.aspect < .8 ? 3.1 : 2.75; const up = this.ch.floor?.(this.s) || 0; eye = v3(c.x - fx * back, up + 1.28 + (this.ch.lift?.(this.s) || 0) + this.look.y * 2, c.z - fz * back); look = v3(c.x + fx * 2.6, .74 - this.look.y * 1.5, c.z + fz * 2.6); if (this.cam.aspect < .8) fov = 62;
       // Stay between the housefronts.
       const n = this.ch.place(this.s), rx = Math.cos(n.a), rz = -Math.sin(n.a), o = P(this.s), side = (eye.x - o.x) * rx + (eye.z - o.z) * rz, m = Math.max(-1.35, Math.min(1.35, side)) - side; eye.x += rx * m; eye.z += rz * m;
     }
     if (this.cut) { this.eye = eye; this.aim = look; this.fov = fov; this.cut = false; } const q = 1 - Math.exp(-k * dt); for (const c of 'xyz') { this.eye[c] += (eye[c] - this.eye[c]) * q; this.aim[c] += (look[c] - this.aim[c]) * q; } this.fov += (fov - this.fov) * q;
+    // Lens blur for staged shots: it pulls focus to whatever the shot is about.
+    { const S = this.view.settings, f = this.shot && this.last_?.blur, d = Math.hypot(this.aim.x - this.eye.x, this.aim.y - this.eye.y, this.aim.z - this.eye.z); if (S) { S.aperture.value = ease(S.aperture.value, f || 0, 2.4, dt); S.focal.value = ease(S.focal.value, this.last_?.focus ?? d, 4, dt); } }
     const c = this.cam, w = this.prefs.calm ? 0 : .006; c.position.set(this.eye.x + Math.sin(this.t * .63) * w, this.eye.y + Math.sin(this.t * .9) * w, this.eye.z); c.up.set(0, 1, 0); c.lookAt(this.aim.x, this.aim.y, this.aim.z); c.fov = this.fov; c.updateProjectionMatrix(); c.updateMatrixWorld();
   }
   frame(now) {

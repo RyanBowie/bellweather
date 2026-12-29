@@ -220,7 +220,7 @@ A quiet cat finds a lost baby skyfish and walks him home. Pip is lost because he
 
 > **PIP:** They keep going away when I touch them.
 
-*Bramble hates water. He leans over the side and puts one paw in, all the way. Beside the little gold fish, a stripy orange face appears.*
+*Bramble hates water. He puts his paws up on the rail and leans over the side, further than he likes. Beside the little gold fish, a stripy orange face appears.*
 
 > **PIP:** That's you.
 

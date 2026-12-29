@@ -1,0 +1,37 @@
+// Living water: fine ripple rings, koi, lamp-lit mist and falling water. The big waves are the original simulation's.
+const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.28+vn(p*4.1+3.7)*.15+vn(p*8.3)*.07;}`;
+export function makeWater(view, level = -1.19) {
+  const U = view.u, W = { n: 0, koi: [] };
+  W.ring = (x, z, amp = 1, push = 0) => { U.drips.value[W.n++ % 24].set(x, z, U.clock.value, amp); if (push) view.tide.disturb(x, z, push, .5); };
+  W.addKoi = list => { W.koi = list.map(([x, z, size], i) => ({ x, z, a: i * 1.3, size, home: [x, z], p: i * 2.1, near: 0 })); };
+  W.update = (t, dt, scare) => {
+    W.koi.forEach((k, i) => { const hx = k.home[0] - k.x, hz = k.home[1] - k.z, d = scare ? Math.hypot(k.x - scare.x, k.z - scare.z) : 9; let want = Math.atan2(hx + 2.6 * Math.sin(t * .13 + k.p), hz + 3.4 * Math.cos(t * .11 + k.p * 1.7)), v = .20 + .08 * Math.sin(t * .4 + k.p); if (d < 2.3) { want = Math.atan2(k.x - scare.x, k.z - scare.z); v = 1.15; if (!k.near) W.ring(k.x, k.z, .8, .006); } k.near = d < 2.3; k.a += Math.atan2(Math.sin(want - k.a), Math.cos(want - k.a)) * Math.min(1, dt * (d < 2.3 ? 3.4 : .7)); k.x += Math.sin(k.a) * v * dt; k.z += Math.cos(k.a) * v * dt; U.koi.value[i].set(k.x, k.z, k.a, k.size); if (Math.random() < dt * .012) W.ring(k.x + Math.sin(k.a) * .2, k.z + Math.cos(k.a) * .2, .45); });
+  };
+  void level; return W;
+}
+// Sheets of mist that catch the colour of nearby lamps. spots: [x, y, z, width, height, strength].
+export function makeMist(E, view, spots, { tint = [.20, .32, .31], drift = .05 } = {}) {
+  const n = spots.length, pos = [], uv = [], at = [], sz = [], ix = []; spots.forEach(([x, y, z, w, h, k], i) => { for (const [a, b] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { pos.push(a, b, 0); uv.push(a + .5, b); at.push(x, y, z); sz.push(w, h, k + i * 10); } const o = i * 4; ix.push(o, o + 1, o + 2, o, o + 2, o + 3); });
+  const g = new E.Geometry(), A = (k, a, s) => g.setAttribute(k, new E.Attribute(new Float32Array(a), s)); A('position', pos, 3); A('uv', uv, 2); A('at', at, 3); A('size', sz, 3); g.setIndex(ix);
+  const m = new E.Mesh(g, new E.Shader({ uniforms: view.u, transparent: true, depthWrite: false, side: E.bothSides, vertexShader: `attribute vec3 at,size;uniform float clock;varying vec2 q;varying vec3 P;varying float K,S;void main(){q=uv;S=floor(size.z/10.);K=size.z-S*10.;vec3 a=at;a.x+=sin(clock*.05+S*1.7)*1.1;vec2 e=normalize(cameraPosition.xz-a.xz);P=a+vec3(e.y,0.,-e.x)*position.x*size.x+vec3(0.,position.y*size.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+    fragmentShader: `${E.common}${NOISE}varying vec2 q;varying vec3 P;varying float K,S;void main(){float d=length(P-cameraPosition);vec2 u=vec2(P.x+P.z,P.y*1.7)*.34+S*3.1;float n=fbm(u+vec2(clock*${drift.toFixed(3)},-clock*.021)+fbm(u*.7-clock*.03)*.9);float a=smoothstep(.34,.80,n)*smoothstep(0.,.30,q.x)*smoothstep(1.,.70,q.x)*smoothstep(1.,.25,q.y)*smoothstep(0.,.10,q.y)*smoothstep(1.4,4.6,d)*K;if(a<.004)discard;vec3 c=vec3(${tint.map(v => v.toFixed(3))})*(.75+.5*n)+lamps(radiance(P))*.34;gl_FragColor=vec4(misted(c,P),a);}` }));
+  m.layers.set(1); m.layers.enable(5); m.frustumCulled = false; m.renderOrder = 40; view.scene.add(m); void n; return m;
+}
+// Falling water. path(u, v) gives a point: u across, v from lip (0) to pool (1). speed in metres a second.
+export function makeFall(E, view, path, { width = 1, height = 1, speed = 2.4, nu = 14, nv = 26, glow = .0, alpha = .85 } = {}) {
+  const pos = [], uv = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { pos.push(...path(i / nu, j / nv)); uv.push(i / nu, j / nv); if (i < nu && j < nv) { const o = j * (nu + 1) + i; ix.push(o, o + 1, o + nu + 2, o, o + nu + 2, o + nu + 1); } }
+  const g = new E.Geometry(); g.setAttribute('position', new E.Attribute(new Float32Array(pos), 3)); g.setAttribute('uv', new E.Attribute(new Float32Array(uv), 2)); g.setIndex(ix);
+  const m = new E.Mesh(g, new E.Shader({ uniforms: view.u, transparent: true, depthWrite: false, side: E.bothSides, vertexShader: `uniform float clock;varying vec2 q;varying vec3 P;void main(){q=uv;P=(modelMatrix*vec4(position,1.)).xyz;P.xz+=.025*uv.y*vec2(sin(clock*7.+uv.x*19.+uv.y*8.),cos(clock*6.1+uv.x*23.));gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+    fragmentShader: `${E.common}${NOISE}varying vec2 q;varying vec3 P;void main(){float W=${width.toFixed(2)},H=${height.toFixed(2)};float v=pow(q.y,.72)*H,t=clock*${speed.toFixed(2)};float a=fbm(vec2(q.x*W*5.5,v*.75-t)),b=fbm(vec2(q.x*W*15.+a*1.5,v*1.7-t*1.7)),s=vn(vec2(q.x*W*38.,v*2.6-t*2.5));float body=a*.55+b*.45,foam=smoothstep(.46,.74,body+.16*q.y+.12*(s-.5));float edge=smoothstep(0.,.10+.06*a,q.x)*smoothstep(1.,.90-.06*a,q.x),gap=smoothstep(.18,.40,body+.25*(1.-q.y));
+      vec3 L=lamps(radiance(P))+mix(vec3(.10,.16,.19),vec3(.24,.35,.44),festival);vec3 c=mix(vec3(.05,.13,.145),vec3(.80,.93,.96),foam*.85+.12*s)*L*1.55+vec3(${glow.toFixed(2)})*foam;float al=edge*gap*mix(.42,${alpha.toFixed(2)},foam)*smoothstep(1.02,.93,q.y);if(al<.01)discard;gl_FragColor=vec4(haze(c,P),al);}` }));
+  m.layers.set(1); m.layers.enable(3); m.layers.enable(5); m.frustumCulled = false; m.renderOrder = 34; view.scene.add(m); return m;
+}
+// Spray and foam where water lands: call every frame.
+export function makeSpray(fx, water, { x, y, z, w = 1, d = .3, power = 1, tint = 0xb8dce0 }) {
+  const L = []; let carry = 0, ring = 0; return (t, dt) => {
+    carry += dt * 46 * power * w; while (carry > 1) { carry--; const a = Math.random() * 6.28; L.push({ x: x + (Math.random() - .5) * w, y: y + .03, z: z + (Math.random() - .5) * d, vx: Math.cos(a) * .5 * power, vy: .8 + Math.random() * 1.5 * power, vz: Math.sin(a) * .5 * power, a: 1, r: .02 + Math.random() * .03 }); }
+    for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; p.vy -= 6.5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a -= dt * 1.5; if (p.a <= 0 || p.y < y) { L.splice(i, 1); continue; } fx.dot(p.x, p.y, p.z, p.r, tint, p.a * .5, 0); }
+    for (let i = 0; i < 4; i++) fx.dot(x + Math.sin(t * .7 + i * 2) * w * .5, y + .22 + .16 * Math.sin(t * .9 + i), z + Math.cos(t * .6 + i) * d, .9 * power + .4, tint, .030 * power, 0);
+    ring += dt; if (ring > .30) { ring = 0; water?.ring(x + (Math.random() - .5) * w, z + (Math.random() - .5) * d, .8 * power, .010 * power); }
+  };
+}
