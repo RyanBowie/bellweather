@@ -210,6 +210,56 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** When we find my family, you can meet everyone. There's Mum, and Dad, and about two hundred cousins.
 >
+> **BRAMBLE:** We'll find them.
+
+*The boat drifts by herself for a while, and Ember tells him how skyfish live.*
+
+> **BRAMBLE:** What's it like? Up there.
+>
+> **EMBER:** Loud. Everybody talks at once and nobody ever lands.
+>
+> **BRAMBLE:** Where do you sleep?
+>
+> **EMBER:** In clouds. You find a thick one and you all squash in. The little ones go in the middle.
+>
+> **BRAMBLE:** Are you one of the little ones?
+>
+> **EMBER:** ...I'm sometimes in the middle.
+>
+> **BRAMBLE:** What do you eat?
+>
+> **EMBER:** Weather, mostly. Fog's like porridge. Sunsets are the best, but you have to share.
+>
+> **BRAMBLE:** And the gold?
+>
+> **EMBER:** It comes off when we're happy. Or when we sneeze.
+>
+> **EMBER:** There's always more near the mountain. Everyone starts singing. That's the best bit. *(He loops the loop.)*
+>
+> **BRAMBLE:** And after the mountain?
+>
+> **EMBER:** Somewhere warm. Mum says you can see the bottom of the sea, and it's never dark.
+>
+> **EMBER:** I haven't been yet. This was going to be my first time. *(He stops moving.)*
+>
+> **BRAMBLE:** It still is.
+>
+> **EMBER:** What did you think we were? Before me? *(He comes round to look at you.)*
+>
+> **BRAMBLE:** Lights, with somewhere to be.
+>
+> **EMBER:** That's quite good. I'm going to tell Mum that.
+>
+> **BRAMBLE:** Has she ever met a cat?
+>
+> **EMBER:** Nobody has. I'm the first.
+>
+> **BRAMBLE:** How's it going?
+>
+> **EMBER:** Quite well, I think.
+
+*Then Odin sees the reeds, and there is steering to do.*
+
 > **EMBER:** You can live with us. You'll have to learn to float.
 
 ### FILM 3: The other fish
@@ -348,7 +398,65 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *Later. Bramble is curled up by the hot spring. Ember is tucked against his side, getting quieter.*
 
+> **EMBER:** At home somebody always stays awake. In case anyone drifts off.
+>
+> **BRAMBLE:** I'll stay awake.
+>
+> **EMBER:** All night?
+>
+> **BRAMBLE:** Most of it.
+
+*A pause. This is where Bramble tells him about the basket.*
+
+> **EMBER:** Bramble? Where's your mum?
+>
+> **BRAMBLE:** I don't know. I don't remember her.
+>
+> **EMBER:** Not even a bit?
+>
+> **BRAMBLE:** I remember a basket. And water, and it being dark. *(You look at the water.)*
+>
+> **EMBER:** Were you smaller than me?
+>
+> **BRAMBLE:** About a bun. *(It's what you called him when you met.)*
+>
+> **BRAMBLE:** It came down the canal one night and got stuck in the brambles, just below the lane.
+>
+> **EMBER:** Oh. Bramble. *(He has worked out the name.)*
+>
+> **EMBER:** Who got you out?
+>
+> **BRAMBLE:** Hana. She had the tea shop. She waded in up to her middle, in her good apron.
+>
+> **BRAMBLE:** I couldn't stop shaking. So she sat me on the step, and you were all going over. Hundreds of you. *(You look up.)*
+>
+> **EMBER:** Us?
+>
+> **BRAMBLE:** She said, look at that. Somebody's left the lights on for you.
+>
+> **EMBER:** We did. That's what it's for. So nobody gets lost. *(Very quietly.)*
+>
+> **BRAMBLE:** I know that now.
+>
+> **EMBER:** Is she still there?
+>
+> **BRAMBLE:** No. She got old. She knitted the scarf first, so somebody would always bring me home.
+>
+> **EMBER:** Is that why you sleep on the step?
+>
+> **BRAMBLE:** It's a good step. *(A pause.)*
+>
+> **EMBER:** Is it where she'd look for you?
+>
+> **BRAMBLE:** Yes.
+>
+> **EMBER:** I'd look there too. *(He means it. In the last film, he does.)*
+
+*A long quiet.*
+
 > **EMBER:** When it's cold, Mum puts her fin round me. You do it with your tail.
+>
+> **BRAMBLE:** You were shivering.
 >
 > **EMBER:** I think it's the same thing.
 
@@ -359,10 +467,14 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 > **EMBER:** When we were flying. She said wait for everyone, and I didn't, because I wanted to be first.
 >
 > **EMBER:** So I don't think I got lost. I think I did it.
+>
+> **BRAMBLE:** It was very windy, and you're very small. That's all it was.
 
 *Bramble puts his tail around him. He starts to purr.*
 
 > **EMBER:** You're buzzing.
+>
+> **BRAMBLE:** It's called purring.
 >
 > **EMBER:** Don't stop.
 

@@ -1,5 +1,6 @@
 // Dialogue, passing remarks, prompts and the storybook.
-const $ = id => document.getElementById(id);
+import { Caption, phrases } from './captions.js';
+const $ = id => document.getElementById(id), VOICE = { Ember: 880, Bramble: 294, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 };
 export const CHAPTERS = [
   { name: 'Firefly Lane', plates: [['F1-09', 'One eye opens', 0], ['E1-guard', 'Somebody in the way', 1], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
   { name: 'Lantern Market', first: 3, plates: [['F2-06', 'The far bank', 3], ['C2-fish', 'A hundred paper fish', 4], ['C2-ribbon', 'A ribbon for two', 5], ['C2-stanley', 'Two hundred and eight', 6]] },
@@ -11,9 +12,9 @@ export const CHAPTERS = [
   { name: 'One Year Later', label: 'Epilogue', first: 23, plates: [['C8-asleep', 'The same place', 23], ['F6-01', 'Quite big for my age', 24], ['F6-02', 'It doesn’t fit', 24], ['F1-01', 'Every autumn', 24]] }];
 export class UI {
   constructor(game) {
-    this.g = game; this.speaking = null; $('talk').onclick = () => this.next(); $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.page(); game.resume(); };
+    this.g = game; this.speaking = null; const seat = who => game.seat(who), faces = who => game.faces(who); this.words = new Caption('talk', seat, faces); this.aside = new Caption('bark', seat, faces); this.aside.met = this.words.met; $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.page(); game.resume(); };
     $('book').addEventListener('click', e => { if (e.target === $('book')) $('book').close(); }); $('restart').onclick = () => { const i = this.shown; if (confirm(`Go back to the start of ${CHAPTERS[i].name}?`)) game.restart(i); };
-    const p = game.prefs; $('prefs').innerHTML = `<label>Sound <input type="range" name="sound" min="0" max="1" step=".05"></label><label>Music <input type="range" name="music" min="0" max="1" step=".05"></label><label>Text <select name="text"><option value="1">Written out</option><option value="0">All at once</option></select></label><label>Picture <select name="quality"><option value="auto">Automatic</option><option value="high">Finest</option><option value="medium">Balanced</option><option value="low">Fastest</option></select></label><label>Still camera <input type="checkbox" name="calm"></label>`;
+    const p = game.prefs; $('prefs').innerHTML = `<label>Sound <input type="range" name="sound" min="0" max="1" step=".05"></label><label>Music <input type="range" name="music" min="0" max="1" step=".05"></label><label>Subtitles <select name="text"><option value="1">As they are said</option><option value="0">All at once</option></select></label><label>They stay <select name="linger"><option value="1">As long as it takes to say</option><option value="1.8">Longer</option></select></label><label>Picture <select name="quality"><option value="auto">Automatic</option><option value="high">Finest</option><option value="medium">Balanced</option><option value="low">Fastest</option></select></label><label>Still camera <input type="checkbox" name="calm"></label>`;
     for (const el of $('prefs').elements) { if (el.type === 'checkbox') el.checked = p[el.name]; else el.value = p[el.name]; el.oninput = () => { p[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; game.prefsChanged(); }; } $('prefs').onsubmit = e => e.preventDefault();
   }
   get open() { return $('book').open; }
@@ -26,12 +27,21 @@ export class UI {
   hint(t) { $('hint').hidden = !t; if (t) $('hint').textContent = t; }
   prompt(on, text = 'Meow') { $('meow').hidden = !on; $('meow').lastElementChild.textContent = text; }
   end() { $('theend').hidden = false; $('black').style.opacity = 1; $('fromstart').onclick = () => location.reload(); $('look').onclick = () => { $('theend').hidden = true; this.book(CHAPTERS.length - 1); }; }
-  bark(text, who = 'Ember') { const b = $('bark'); b.hidden = !text; if (text) { this.hint(null); b.innerHTML = `<b>${who}</b>`; b.append(text); } }
-  // One line of dialogue. Resolves when the player moves on.
+  bark(text, who = 'Ember') { if (!text) { this.rest = null; this.aside.hide(); return 0; } this.hint(null); this.rest = { who, parts: phrases(text), left: 0 }; const long = this.rest.parts.reduce((a, p) => a + this.airtime(p), 0); this.passing(0); return long; }
+  airtime(p) { return p.length / 24 + 1.0 * (+this.g.prefs.linger || 1); }
+  passing(dt) { const r = this.rest; if (!r || (r.left -= dt) > 0 || !r.parts.length) return; const p = r.parts.shift(); r.left = this.airtime(p); this.aside.show(p, r.who, this.g.prefs.text === '0'); }
+  // One speech. It moves on by itself; a tap only hurries it. Resolves when it has been said.
   say(text, { who = 'Ember', face = 'pip' } = {}) {
-    this.hint(null); return new Promise(done => { const t = $('talk'); t.className = (who ? '' : 'tale') + (this.g.high ? ' high' : ''); $('face').hidden = $('who').hidden = !who; if (who) { $('face').src = `portraits/${face}.webp`; $('who').textContent = who; } $('line').innerHTML = [...text].map(c => `<i>${c === '<' ? '&lt;' : c}</i>`).join(''); $('more').className = ''; t.hidden = false; this.speaking = { who, face, done, n: 0, at: 0, text, el: [...$('line').children], voice: { Ember: 880, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 }[who] }; if (this.g.prefs.text === '0') this.reveal(); });
+    this.hint(null); this.bark(null); return new Promise(done => { this.speaking = { who, face, done, text, n: 0, i: -1, parts: phrases(text), voice: VOICE[who] }; this.part(); });
   }
-  reveal() { const s = this.speaking; s.el.forEach(e => { e.style.opacity = 1; }); s.n = s.text.length; $('more').className = 'on'; }
-  next() { const s = this.speaking; if (!s || this.open) return; if (s.n < s.text.length) return this.reveal(); this.speaking = null; $('talk').hidden = true; s.done(); }
-  update(dt) { const s = this.speaking; if (!s || s.n >= s.text.length) return; s.at -= dt; while (s.at <= 0 && s.n < s.text.length) { const c = s.text[s.n]; s.el[s.n++].style.opacity = 1; if (s.voice && s.n % 2) this.g.sound.babble(c, s.voice); s.at += '.!?'.includes(c) ? .26 : c === ',' ? .13 : .032; } if (s.n >= s.text.length) $('more').className = 'on'; }
+  part() { const s = this.speaking; if (++s.i >= s.parts.length) { this.speaking = null; this.words.hide(); s.done(); return; } s.line = s.parts[s.i]; s.k = s.at = 0; s.left = Math.max(1.15, .75 + s.line.length * .026) * (+this.g.prefs.linger || 1); this.words.show(s.line, s.who, this.g.prefs.text === '0'); if (this.g.prefs.text === '0') this.reveal(); }
+  reveal() { const s = this.speaking; if (!s) return; s.k = s.line.length; this.words.say(1e9); }
+  next() { const s = this.speaking; if (!s || this.open) return; if (s.k < s.line.length) this.reveal(); else this.part(); }
+  // Still opening his mouth, rather than leaving a line up to be read.
+  get talking() { const s = this.speaking; return !!s && s.k < s.line.length; }
+  update(dt) {
+    this.words.place(dt); this.aside.place(dt); this.aside.run(dt); this.passing(dt); const s = this.speaking; if (!s) return;
+    if (s.k < s.line.length) { s.at -= dt; while (s.at <= 0 && s.k < s.line.length) { const c = s.line[s.k++]; s.n++; if (s.voice && s.k % 2) this.g.sound.babble(c, s.voice); s.at += '.!?'.includes(c) ? .24 : c === ',' ? .15 : .042; } this.words.say(s.k); return; }
+    if ((s.left -= dt) <= 0) this.part();
+  }
 }

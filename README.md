@@ -27,7 +27,7 @@ Ember has fallen out of the sky and landed in a street full of cats, and he is v
 | --- | --- | --- | --- |
 | Walk, step back | W, S or the arrow keys | Hold the screen | Left stick |
 | Look around | Drag | Drag | Right stick |
-| Meow, next line | E (Space also turns the page) | Tap | A |
+| Meow | E | Tap | A |
 | Storybook and settings | M or Esc | Book button | Start |
 
 ## Run it
@@ -50,7 +50,7 @@ Then open http://127.0.0.1:5210. `npm run build` writes the finished game to `pl
 - `tools/world/textures.py` makes the surfaces in `game/public/surfaces/` (wood, plaster, stone, tile, bark, moss, cloth, metal).
 - `game/src/engine.js` starts that engine and adds Ember.
 - `game/src/chapters/` holds one file per chapter: its map, camera and scenes.
-- `game/src/film.js` plays the painted scenes. `game/src/ui.js` is the dialogue and storybook.
+- `game/src/film.js` plays the painted scenes. `game/src/ui.js` is the talk and the storybook, and `game/src/captions.js` puts the words on the picture. Lines move on by themselves; Space, Enter or a tap hurries them.
 
 New maps are drawn with the original building tools, exported as `Bellweather.kit`. `lantern-market-map.js` is the first one: a `map` function lays out the place, and `people` puts residents in it.
 
