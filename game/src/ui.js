@@ -8,7 +8,7 @@ export const CHAPTERS = [
   { name: 'Whispering Woods', first: 9, plates: [['C4-title', 'Not scared', 9], ['C4-gap', 'Your turn', 10], ['C4-dark', 'Just look at me', 11], ['C4-row', 'The stone cats', 12]] },
   { name: 'Mountain Bathhouse', first: 12, plates: [['C5-title', 'The water’s hot', 12], ['C5-four', 'That’s four', 14], ['C5-bell', 'Lights for the fish', 15], ['C5-buzz', 'Don’t stop', 16]] },
   { name: 'Silent Peaks', first: 16, plates: [['C6-title', 'All over you', 16], ['C6-light', 'The smallest light', 18], ['C6-faces', 'It doesn’t have to be skyfish', 19], ['C6-gate', 'Second', 20]] },
-{ name: 'Above the Clouds', first: 20, plates: [['C7-title', 'There they are', 20], ['C7-mum', 'He’s not that sort of cat', 22], ['F5-01', 'Thank you', 23], ['F5-04', 'All the way home', 23]] },
+{ name: 'Above the Clouds', first: 20, plates: [['C7-title', 'There they are', 20], ['C7-mum', 'She’s not that sort of cat', 22], ['F5-01', 'Thank you', 23], ['F5-04', 'All the way home', 23]] },
   { name: 'One Year Later', label: 'Epilogue', first: 23, plates: [['C8-asleep', 'The same place', 23], ['F6-01', 'Quite big for my age', 24], ['F6-02', 'It doesn’t fit', 24], ['F1-01', 'Every autumn', 24]] }];
 export class UI {
   constructor(game) {

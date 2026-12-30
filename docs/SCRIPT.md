@@ -1,5 +1,7 @@
 # The Golden Trail
 
+**Bramble is a she** (decided 30 December 2026, with her voice). Older stage directions below may still say he.
+
 *Seven chapters and an epilogue, all built.*
 
 ## The story in short
@@ -568,7 +570,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** It's all right! That's Bramble!
 >
-> **EMBER:** He's not that sort of cat. I don't think there *is* that sort.
+> **EMBER:** She's not that sort of cat. I don't think there *is* that sort.
 
 *Two large fish come forward anyway. Ember hits them so hard that all three go spinning.*
 
