@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>First Light · Bellweather</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1725;color:#ffeeda;font:15px system-ui}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav,header{position:absolute;display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:center;left:50%;transform:translateX(-50%);width:max-content;max-width:98%;padding:9px 13px;background:#11192aeb;border:1px solid #edcf875c;border-radius:16px}
+header{top:14px}nav{bottom:16px}b{font: bold 21px Georgia;color:#ffdc93;margin-right:8px}
+button,select{background:#26354c;color:inherit;cursor:pointer;border:0;border-radius:9px;padding:9px 14px;font:inherit}
+button:hover,select:hover{background:#46536e}button[aria-pressed=true],select{background:#ffdfa3;color:#151f35}
+[hidden]{display:none}small{font-size:12px}output{position:absolute;top:45%;text-align:center;width:100%}
+@media(max-width:680px){small{display:none}button,select{padding:6px 8px;font-size:13px}}
+</style>
+<canvas id="harbour" aria-label="Drag to turn the cat, scroll to zoom"></canvas>
+<output>Lighting Lantern Market…</output>
+<header hidden><b>First Light</b><select aria-label="Character"></select><select aria-label="Pose" id="pose"></select><button id="pause">Pause</button></header>
+<nav hidden><small>Drag to turn · Scroll to zoom · H hides controls</small></nav>
+<script type="module" src="./src/first-light.js"></script>
+</html>

@@ -4,6 +4,8 @@ A walking storybook about a small cat and a lost baby skyfish.
 
 > An independent community project. The original town, cats and engine were built with GitHub Copilot and GPT-6.3 Astra. The story version was built with Claude Code. Shared under the MIT licence, as is, without warranty. Not a Microsoft product or supported by Microsoft.
 
+**First Light cats — complete.** GPT-6.3 created the in-game cat designs. Opus 5.6 built The Golden Trail around them. The full cast now uses First Light by default. [Cat handoff for Claude, source and reference views](docs/FIRST-LIGHT.md) · [Cast gallery](docs/first-light/cast.jpg)
+
 ![Bramble and Ember on the bridge](game/public/panels/F2-04.webp)
 
 Ember has fallen out of the sky and landed in a street full of cats, and he is very frightened of cats. Be the one who walks him home along the golden trail his family left behind. You are Bramble: hold **W** and follow the path. There are no quests, scores or timers. Painted story scenes join one chapter to the next, and every chapter has its own map.
