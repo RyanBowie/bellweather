@@ -10,7 +10,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 ## How the world works
 
-- Every autumn the skyfish fly over, the way birds do, on their way to somewhere warmer.
+- Every autumn the skyfish fly over, the way birds do, on their way to somewhere warmer. Home is wherever it's summer, so they follow it round the world once a year. The way is long and mostly dark. The mountain is the only place on it above the clouds, and the last proper sun they get.
 - They drop gold as they fly. It settles on the ground in a trail, and it always leads to the top of the mountain, where they rest before the long crossing.
 - When the snow stops, they go. Ember has to get there first.
 
@@ -240,7 +240,19 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** In the winter, that's where the sun comes up brightest. We all get warm there, so we're glowing enough to get home.
 >
-> **BRAMBLE:** All of you?
+> **BRAMBLE:** Where's home?
+>
+> **EMBER:** Wherever it's summer. Where the sun comes up early and stays up really late.
+>
+> **BRAMBLE:** Doesn't that move?
+>
+> **EMBER:** Yes. When the days get short, we have to go and find it again. It's on the other side of the world.
+>
+> **BRAMBLE:** That's a long way.
+>
+> **EMBER:** And most of it's dark. The mountain's the only bit above the clouds, so it's the last proper sun we get.
+>
+> **BRAMBLE:** Does everyone make it?
 >
 > **EMBER:** Not everyone makes it. Some of us... our glow goes out.
 >

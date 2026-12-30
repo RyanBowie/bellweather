@@ -1,6 +1,7 @@
 """Writes game/src/voices.js: which recording goes with which line, and where in it each subtitle begins.
    python tools/sound/voices.py deck.json [more.json ...]   (each maps a line of dialogue to {f: file, who: ...})"""
 import json, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 from math import log as ln
 from pathlib import Path
@@ -12,8 +13,9 @@ for t in [t for t in lines if t not in game]: print('no longer said:', lines[t][
 js = "import('" + (ROOT / 'game/src/captions.js').as_uri() + "').then(({phrases})=>{let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.stringify(JSON.parse(s).map(t=>phrases(t)))))})"
 parts = json.loads(subprocess.run(['node', '--input-type=module', '-e', js], input=json.dumps(list(lines)), capture_output=True, text=True, encoding='utf8', check=True).stdout)
 out = []
-for (text, v), P in zip(lines.items(), parts):
-    log = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(CLIPS / (v['f'] + '.mp3')), '-af', 'silencedetect=n=-40dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
+scan = lambda v: subprocess.run(['ffmpeg', '-hide_banner', '-i', str(CLIPS / (v['f'] + '.mp3')), '-af', 'silencedetect=n=-40dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
+with ThreadPoolExecutor(6) as pool: logs = list(pool.map(scan, lines.values()))
+for (text, v), P, log in zip(lines.items(), parts, logs):
     h, m, s = re.search(r'Duration: (\d+):(\d+):([\d.]+)', log).groups(); D = int(h) * 3600 + int(m) * 60 + float(s)
     gaps = [(float(a) + float(b), float(b)) for a, b in re.findall(r'silence_start: ([\d.]+)[\s\S]*?silence_duration: ([\d.]+)', log)]; at = []
     # Match sentences to pauses: of all the ways to break the line up, the one whose pieces best fit how long each sentence takes to say.
