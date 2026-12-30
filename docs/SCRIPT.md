@@ -468,7 +468,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** When we were flying. She said wait for everyone, and I didn't, because I wanted to be first.
 >
-> **EMBER:** So I don't think I got lost. I think I did it.
+> **EMBER:** That's why I got lost. It's my fault.
 >
 > **BRAMBLE:** It was very windy, and you're very small. That's all it was.
 

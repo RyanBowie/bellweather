@@ -17,7 +17,7 @@ export const VOICED = {
   "I think it’s the same thing.": ["deck-29", 1.83],
   "Bramble? Mum told me to wait.": ["deck-30", 2.65],
   "When we were flying. She said wait for everyone, and I didn’t, because I wanted to be first.": ["deck-31", 6.93, 2.02],
-  "So I don’t think I got lost. I think I did it.": ["deck-32", 4.05],
+  "That’s why I got lost. It’s my fault.": ["deck-32", 3.45],
   "You’re buzzing.": ["deck-34", 2.48],
   "Don’t stop.": ["deck-36", 1.16],
   "I’ll stay awake.": ["deck-01", 1.17],
