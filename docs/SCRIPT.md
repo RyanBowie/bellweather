@@ -234,13 +234,17 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **BRAMBLE:** And the gold?
 >
-> **EMBER:** It comes off when we're happy. Or when we sneeze.
+> **EMBER:** It comes from the sun. We soak it up, and a little bit falls off when we fly.
 >
-> **EMBER:** There's always more near the mountain. Everyone starts singing. That's the best bit.
+> **BRAMBLE:** Is that why you go to the mountain?
 >
-> **BRAMBLE:** And after the mountain?
+> **EMBER:** In the winter, that's where the sun comes up brightest. We all get warm there, so we're glowing enough to get home.
 >
-> **EMBER:** Somewhere warm. Mum says you can see the bottom of the sea, and it's never dark.
+> **BRAMBLE:** All of you?
+>
+> **EMBER:** Not everyone makes it. Some of us... our glow goes out.
+>
+> **BRAMBLE:** Yours won't. I'll get you there.
 >
 > **EMBER:** I haven't been yet. This was going to be my first time.
 >
@@ -253,16 +257,6 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 > **BRAMBLE:** But birds don't glow.
 >
 > **EMBER:** No. They're quite jealous.
->
-> **BRAMBLE:** So why do you go up there? To the mountain?
->
-> **EMBER:** It's where the sun comes up first. We go every year, to make sure we're all glowing the same way.
->
-> **BRAMBLE:** All of you?
->
-> **EMBER:** Not everyone makes it. Some of us... our glow goes out.
->
-> **BRAMBLE:** Yours won't. I'll get you there.
 >
 > **BRAMBLE:** Has your mum ever met a cat?
 >
