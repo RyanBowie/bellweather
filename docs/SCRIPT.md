@@ -366,7 +366,17 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** Don't stop.
 
-*He falls asleep. Pressing W gets Bramble up, very carefully, with Ember still asleep on his head.*
+*He falls asleep. Stay as long as you like. Pressing W closes Bramble's eyes.*
+
+### FILM 7: The night on the deck
+
+*No words. Water, and a purr.*
+
+*Ember drifts down to Bramble's chest and his light sinks low. Bramble stays awake. Hours pass. The cloud clears off the mountain and there is gold at the top of it, a long way up. Bramble lifts his head and looks at it. Much later his eyes close, and it is morning, with Ember asleep on top of his head.*
+
+### SCENE: Morning
+
+*Sunrise over the spring. Bramble wakes and gets up, very carefully, with Ember still asleep on his head.*
 
 ---
 
