@@ -7,7 +7,6 @@ import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray } from '../water.js';
 import { playReel, readyReel } from '../film.js';
 import { makeShoal } from '../shoal.js';
-import { VOICED } from '../voices.js';
 // Chapter 5. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north, from the first pool to the open spring.
 const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, SCENE = 12, L90 = Math.PI / 2, PORCH = 23.0, WALL = 30.9, MABEL = [[PORCH + .05, 2.62, -L90], [29.35, 2.35, -L90]];
 export function place(s, u = 0, y = 0) { const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
@@ -74,7 +73,7 @@ export const bathhouse = {
   crown(g) { if (g.first) { const e = g.eye, a = g.aim, l = Math.hypot(a.x - e.x, a.z - e.z) || 1, q = g.whereabouts(e.x + (a.x - e.x) / l * .50, e.z + (a.z - e.z) / l * .50); return { s: q.s, u: q.u, y: e.y + (a.y - e.y) / 4 * .5 + .42 + .006 * Math.sin(g.t * 1.6), look: 'ahead', near: 2 }; } const H = g.B.cat.root.children[1], v = g.hero.pos.clone().set(0, .66, -.10); H.updateWorldMatrix(true, false); v.applyMatrix4(H.matrixWorld); return { s: Z0 - v.z, u: v.x, y: v.y + .035, look: 'ahead', near: 1 }; },
   async story(g, from) {
     const { ui, sound, pip, act } = g, C = this.cast, M = C.mabel, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), mab = t => say(t, 'mabel', 'Mabel'), near = (ds, y, u = 0, look = 'cat') => () => ({ s: g.s + ds, u: g.u + u, y: Y + y, look, near: 1 });
-    sound.song = 'bath'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; pip.light = .85; g.lying = false; act(null); g.goal = null; this.parted = false; this.greet = 0; sound.purr(0); sound.pace = 1; this.flock = this.flockTo = this.flown = 0; sound.learn(Object.values(VOICED).map(v => v[0]).filter(n => n.startsWith('deck'))); this.ribbon.length = 3.2; if (from >= 14) { const p = place(...MABEL[1]); M.actor.pos.set(p.x, Y, p.z); M.actor.yaw = MABEL[1][2]; M.actor.support = null; }
+    sound.song = 'bath'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; pip.light = .85; g.lying = false; act(null); g.goal = null; this.parted = false; this.greet = 0; sound.purr(0); sound.pace = 1; this.flock = this.flockTo = this.flown = 0; sound.scene('deck'); this.ribbon.length = 3.2; if (from >= 14) { const p = place(...MABEL[1]); M.actor.pos.set(p.x, Y, p.z); M.actor.yaw = MABEL[1][2]; M.actor.support = null; }
     const lift = f => t => { const q = f(t); q.y += Y; return q; }, look = f => { if (g.first) g.gazeAt = f; }, at = (o, y, k = 2.4) => () => ({ x: o.x, y, z: o.z, k }), H = M.actor.pos, walks = (top, down = 0) => { const base = g.pipAt; return g.pipAt = t => { const q = base(t); if (!g.first) { q.y += Y - down; if (down) q.u *= .7; } q.s = Math.min(q.s, top); return q; }; }; g.over = 0; g.gazeAt = null; void H;
     if (from < 13) {
       g.shot = null; g.control = true; g.cap = PORCH; g.follow(); const path = walks(PORCH + .6);

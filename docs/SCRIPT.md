@@ -214,7 +214,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **BRAMBLE:** We'll find them.
 
-*The boat drifts by herself for a while, and Ember tells him how skyfish live.*
+*The boat drifts by herself for a while, and Ember tells her how skyfish live.*
 
 > **BRAMBLE:** What's it like? Up there.
 >
@@ -230,29 +230,41 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **BRAMBLE:** What do you eat?
 >
-> **EMBER:** Weather, mostly. Fog's like porridge. Sunsets are the best, but you have to share.
+> **EMBER:** Weather, mostly. Fog's like porridge. Rain's more of a soup.
 >
 > **BRAMBLE:** And the gold?
 >
 > **EMBER:** It comes off when we're happy. Or when we sneeze.
 >
-> **EMBER:** There's always more near the mountain. Everyone starts singing. That's the best bit. *(He loops the loop.)*
+> **EMBER:** There's always more near the mountain. Everyone starts singing. That's the best bit.
 >
 > **BRAMBLE:** And after the mountain?
 >
 > **EMBER:** Somewhere warm. Mum says you can see the bottom of the sea, and it's never dark.
 >
-> **EMBER:** I haven't been yet. This was going to be my first time. *(He stops moving.)*
+> **EMBER:** I haven't been yet. This was going to be my first time.
 >
 > **BRAMBLE:** It still is.
 >
-> **EMBER:** What did you think we were? Before me? *(He comes round to look at you.)*
+> **EMBER:** What did you think skyfish were, before you met me?
 >
-> **BRAMBLE:** Lights, with somewhere to be.
+> **BRAMBLE:** I didn't really know. I thought you were birds, at first. They go that way every autumn too.
 >
-> **EMBER:** That's quite good. I'm going to tell Mum that.
+> **BRAMBLE:** But birds don't glow.
 >
-> **BRAMBLE:** Has she ever met a cat?
+> **EMBER:** No. They're quite jealous.
+>
+> **BRAMBLE:** So why do you go up there? To the mountain?
+>
+> **EMBER:** It's where the sun comes up first. We go every year, to make sure we're all glowing the same way.
+>
+> **BRAMBLE:** All of you?
+>
+> **EMBER:** Not everyone makes it. Some of us... our glow goes out.
+>
+> **BRAMBLE:** Yours won't. I'll get you there.
+>
+> **BRAMBLE:** Has your mum ever met a cat?
 >
 > **EMBER:** Nobody has. I'm the first.
 >

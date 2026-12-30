@@ -1,6 +1,8 @@
 """Writes game/src/voices.js: which recording goes with which line, and where in it each subtitle begins.
    python tools/sound/voices.py deck.json [more.json ...]   (each maps a line of dialogue to {f: file, who: ...})"""
 import json, re, subprocess, sys
+from itertools import combinations
+from math import log as ln
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; CLIPS = ROOT / 'game/public/voices'
 lines = {}
@@ -12,11 +14,13 @@ for (text, v), P in zip(lines.items(), parts):
     log = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(CLIPS / (v['f'] + '.mp3')), '-af', 'silencedetect=n=-40dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
     h, m, s = re.search(r'Duration: (\d+):(\d+):([\d.]+)', log).groups(); D = int(h) * 3600 + int(m) * 60 + float(s)
     gaps = [(float(a) + float(b), float(b)) for a, b in re.findall(r'silence_start: ([\d.]+)[\s\S]*?silence_duration: ([\d.]+)', log)]; at = []
-    # Match sentences to pauses: the longest ones, in order, not too near either end. The subtitle changes at the one that ends its phrase.
-    ends = lambda t: len(re.findall(r'[.!?…]+[’”]?(?=\s|$)', t)); n = ends(text) - 1; full = [g for g in gaps if .25 < g[0] < D - .25]
-    stops = sorted(sorted(full, key=lambda g: -g[1])[:n]); k = 0; said, total = 0, sum(map(len, P))
+    # Match sentences to pauses: of all the ways to break the line up, the one whose pieces best fit how long each sentence takes to say.
+    S = [x for x in re.split(r'(?<=[.!?…])\s+(?=[^a-z])', text) if x]; full = [g for g in gaps if .25 < g[0] < D - .25]; want = [len(x) / 13 + .3 for x in S]
+    fit = lambda c: 1.2 * sum(g[1] for g in c) - sum(abs(ln(max(.05, y - x) / e)) for x, y, e in zip([0] + [g[0] for g in c], [g[0] - g[1] for g in c] + [D], want))
+    stops = max(combinations(full, len(S) - 1), key=fit, default=None); k, said, total = 0, 0, sum(map(len, P))
     for p in P[:-1]:
-        k += ends(p); said += len(p); at.append(round(stops[k - 1][0] - .06 if p[-1] in '.!?…' and len(stops) == n else D * said / total, 2))
+        said += len(p); k = next((i for i in range(1, len(S)) if len(' '.join(S[:i])) >= len(' '.join(P[:P.index(p) + 1]))), 0) if p[-1] in '.!?…' else 0
+        at.append(round(stops[k - 1][0] - .06 if k and stops else D * said / total, 2))
     out.append((text, v['f'], round(D, 2), at)); 
     if at: print(f"{v['f']}  {D:.2f}s  {at}  {' | '.join(P)}")
 body = '\n'.join(f"  {json.dumps(t, ensure_ascii=False)}: [{json.dumps(f)}, {d}{''.join(f', {a}' for a in at)}]," for t, f, d, at in out)
