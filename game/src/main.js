@@ -22,7 +22,7 @@ let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } cat
 const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z }), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turnTo = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
 class Game {
   constructor() {
-    this.ch = BOOK[0]; this.prefs = { sound: .8, music: .6, text: '1', linger: '1', quality: 'auto', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, ...saved.prefs }; this.reached = saved.reached || 0; this.sound = new Sound(); this.touch = matchMedia('(pointer: coarse)').matches; this.t = 0; this.s = 0; this.u = .12; this.yaw = 0; this.cap = 0; this.low = 0; this.speed = 0; this.control = false; this.waits = []; this.keys = new Set(); this.look = { x: 0, y: 0 }; this.push = 0; this.shot = null; this.idle = 0; this.running = false; this.rate = 1;
+    this.ch = BOOK[0]; this.prefs = { sound: .8, music: .6, voice: .8, text: '1', linger: '1', quality: 'auto', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, ...saved.prefs }; this.reached = saved.reached || 0; this.sound = new Sound(); this.touch = matchMedia('(pointer: coarse)').matches; this.t = 0; this.s = 0; this.u = .12; this.yaw = 0; this.cap = 0; this.low = 0; this.speed = 0; this.control = false; this.waits = []; this.keys = new Set(); this.look = { x: 0, y: 0 }; this.push = 0; this.shot = null; this.idle = 0; this.running = false; this.rate = 1;
     this.ui = new UI(this); addEventListener('resize', () => this.view?.resize?.()); this.eye = v3(); this.aim = v3(); this.fov = 50; this.pv = v3(); this.lead = null; this.input();
   }
   // Build one chapter's map on a fresh canvas, then put the old one away.
@@ -85,7 +85,7 @@ class Game {
   fade(on) { $('black').style.opacity = on ? 1 : 0; return new Promise(r => setTimeout(r, 1100)); }
   save(n) { this.reached = Math.max(this.reached, n); this.at = n; this.store(); }
   store() { try { localStorage.setItem(KEY, JSON.stringify({ at: this.at ?? saved.at ?? 0, reached: this.reached, prefs: this.prefs })); } catch { /* nothing to keep it in */ } }
-  prefsChanged() { this.sound.vol = { sound: this.prefs.sound, music: this.prefs.music }; this.sound.volumes(); if (this.view) this.view.setQuality(this.prefs.quality); this.store(); }
+  prefsChanged() { this.sound.vol = { sound: this.prefs.sound, music: this.prefs.music, voice: this.prefs.voice }; this.sound.volumes(); if (this.view) this.view.setQuality(this.prefs.quality); this.store(); }
   restart(i = this.number) { this.at = BOOK[i].first; this.store(); location.reload(); }
   resume() { this.keys.clear(); if (this.finished) { location.reload(); } }
   finish() { if (BOOK[this.number + 1]) { this.turnPage(this.number + 1); return; } this.finished = true; $('black').style.opacity = 1; this.at = 0; this.store(); this.sound.musicOn = false; this.ui.end(); }
@@ -113,7 +113,7 @@ class Game {
     if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip', 'tilt', 'rise', 'sit', 'curl', 'sleep']) L[k] = ease(L[k] || 0, (q[k] || 0) + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); // Front paws can be placed on their own: out is how far forward, up is how high.
       L.reach ||= [0, 0, 0, 0]; L.paws ||= [0, 0, 0, 0]; for (const i of [0, 1]) { L.reach[i] = ease(L.reach[i], q.out?.[i] || 0, 6, dt); L.paws[i] = ease(L.paws[i], q.up?.[i] || 0, 6, dt); } L.blink = q.blink || (Math.sin(t * 1.31) > .995 ? 1 : 0); if (!G && Math.abs(L.yaw) < .04 && L.dip < .03) this.lead = null; }
     this.camera(dt);
-    if (this.pip.film) { const sp = this.ui.speaking, on = sp ? this.ui.talking && sp.who === 'Ember' : t < (this.talkTill || 0); this.pip.talk = on ? .35 + .65 * Math.abs(Math.sin(t * 13.7) * Math.sin(t * 8.1 + 1)) : 0; }
+    if (this.pip.film) { const sp = this.ui.speaking, on = sp ? this.ui.talking && sp.who === 'Ember' : t < (this.talkTill || 0); this.pip.talk = on && sp?.rec ? .15 + .85 * this.sound.mouth : on ? .35 + .65 * Math.abs(Math.sin(t * 13.7) * Math.sin(t * 8.1 + 1)) : 0; }
     const v = this.view, U = v.u; B.life.advance(t, dt); B.cat.update(t, dt, false, false, this.lead || undefined); this.others(t, dt); U.catAt.value.copy(h.pos); U.catAngle.value = h.yaw; U.chase.value = this.shot && !this.first ? 0 : 1; U.peek.value = 0; v.brush([{ actor: h }], dt); this.ch.update(t, dt, this.s, this); this.pip.update(t, dt); this.fx.flush(); B.life.update(t, dt, false, undefined); this.ui.update(dt);
   }
   others(t, dt) {

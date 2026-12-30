@@ -1,5 +1,6 @@
 // Dialogue, passing remarks, prompts and the storybook.
 import { Caption, phrases } from './captions.js';
+import { VOICED } from './voices.js';
 const $ = id => document.getElementById(id), VOICE = { Ember: 880, Bramble: 294, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 };
 export const CHAPTERS = [
   { name: 'Firefly Lane', plates: [['F1-09', 'One eye opens', 0], ['E1-guard', 'Somebody in the way', 1], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
@@ -12,13 +13,13 @@ export const CHAPTERS = [
   { name: 'One Year Later', label: 'Epilogue', first: 23, plates: [['C8-asleep', 'The same place', 23], ['F6-01', 'Quite big for my age', 24], ['F6-02', 'It doesn’t fit', 24], ['F1-01', 'Every autumn', 24]] }];
 export class UI {
   constructor(game) {
-    this.g = game; this.speaking = null; const seat = who => game.seat(who), faces = who => game.faces(who); this.words = new Caption('talk', seat, faces); this.aside = new Caption('bark', seat, faces); this.aside.met = this.words.met; $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.page(); game.resume(); };
+    this.g = game; this.speaking = null; const seat = who => game.seat(who), faces = who => game.faces(who); this.words = new Caption('talk', seat, faces); this.aside = new Caption('bark', seat, faces); this.aside.met = this.words.met; $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.carryOn(); game.sound.page(); game.resume(); };
     $('book').addEventListener('click', e => { if (e.target === $('book')) $('book').close(); }); $('restart').onclick = () => { const i = this.shown; if (confirm(`Go back to the start of ${CHAPTERS[i].name}?`)) game.restart(i); };
-    const p = game.prefs; $('prefs').innerHTML = `<label>Sound <input type="range" name="sound" min="0" max="1" step=".05"></label><label>Music <input type="range" name="music" min="0" max="1" step=".05"></label><label>Subtitles <select name="text"><option value="1">As they are said</option><option value="0">All at once</option></select></label><label>They stay <select name="linger"><option value="1">As long as it takes to say</option><option value="1.8">Longer</option></select></label><label>Picture <select name="quality"><option value="auto">Automatic</option><option value="high">Finest</option><option value="medium">Balanced</option><option value="low">Fastest</option></select></label><label>Still camera <input type="checkbox" name="calm"></label>`;
+    const p = game.prefs; $('prefs').innerHTML = `<label>Sound <input type="range" name="sound" min="0" max="1" step=".05"></label><label>Music <input type="range" name="music" min="0" max="1" step=".05"></label><label>Voices <input type="range" name="voice" min="0" max="1" step=".05"></label><label>Subtitles <select name="text"><option value="1">As they are said</option><option value="0">All at once</option></select></label><label>They stay <select name="linger"><option value="1">As long as it takes to say</option><option value="1.8">Longer</option></select></label><label>Picture <select name="quality"><option value="auto">Automatic</option><option value="high">Finest</option><option value="medium">Balanced</option><option value="low">Fastest</option></select></label><label>Still camera <input type="checkbox" name="calm"></label>`;
     for (const el of $('prefs').elements) { if (el.type === 'checkbox') el.checked = p[el.name]; else el.value = p[el.name]; el.oninput = () => { p[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; game.prefsChanged(); }; } $('prefs').onsubmit = e => e.preventDefault();
   }
   get open() { return $('book').open; }
-  book(page = this.g.number || 0) { if (this.open) return; this.g.sound.page(); this.page(page); $('book').showModal(); $('close').textContent = this.g.finished ? 'Back to the title' : 'Back to the story'; }
+  book(page = this.g.number || 0) { if (this.open) return; this.g.sound.hold(); this.g.sound.page(); this.page(page); $('book').showModal(); $('close').textContent = this.g.finished ? 'Back to the title' : 'Back to the story'; }
   page(i) {
     const reach = this.g.reached, c = CHAPTERS[i]; this.shown = i; $('restart').hidden = !(i === 0 || (c.first && reach >= c.first)); $('bnum').textContent = c.label || `Chapter ${i + 1}`; $('bname').textContent = c.name;
     $('plates').innerHTML = c.plates.map(p => p && reach >= p[2] ? `<figure class="plate"><div style="background-image:url(panels/${p[0]}.webp)"></div><figcaption>${p[1]}</figcaption></figure>` : `<figure class="plate blank"><div></div><figcaption>${p ? 'Further along' : 'Not painted yet'}</figcaption></figure>`).join('');
@@ -32,15 +33,17 @@ export class UI {
   passing(dt) { const r = this.rest; if (!r || (r.left -= dt) > 0 || !r.parts.length) return; const p = r.parts.shift(); r.left = this.airtime(p); this.aside.show(p, r.who, this.g.prefs.text === '0'); }
   // One speech. It moves on by itself; a tap only hurries it. Resolves when it has been said.
   say(text, { who = 'Ember', face = 'pip' } = {}) {
-    this.hint(null); this.bark(null); return new Promise(done => { this.speaking = { who, face, done, text, n: 0, i: -1, parts: phrases(text), voice: VOICE[who] }; this.part(); });
+    this.hint(null); this.bark(null); return new Promise(done => { this.speaking = { who, face, done, text, n: 0, i: -1, parts: phrases(text), voice: VOICE[who] }; const v = VOICED[text]; if (v && this.g.sound.speak(v[0])) this.speaking.rec = { name: v[0], long: v[1], from: [0, ...v.slice(2)] }; this.part(); });
   }
-  part() { const s = this.speaking; if (++s.i >= s.parts.length) { this.speaking = null; this.words.hide(); s.done(); return; } s.line = s.parts[s.i]; s.k = s.at = 0; s.left = Math.max(1.15, .75 + s.line.length * .026) * (+this.g.prefs.linger || 1); this.words.show(s.line, s.who, this.g.prefs.text === '0'); if (this.g.prefs.text === '0') this.reveal(); }
+  part() { const s = this.speaking; if (++s.i >= s.parts.length) { this.speaking = null; this.words.hide(); if (s.rec) this.g.sound.quiet(); s.done(); return; } s.line = s.parts[s.i]; s.k = s.at = 0; s.left = Math.max(1.15, .75 + s.line.length * .026) * (+this.g.prefs.linger || 1); this.words.show(s.line, s.who, this.g.prefs.text === '0'); if (this.g.prefs.text === '0') this.reveal(); }
   reveal() { const s = this.speaking; if (!s) return; s.k = s.line.length; this.words.say(1e9); }
-  next() { const s = this.speaking; if (!s || this.open) return; if (s.k < s.line.length) this.reveal(); else this.part(); }
+  next() { const s = this.speaking; if (!s || this.open) return; if (s.rec) { const to = s.rec.from[s.i + 1]; if (to !== undefined) this.g.sound.speak(s.rec.name, to); this.part(); return; } if (s.k < s.line.length) this.reveal(); else this.part(); }
   // Still opening his mouth, rather than leaving a line up to be read.
-  get talking() { const s = this.speaking; return !!s && s.k < s.line.length; }
+  get talking() { const s = this.speaking; if (s?.rec) return this.g.sound.mouth > .06; return !!s && s.k < s.line.length; }
   update(dt) {
     this.words.place(dt); this.aside.place(dt); this.aside.run(dt); this.passing(dt); const s = this.speaking; if (!s) return;
+    // A recorded line keeps its own time: the words come out with it, and the subtitle changes where the voice pauses.
+    if (s.rec) { const r = s.rec, a = r.from[s.i], b = r.from[s.i + 1], now = this.g.sound.said, end = b ?? r.long; s.k = Math.max(s.k, Math.min(s.line.length, (now - a) / Math.max(.3, end - a - .25) * s.line.length + 3)); this.words.say(s.k); if (!this.g.sound.take || now >= (b ?? r.long + .30 * (+this.g.prefs.linger || 1))) this.part(); return; }
     if (s.k < s.line.length) { s.at -= dt; while (s.at <= 0 && s.k < s.line.length) { const c = s.line[s.k++]; s.n++; if (s.voice && s.k % 2) this.g.sound.babble(c, s.voice); s.at += '.!?'.includes(c) ? .24 : c === ',' ? .15 : .042; } this.words.say(s.k); return; }
     if ((s.left -= dt) <= 0) this.part();
   }
