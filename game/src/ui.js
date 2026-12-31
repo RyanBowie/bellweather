@@ -12,7 +12,7 @@ export const CHAPTERS = [
   { name: 'One Year Later', label: 'Epilogue', first: 23, plates: [['C8-asleep', 'The same place', 23], ['F6-01', 'Quite big for my age', 24], ['F6-02', 'It doesn’t fit', 24], ['F1-01', 'Every autumn', 24]] }];
 export class UI {
   constructor(game) {
-    this.g = game; this.speaking = null; const seat = who => game.seat(who), faces = who => game.faces(who); this.words = new Caption('talk', seat, faces); this.aside = new Caption('bark', seat, faces); this.aside.met = this.words.met; $('meow').onclick = () => game.meow(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.carryOn(); game.sound.page(); game.resume(); };
+    this.g = game; this.speaking = null; const seat = who => game.seat(who), faces = who => game.faces(who); this.words = new Caption('talk', seat, faces); this.aside = new Caption('bark', seat, faces); this.aside.met = this.words.met; $('call').onclick = () => game.callEmber(); $('open').onclick = () => this.book(); $('close').onclick = () => $('book').close(); $('book').onclose = () => { game.sound.carryOn(); game.sound.page(); game.resume(); };
     $('book').addEventListener('click', e => { if (e.target === $('book')) $('book').close(); }); $('restart').onclick = () => { const i = this.shown; if (confirm(`Go back to the start of ${CHAPTERS[i].name}?`)) game.restart(i); };
     const p = game.prefs; $('prefs').innerHTML = `<label>Sound <input type="range" name="sound" min="0" max="1" step=".05"></label><label>Music <input type="range" name="music" min="0" max="1" step=".05"></label><label>Voices <input type="range" name="voice" min="0" max="1" step=".05"></label><label>Subtitles <select name="text"><option value="1">As they are said</option><option value="0">All at once</option></select></label><label>They stay <select name="linger"><option value="1">As long as it takes to say</option><option value="1.8">Longer</option></select></label><label>Picture <select name="quality"><option value="auto">Automatic</option><option value="high">Finest</option><option value="medium">Balanced</option><option value="low">Fastest</option></select></label><label>Still camera <input type="checkbox" name="calm"></label>`;
     for (const el of $('prefs').elements) { if (el.type === 'checkbox') el.checked = p[el.name]; else el.value = p[el.name]; el.oninput = () => { p[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; game.prefsChanged(); }; } $('prefs').onsubmit = e => e.preventDefault();
@@ -25,7 +25,10 @@ export class UI {
     $('toc').innerHTML = CHAPTERS.map((k, j) => j < 1 || (k.first && reach >= k.first) || (reach >= 9 && j === 3) ? `<button type="button" data-p="${j}" aria-current="${i === j}"><b>${k.label ? '✦' : j + 1}</b>${k.name}</button>` : `<span><b>${k.label ? '✦' : j + 1}</b>${k.name}</span>`).join(''); $('toc').querySelectorAll('button').forEach(b => { b.onclick = () => { this.g.sound.page(); this.page(+b.dataset.p); }; });
   }
   hint(t) { $('hint').hidden = !t; if (t) $('hint').textContent = t; }
-  prompt(on, text = 'Meow') { $('meow').hidden = !on; $('meow').lastElementChild.textContent = text; }
+  prompt(on, text = 'Call Ember') {
+    this.callPrompt = on;
+    $('call').classList.remove('walking');
+    $('call').hidden = !on; $('call').firstElementChild.textContent = this.g.touch ? 'Tap' : this.g.padConnected ? 'Y' : 'E'; $('call').lastElementChild.textContent = text; }
   end() { $('theend').hidden = false; $('black').style.opacity = 1; $('fromstart').onclick = () => location.reload(); $('look').onclick = () => { $('theend').hidden = true; this.book(CHAPTERS.length - 1); }; }
   bark(text, who = 'Ember') { const S = this.g.sound; if (!text) { if (this.rest?.rec && S.take?.name === this.rest.rec.name) S.quiet(); this.rest = null; this.aside.hide(); return 0; } this.hint(null); this.rest = { who, parts: phrases(text), left: 0 }; const v = !this.speaking && S.take_(text);
     if (v && S.speak(v[0])) { this.rest.rec = { name: v[0], long: v[1], from: [LEAD[v[0]] || 0, ...v.slice(2)], i: -1 }; this.passing(0); return v[1] + .35; } const long = this.rest.parts.reduce((a, p) => a + this.airtime(p), 0); this.passing(0); return long; }
@@ -35,7 +38,7 @@ export class UI {
     if (!r || (r.left -= dt) > 0 || !r.parts.length) return; const p = r.parts.shift(); r.left = this.airtime(p); this.aside.show(p, r.who, this.g.prefs.text === '0'); }
   // One speech. It moves on by itself; a tap only hurries it. Resolves when it has been said.
   say(text, { who = 'Ember', face = 'pip' } = {}) {
-    this.hint(null); this.bark(null); return new Promise(done => { this.speaking = { who, face, done, text, n: 0, i: -1, parts: phrases(text), voice: VOICE[who] }; const v = this.g.sound.take_(text); if (v && this.g.sound.speak(v[0])) this.speaking.rec = { name: v[0], long: v[1], from: [LEAD[v[0]] || 0, ...v.slice(2)] }; this.part(); });
+    this.hint(null); this.bark(null); return new Promise(done => { this.speaking = { who, face, done, text, n: 0, i: -1, parts: phrases(text), voice: text === 'Ember?' ? 0 : VOICE[who] }; const v = this.g.sound.take_(text); if (v && this.g.sound.speak(v[0])) this.speaking.rec = { name: v[0], long: v[1], from: [LEAD[v[0]] || 0, ...v.slice(2)] }; this.part(); });
   }
   part() { const s = this.speaking; if (++s.i >= s.parts.length) { this.speaking = null; this.words.hide(); if (s.rec) this.g.sound.quiet(); s.done(); return; } s.line = s.parts[s.i]; s.k = s.at = 0; s.left = Math.max(1.15, .75 + s.line.length * .026) * (+this.g.prefs.linger || 1); this.words.show(s.line, s.who, this.g.prefs.text === '0'); if (this.g.prefs.text === '0') this.reveal(); }
   reveal() { const s = this.speaking; if (!s) return; s.k = s.line.length; this.words.say(1e9); }
@@ -43,6 +46,15 @@ export class UI {
   // Still opening his mouth, rather than leaving a line up to be read.
   get talking() { const s = this.speaking; if (s?.rec) return this.g.sound.mouth > .06; return !!s && s.k < s.line.length; }
   update(dt) {
+    if (this.g.touch && !this.callPrompt) {
+      const g = this.g, button = $('call');
+      const available = g.control && g.pip.visible && !this.speaking && !this.rest && !g.quest?.list && !g.mute && g.t >= (g.callAt || 0);
+      if (button.hidden === available) {
+        button.hidden = !available;
+        button.classList.toggle('walking', available);
+        button.lastElementChild.textContent = 'Call Ember';
+      }
+    }
     this.words.place(dt); this.aside.place(dt); if (!this.rest?.rec) this.aside.run(dt); this.passing(dt); const s = this.speaking; if (!s) return;
     // A recorded line keeps its own time: the words come out with it, and the subtitle changes where the voice pauses.
     if (s.rec) { const r = s.rec, a = r.from[s.i], b = r.from[s.i + 1], now = this.g.sound.said, end = b ?? r.long; s.k = Math.max(s.k, Math.min(s.line.length, (now - a) / Math.max(.3, end - a - .25) * s.line.length + 3)); this.words.say(s.k); if (!this.g.sound.take || now >= (b ?? r.long + .30 * (+this.g.prefs.linger || 1))) this.part(); return; }

@@ -63,7 +63,7 @@ export function buildMarket(E) {
     for (const [x, z, c, d, t, yaw] of [[-2.35, 23.9, 0xe9c9b8, D.carp, 4.3, .2], [2.4, 23.7, RED, D.fish, 4.1, 2.9], [-2.25, 14.6, OCHRE, D.round, 3.9, .1], [2.3, 12.2, 0x4f6f9a, D.carp, 4.2, 3], [-2.25, 5.5, TEAL, D.paw, 4, .15], [2.35, 7.3, RED, D.fish, 4.1, 3.1], [-2.3, -1.3, PLUM, D.paw, 3.9, .1], [2.3, -4.6, 0xe9c9b8, D.carp, 4.2, 3], [-2.6, -8.6, RED, D.round, 4.3, .2], [2.7, -9.6, INDIGO, D.fish, 4.2, 2.9]]) nobori(x, z, c, d, t, yaw);
     // ---- houses behind, barrels, crates, trees
     let n = 0; for (const side of [-1, 1]) for (let z = 28.4; z > -11; z -= 4.95) K.house(pen.at(side * (7.55 + r(-.15, .2)), 0, z, -side * H / 2), 4.6, 4.2, 3 + n++ * 5, false);
-    for (const [x, z] of [[-3.4, 19.3], [3.5, 16.9], [-3.4, 9.95], [3.6, 7.2], [-3.3, 1.1], [3.4, -4.3]]) { K.barrel(pen, x, 0, z, .8); if (x < 0) K.crate(pen, x - .85, 0, z + .1, .7, .55, .7); }
+    for (const [x, z] of [[-3.4, 19.3], [3.5, 16.9], [-3.4, 9.95], [3.6, 7.2], [-3.3, 1.1], [3.4, -4.3]]) { if (z !== 1.1) K.barrel(pen, x, 0, z, .8); if (x < 0) K.crate(pen, x - .85, 0, z + .1, .7, .55, .7); }
     for (const [x, z] of [[-2.2, 24.9], [2.2, 24.9], [-4.4, -8.4], [4.4, -9.3]]) K.pot(pen, x, z > 24 ? .2 : 0, z, .8, true);
     K.tree(pen, -9.5, 0, -11.3, 5.6, K.blossom); K.tree(pen, 9.6, 0, -11.6, 6, K.maple); K.parasol(pen, 4.3, 0, -12.5, RED, 1.35);
     world.stanley = K.divan(pen, 2.55, 0, -11.6, .38); K.lantern(pen, 1.7, .33, -12.75, .7, true, 0, D.moon); K.lantern(pen, 3.75, .33, -10.9, .7, false, 0, D.moon); pen.light(1.6, 1.3, -10.6, .8, 3.4, 1);

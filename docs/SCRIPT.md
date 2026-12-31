@@ -16,7 +16,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 ## The two of them
 
-**Bramble** never speaks. He answers with a look, a paw, a purr or a meow. He sleeps in the tea shop doorway on Firefly Lane.
+**Bramble** sleeps in the tea shop doorway on Firefly Lane. She speaks softly and often answers with just a look or a paw.
 
 **Ember** never stops talking, mostly because he's nervous. He is very small and very sure of himself. He bent a fin when he fell, so he can only float about as high as Bramble's ears.
 
@@ -28,7 +28,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 | **Three taps** | Bramble taps the lantern, very gently, to say he's safe | Ember taps to say he's home |
 | **The ribbon** | Ties Ember to Bramble so he can't get lost | Bramble cuts it so he can go |
 
-**WALK** is the player holding W while Ember talks. **SCENE** is in the game, with the camera on the pair. **FILM** is animated. **[E]** is a meow or a paw; if the player doesn't press it, the story carries on.
+**WALK** is the player holding W while Ember talks. **SCENE** is in the game, with the camera on the pair. **FILM** is animated. **[E]** calls Ember or follows a scene prompt. **[F]** investigates the highlighted object.
 
 ---
 
@@ -59,6 +59,8 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 *Ember comes out one fin at a time.*
 
 > **EMBER:** I'm Ember. I'm a skyfish. I'm quite big for my age.
+>
+> **BRAMBLE:** Ember?
 
 *He is the size of Bramble's ear. He finds a name stitched into the red scarf.*
 
@@ -126,7 +128,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** Bramble. Bramble. They have *soup*.
 
-*Little by little he drifts further from Bramble, and forgets to be frightened.*
+*Bramble can wave back to the hat seller and stop to smell the soup. Little by little Ember drifts further from Bramble and forgets to be frightened.*
 
 ### SCENE: Not for sale
 
@@ -144,9 +146,13 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 ### WALK: Where's Ember?
 
-*A stall sells a hundred little gold paper fish. Ember swims in among them. The crowd closes. When it clears, there are only paper fish.* **[E]**
+*On the way to the next stall, Bramble can follow a light that skips from lantern to lantern.*
 
-*Very faint, from the end of the row: tap. Tap. Tap.*
+*A stall sells a hundred little gold paper fish. Ember swims in among them. The crowd closes. When it clears, there are only paper fish.*
+
+*Tap. Tap. Tap. The paper fish on the right flutter. Bramble can call out at any point **[E]** to hear three taps again.*
+
+*Bramble rustles the fish **[F]**. The next three taps come from a barrel across the street. She lifts the lid **[F]** and out jumps a frog. One more burst of tapping. She parts the ribbons **[F]**.*
 
 ### SCENE: The ribbon
 
@@ -156,7 +162,11 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** Eleven.
 
-*Solaire pulls a long gold ribbon off his stall. He ties one end to Bramble's scarf and the other, very loosely, around Ember's tail.*
+*Solaire offers Bramble a choice of ribbons. Ember has something to say about each colour. When Bramble pulls the gold one, Ember recognises it.*
+
+> **EMBER:** That one. That one looks like home.
+
+*Solaire takes down the gold ribbon. He ties one end to Bramble's scarf and the other, very loosely, around Ember's tail.*
 
 > **SOLAIRE:** There. Now you can look at everything, and he'll still be there.
 
@@ -532,7 +542,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** I can feel it! I go brighter when I'm near it. Look!
 
-*The player digs. Some of these play only when they dig in that spot.* **[E]**
+*The player digs. Some of these play only when they dig in that spot.*
 
 > **EMBER:** Dig there! With your paws!
 >
@@ -706,7 +716,9 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *Bramble, who has never once raised her voice, takes a very deep breath.* **[E]**
 
-*It is the loudest meow in the world. It goes right across the clouds. Every single light turns round.*
+> **BRAMBLE:** Ember?
+
+*The wind carries her voice across the clouds. Every single light turns round.*
 
 > **EMBER:** I didn't know you could do that.
 >

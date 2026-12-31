@@ -29,7 +29,9 @@ Ember has fallen out of the sky and landed in a street full of cats, and he is v
 | --- | --- | --- | --- |
 | Walk, step back | W, S or the arrow keys | Hold the screen | Left stick |
 | Look around | Drag | Drag | Right stick |
-| Meow | E | Tap | A |
+| Call Ember | E | Tap Call Ember | Y |
+| Investigate a market clue or visit a stall | F or click the prompt | Tap the prompt | A |
+| Try a ribbon | A/D or ←/→, then F | Tap a colour | Left stick, then A |
 | Storybook and settings | M or Esc | Book button | Start |
 
 ## Run it

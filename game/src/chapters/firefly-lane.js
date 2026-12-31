@@ -50,9 +50,8 @@ export const lane = {
     this.view.weather = s > GATE + 4.5 ? 'after' : this.wet ? 'rain' : 'dusk'; g.sound.level.rain = g.filming ? g.sound.level.rain : this.wet ? .15 : 0;
   },
   async story(g, from) {
-    const { ui, sound, pip, act } = g, L = this.lamp, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), walk = g.touch ? 'Hold the screen to walk' : 'Hold W to walk', film = n => showFilm(n, { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden, onLast: () => { g.under = n === 'fall'; } }), near = (ds, y, u = 0) => () => ({ s: g.s + ds, u: g.u + u, y, look: 'cat', near: 1 });
+    const { ui, sound, pip, act } = g, L = this.lamp, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), walk = g.touch ? 'Hold the screen to walk' : 'Hold W to walk · E to call Ember', film = n => showFilm(n, { sound, calm: () => g.prefs.calm, isPaused: () => ui.open || document.hidden, onLast: () => { g.under = n === 'fall'; } }), near = (ds, y, u = 0) => () => ({ s: g.s + ds, u: g.u + u, y, look: 'cat', near: 1 });
     sound.scene('lane');
-    g.mute = true;
     if (from < 1) {
       pip.visible = false; this.wet = true; this.trail.amount.value = 0;
       const lamp = place(...LAMP, .23);
@@ -106,9 +105,11 @@ export const lane = {
       g.pipAt = near(1.14, .78, .36);
       await g.wait(.7);
       await say('I’m Ember. I’m a skyfish. I’m quite big for my age.', 'pip');
-      g.pipAt = near(.98, .5, .2);
       act({ ...SIT, pitch: .3 });
-      await g.wait(.75);
+      await g.wait(.35);
+      await say('Ember?', 'bramble-warm', 'Bramble');
+      g.pipAt = near(.98, .5, .2);
+      await g.wait(.45);
       await say('Bram... ble. Is that you, or is that the scarf?', 'pip');
       // A small nod, then Ember rises to meet his gaze.
       act({ ...SIT, pitch: .52 });
@@ -181,7 +182,6 @@ export const lane = {
     if (from < 3) { this.pace = 1; readyReel('bridge'); this.wet = false; L.power = .2; pip.visible = true; sound.song = 'home'; sound.musicOn = true; g.shot = null; g.follow();
       if (g.first) { g.guided = true; g.look.x = g.look.y = 0; }
       g.control = true; g.cap = END; g.low = GATE + 1; await g.until(() => g.s >= END - .05); g.control = false; g.guided = false; g.gazeAt = () => place(END + 4, 0, .7); await g.fade(true); g.gazeAt = null; g.save(3); g.fade(false); await g.film(() => film('bridge')); }
-    g.mute = false;
     g.finish();
   }
 };

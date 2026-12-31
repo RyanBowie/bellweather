@@ -21,11 +21,14 @@ export const FirstPerson = {
   leap() { if (this.air || !this.control) return; this.vy = LEAP; this.air = true; this.sound.hiss({ d: .10, f: 700, q: .6, g: .05 }); this.cool = 0; },
   stalk(dt) {
     const R = this.ch.roam, q = this.stick();
-    // In the opening walk Bramble follows the street even while looking at Ember.
+    // In town Bramble can look around while following the street.
     // A deliberate look lingers; walking then brings the turn ahead back into view.
     if (this.guided) {
       this.stared = (this.stared || 0) + dt;
       this.lookHeld = Math.max(0, (this.lookHeld || 0) - dt);
+    }
+    const focused = this.quest?.steer?.(this, q, dt);
+    if (this.guided && !focused) {
       if (q.y > 0 && this.stared > .85 && !this.lookHeld) this.look.x = turnTo(this.look.x, 0, 2.6, dt);
     }
     const L = this.look.x, a0 = this.ch.place(this.s).a, head = a0 + (this.guided ? 0 : L), run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.sprint, low = this.keys.has('ControlLeft') || this.keys.has('KeyC'), pace = 1.85 * (low ? .45 : run ? 1.75 : 1) * (this.ch.pace || 1) * (q.y < -.1 ? .68 : 1); this.crouch = ease(this.crouch || 0, low ? 1 : 0, 9, dt);
@@ -72,7 +75,7 @@ export const FirstPerson = {
   // Leaves, petals or snow, thrown up from around his feet.
   kick(p, n) { const c = this.ch.roam.litter || [0xc8752e, 0xa8522a, 0xd6a040]; this.puffs ||= []; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = .3 + Math.random() * .7; this.puffs.push({ x: p.x + Math.cos(a) * .12, y: this.fy + .04, z: p.z + Math.sin(a) * .12, vx: Math.cos(a) * v, vy: .8 + Math.random() * 1.1, vz: Math.sin(a) * v, w: Math.random() * 9, k: c[i % c.length], a: 1 }); } if (this.puffs.length > 60) this.puffs.splice(0, this.puffs.length - 60); },
   // One paw, out and down. Whatever is within reach hears about it.
-  swipe() { if (!this.control || this.swing > 0 || this.ui.open) return; this.side = 1 - (this.side || 0); this.swing = .42; this.hit = false; this.sound.whoosh(.035, .18); },
+  swipe() { if (!this.control || this.swing > 0 || this.ui.open || this.ch.guide?.activate()) return; this.side = 1 - (this.side || 0); this.swing = .42; this.hit = false; this.sound.whoosh(.035, .18); },
   batting(dt) {
     if (this.swing > 0) { this.swing -= dt; const k = 1 - Math.max(0, this.swing) / .42; if (k > .42 && !this.hit) { this.hit = true; const e = this.eye, h = this.ch.place(this.s).a + this.look.x, c = Math.cos(this.look.y), p = v3(e.x - Math.sin(h) * c * .62, e.y - Math.sin(this.look.y) * .62 - .10, e.z - Math.cos(h) * c * .62); let near = null, best = 9; for (const o of this.toys || []) { const q = o.at?.() || o, d = Math.hypot(q.x - p.x, (q.y - p.y) * .8, q.z - p.z) - (o.r || .3); if (d < .22 && d < best) { best = d; near = o; } } const cat = !near && this.B.people.all.find(c => c.visible && c.rig.root.visible && Math.hypot(c.actor.pos.x - p.x, c.actor.pos.z - p.z) < .42); if (cat) { const to = wrap(Math.atan2(e.x - cat.actor.pos.x, e.z - cat.actor.pos.z) - cat.actor.yaw); if (Math.abs(to) < 1.3) { this.lead_(cat, { yaw: to, pitch: .05 }); this.wait(2.2).then(() => { if (cat.lead) this.lead_(cat, { yaw: 0, pitch: 0 }); }); } this.sound.tone(340, { a: .03, d: .22, g: .03, to: 420, type: 'triangle', wet: .3 }); } else if (near) near.bat(this, { x: -Math.sin(h), z: -Math.cos(h) }, p); else this.ch.bat?.(this, p, { x: -Math.sin(h), z: -Math.cos(h) }); this.companion?.startled?.(p); } }
     const on = this.swing > 0, k = on ? 1 - this.swing / .42 : 0, up = on ? Math.sin(Math.min(1, k * 1.5) * Math.PI * .62) : 0; this.reach_ = ease(this.reach_ || 0, up, 30, dt); return { on, up: this.reach_, k };

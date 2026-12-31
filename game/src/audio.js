@@ -1,4 +1,4 @@
-// Nearly every sound is made here in the browser: rain, taps, chimes and a soft piano. Snow steps and meows are recordings.
+// Nearly every sound is made here in the browser: rain, taps, chimes and a soft piano. Snow steps and voices are recordings.
 import { VOICED } from './voices.js';
 export class Sound {
   constructor() { this.vol = { sound: .8, music: .6, voice: .8 }; this.takes = {}; this.level = { rain: 0, wind: 0 }; this.musicOn = false; }
@@ -8,7 +8,7 @@ export class Sound {
     const n = c.sampleRate * 3.2, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } this.hall = c.createConvolver(); this.hall.buffer = b; const hg = c.createGain(); hg.gain.value = .5; this.hall.connect(hg); hg.connect(this.fx); this.hallM = c.createConvolver(); this.hallM.buffer = b; const hm = c.createGain(); hm.gain.value = .55; this.hallM.connect(hm); hm.connect(this.mus);
     const N = c.sampleRate * 4, nb = c.createBuffer(1, N, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < N; i++) d[i] = Math.random() * 2 - 1; this.noise = nb;
     const loop = (type, f, q) => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; const l = c.createBiquadFilter(); l.type = type; l.frequency.value = f; l.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(l); l.connect(g); g.connect(this.fx); s.start(0, Math.random() * 3); return { g, l }; };
-    this.rainHi = loop('bandpass', 5200, .4); this.rainLo = loop('lowpass', 620, .3); this.windN = loop('bandpass', 420, .9); this.purrN = loop('lowpass', 190, 1.2); { const o = this.ctx.createOscillator(), d = this.purrD = this.ctx.createGain(); o.frequency.value = 23; d.gain.value = 0; o.connect(d); d.connect(this.purrN.g.gain); o.start(); } this.volumes(); this.nextDrip = 0; this.nextNote = 0; this.step = 0; this.town?.unlock(); this.volumes(); this.record();
+    this.rainHi = loop('bandpass', 5200, .4); this.rainLo = loop('lowpass', 620, .3); this.windN = loop('bandpass', 420, .9); this.purrN = loop('lowpass', 190, 1.2); { const o = this.ctx.createOscillator(), d = this.purrD = this.ctx.createGain(); o.frequency.value = 23; d.gain.value = 0; o.connect(d); d.connect(this.purrN.g.gain); o.start(); } this.volumes(); this.nextDrip = 0; this.nextNote = 0; this.step = 0; this.town?.unlock(); this.volumes(); this.record(); this.learn(['snow-23']);
   }
   // The sliders run up to a quiet ceiling: this is a game to play with a sleeping cat in the room.
   volumes() { if (!this.ctx) return; if (this.town?.master) this.town.master.gain.value = .24 * this.vol.sound; this.fx.gain.value = .36 * this.vol.sound; this.mus.gain.value = .42 * this.vol.music; this.vox.gain.value = .40 * (this.vol.voice ?? .8); }
@@ -18,15 +18,15 @@ export class Sound {
   taps(gap = .42, soft = 1) { for (let i = 0; i < 3; i++) this.tap(i * gap, soft); }
   chime(i, t = 0, g = .11) { const f = [784, 988, 1175][i]; [[1, 1, 3.2], [2.76, .35, 1.6], [5.4, .13, .7], [1.004, .5, 3.4]].forEach(([k, a, d]) => this.tone(f * k, { t, d, g: g * a, wet: .9 })); }
   mum() { [[0, 196, 247, 2.6], [1.9, 247, 185, 3.6]].forEach(([t, a, b, d]) => { for (const [k, g] of [[1, .10], [2, .028], [1.5, .018]]) this.tone(a * k, { t, a: .7, d, g, to: b * k, wet: 2.4 }); }); }
-  meow() { this.clip('meows', { g: .62, rate: .97 + Math.random() * .06, wet: .22 }); }
+
   babble(ch, base = 880) { const k = ch.toLowerCase().charCodeAt(0); if (k < 97 || k > 122) return; const n = [0, 2, 4, 7, 9][k % 5]; this.tone(base * Math.pow(2, n / 12), { d: base < 500 ? .075 : .055, g: base < 500 ? .035 : .022, type: 'triangle', to: base * 1.09 * Math.pow(2, n / 12), wet: .22 }); }
   step_(k = 1) { this.hiss({ d: .05, f: 900 + Math.random() * 500, q: .8, g: .035 * k }); this.hiss({ t: .012, d: .07, f: 4200, q: .6, g: .012 * k * this.level.rain }); }
   whoosh(g = .12, d = .7) { this.hiss({ d, f: 900, q: .7, g, wet: .6 }); }
   sparkle() { [0, 4, 7, 12, 16].forEach((n, i) => this.tone(1175 * Math.pow(2, n / 12), { t: i * .06, d: .5, g: .03, wet: .9 })); }
   page() { this.hiss({ d: .16, f: 2600, q: .5, g: .06 }); this.hiss({ t: .09, d: .12, f: 1500, q: .5, g: .04 }); }
   thump() { this.tone(150, { d: .25, g: .3, to: 55 }); this.hiss({ d: .14, f: 1300, g: .25, wet: .4 }); this.hiss({ t: .1, d: .3, f: 3500, g: .05 }); }
-  // Recorded sounds: single snow steps, longer scoops for digging, and three meows (cut by tools/sound/cut.py).
-  record() { this.clips = {}; for (const [n, slot] of [['paws', .4], ['scoops', .6], ['meows', 2]]) fetch(`sounds/${n}.mp3`).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(b => { this.clips[n] = { b, slot, n: Math.max(1, Math.round(b.duration / slot)), last: -1 }; }).catch(() => {}); }
+  // Recorded paw steps and scoops for digging.
+  record() { this.clips = {}; for (const [n, slot] of [['paws', .4], ['scoops', .6]]) fetch(`sounds/${n}.mp3`).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(b => { this.clips[n] = { b, slot, n: Math.max(1, Math.round(b.duration / slot)), last: -1 }; }).catch(() => {}); }
   clip(name, { g = 1, rate = 1, wet = 0 } = {}) { const c = this.ctx, k = this.clips?.[name]; if (!c || !k) return; let i; do i = Math.random() * k.n | 0; while (i === k.last && k.n > 1); k.last = i; const s = c.createBufferSource(), e = c.createGain(); s.buffer = k.b; s.playbackRate.value = rate; e.gain.value = g; s.connect(e); e.connect(this.fx); if (wet) { const w = c.createGain(); w.gain.value = wet; e.connect(w); w.connect(this.hall); } s.start(0, i * k.slot, k.slot - .01); }
   // Which recording goes with a line, if there is one.
   take_(text) { return VOICED[`${this.part}|${text}`] || VOICED[text]; }
@@ -41,8 +41,8 @@ export class Sound {
   carryOn() { const v = this.take; if (v && !v.s) this.speak(v.name, v.at, v.far); }
   // How open the mouth should be.
   get mouth() { if (!this.take?.s) return 0; this.ear.getFloatTimeDomainData(this.heard_); let q = 0; for (const x of this.heard_) q += x * x; return Math.min(1, Math.sqrt(q / 512) * 5); }
-  // The loudest meow in the world. It goes a long way, and comes back.
-  roar() { this.clip('meows', { g: 1.5, rate: .84, wet: 1.4 }); for (const [t, g] of [[620, .42], [1180, .22], [1800, .11]]) setTimeout(() => this.clip('meows', { g, rate: .82, wet: 1.8 }), t); this.hiss({ d: 1.6, f: 420, q: .4, g: .05, wet: 1 }); }
+  // The call across the mountain carries on the wind.
+  roar() { this.hiss({ d: 1.6, f: 420, q: .4, g: .05, wet: 1 }); }
   crunch(k = 1) { this.clip('paws', { g: .26 * k * (.7 + Math.random() * .4), rate: .94 + Math.random() * .16 }); }
   scoop(k = 1) { this.clip('scoops', { g: .34 * k * (.8 + Math.random() * .3), rate: .95 + Math.random() * .12 }); }
   purr(k) { this.purring = k; }

@@ -24,6 +24,15 @@ The title and chapter cards show progress, elapsed time and an approximate time 
 
 Ember's body and translucent fins now render in the street reflection pass. The animated model supplies the reflected pose. Still puddles show more detail and rain adds ripples. The soft light under Ember is reduced on wet paving. In Firefly Lane, the outward swoops bring the reflection into view from Bramble's height.
 
+## Bramble’s voice and Lantern Market
+
+Implemented for the first-person story. The lantern opens automatically. Bramble repeats Ember’s name in the introduction. Press E or Y between lines to call Ember on a walk, or tap **Call Ember** on a touchscreen. The game reuses Bramble’s recorded “Ember?” (`play/voices/snow-23.mp3`) in the introduction and on demand. The original snow scene still uses the same recording. No new voice files are needed.
+
+- At [the market entrance](http://127.0.0.1:5210/?dev&at=3), try the hat seller, soup and lanterns, or walk straight past all three. F, the on-screen prompt or gamepad A starts each visit.
+- At [the crowd checkpoint](http://127.0.0.1:5210/?dev&at=4), the objective, marker and tapping all point to the same clue. Calling brings a fresh three-tap reply. Rustle the paper fish, lift the barrel lid, then part the ribbons. Walking forward stops beside each clue. Time alone never solves one. Reloading the checkpoint restarts the three clues.
+- At Solaire’s stall, look along the row, use A/D or the arrow keys, or tap a colour. Try another ribbon before pulling gold. [After the ribbon](http://127.0.0.1:5210/?dev&at=5) the path continues to Stanley.
+- `quests/market-scenes.js` owns the props and visits. `quests/taps.js` controls clue order, `quests/market-ui.js` manages prompts and `quests/ribbons.js` handles the choice. The optional third-person preview keeps its shorter walk and call sequence.
+
 ## Checks
 
 Run `npm run build` and `node --test tools/cat/*.test.mjs` from the repo root. With `npm run dev`, open these local checkpoints.

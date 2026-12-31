@@ -1,13 +1,14 @@
 import { buildMarket, boats, FISH } from './lantern-market-map.js';
 import { ribbonStall } from '../quests/ribbons.js';
-import { followTaps } from '../quests/taps.js';
+import { marketGuide } from '../quests/market-ui.js';
+import { marketBarrel, marketSearch, marketVisits } from '../quests/market-scenes.js';
 import { makeSilhouette } from '../silhouette.js';
 import { regrow, seams, makeGrass } from '../foliage.js';
 import { skyfish, makeRibbon } from '../engine.js';
 import { makeTrail } from '../trail.js';
 import { makeEyes } from '../eyes.js';
 import { SIT, STAND } from '../pose.js';
-// Chapter 2. Dialogue follows docs/SCRIPT.md word for word. s is metres walked from the step, u metres right of centre.
+// Chapter 2. s is metres walked from the step, u metres right of centre.
 const Z0 = 26.8, END = 38.6, STALLS = [[5.2, -2.05, 1.25], [7.6, 2.05, 1.2], [9.9, -2.1, 1.35], [12.2, 2.05, 1.15], [14.4, -2.05, 1.2], [16.9, 1.95, 1.25]];
 // The crowd that comes between them: who, when, how fast and by what route. REST is where each one stops to shop.
 const CROWD = [
@@ -27,7 +28,7 @@ export const market = {
   // Who is out tonight. Stallholders stand behind their counters; everyone else is shopping.
   people({ cast, world }, E) {
     const R = E.residents, like = (n, o) => ({ ...R[n], ...o }), P = this.cast = {}, facing = side => -side * Math.PI / 2, keeper = (name, look, s, side, du = 0) => { P[name] = cast(look, { x: side * 4.08, y: .62, z: Z0 - s + du, yaw: facing(side) }); }, guest = (name, look, s, u, yaw, rest) => { P[name] = cast(look, { x: u, z: Z0 - s, yaw }); P[name].actor.rest = !!rest; };
-    keeper('fruit', R.Yuzu, 5.2, -1); keeper('hats', R.Sora, 7.6, 1, .3); keeper('soup', R.Mochi, 9.9, -1, -.35); keeper('fish', R.Nori, 12.2, 1); keeper('grill', like('Nori', { scarf: 0xd9772e, size: .28 }), 14.6, -1, -.6); keeper('lights', like('Yuzu', { scarf: 0xc63a32, size: .272 }), 16.9, 1, .1); keeper('pots', R.Kumo, 19.1, -1); keeper('buns', like('Mochi', { scarf: 0xb83a34, size: .285 }), 33.6, 1);
+    keeper('fruit', R.Yuzu, 5.2, -1); keeper('hats', R.Sora, 7.6, 1, .3); P.hats.actor.pos.y += .25; keeper('soup', R.Mochi, 9.9, -1, -.35); keeper('fish', R.Nori, 12.2, 1); keeper('grill', like('Nori', { scarf: 0xd9772e, size: .28 }), 14.6, -1, -.6); keeper('lights', like('Yuzu', { scarf: 0xc63a32, size: .272 }), 16.9, 1, .1); keeper('pots', R.Kumo, 19.1, -1); keeper('buns', like('Mochi', { scarf: 0xb83a34, size: .285 }), 33.6, 1);
     guest('a', like('Sora', { scarf: 0x7a4fa0, size: .25 }), 9.3, -1.72, -E90); guest('b', like('Kumo', { scarf: 0x2c7d80, size: .29 }), 12.9, 1.85, 1.35); guest('c', like('Mochi', { scarf: 0xe0912f, size: .235 }), 15.2, -1.9, -1.2, 1); guest('d', like('Yuzu', { scarf: 0x2f4470, size: .3 }), 18.6, -1.95, -1.9); guest('e', like('Nori', { scarf: 0x7a3a5e, size: .275 }), 21.4, 1.95, 1.75);
     // Three who have not had their supper. They keep to the gap between two stalls until they are wanted.
     { const S = R.Stanley, rough = (k, m) => (i, t, e, n, s) => { S.paint(i, t, e, n, s); const c = i.color, l = .3 * c.r + .55 * c.g + .15 * c.b; c.setRGB((l * m + (c.r - l) * .5) * k[0], (l * m + (c.g - l) * .5) * k[1], (l * m + (c.b - l) * .5) * k[2]); }, plain = { ...S, lounge: undefined, pads: undefined, position: undefined, scarf: null }; [['x', 14.55, 3.05, .31, [1.06, .92, .76], .80], ['y', 13.95, 3.35, .285, [.92, .92, .98], .52], ['z', 15.15, 3.35, .275, [1.12, .86, .66], .66]].forEach(([n, s, u, size, k, m]) => { P[n] = cast({ ...plain, name: n, size, paint: rough(k, m) }, { x: u, z: Z0 - s, yaw: -E90 }); P[n].visible = false; }); }
@@ -36,11 +37,20 @@ export const market = {
   build(E, view, kit, fx) {
     this.trail = makeTrail(E, view, { place, from: -4, to: END + 7, per: 24, ground: (x, z, s) => .2 * (1 - smooth(s, 2.25, 2.55)) + .004 }); this.fx = fx; this.view = view; this.ribbon = makeRibbon(E, view); this.paper = skyfish(E, view, FISH.length, true); this.hold = new E.Group();
     this.stall = ribbonStall(E, view, kit, [[29.95, [.62, .02, .03], 'red'], [30.45, [.03, .16, .50], 'blue'], [30.95, [.95, .42, .035], 'gold'], [31.45, [.05, .34, .16], 'green'], [31.95, [.40, .06, .42], 'plum']].map(([s, dye, name], i) => ({ x: -2.02 + .05 * (i % 2), y: 1.72, z: Z0 - s, len: 1.02 + .12 * (i % 3), dye, name, right: name === 'gold', turn: E90 }))); this.stall.show(false);
+    this.barrel = marketBarrel(E, kit, place);
     this.shade = makeSilhouette(E, view); this.shade.mesh.position.set(3.86, 0, Z0 - 14.5); this.shade.mesh.rotation.y = -E90;
     view.u.soak.value = 1; regrow(E, view, { from: p => p.z < -10 ? 7 : 4 }); this.grass = makeGrass(E, view, seams(E.stage, [-7, 7, -16, 34], { count: 9000, reach: .22, tall: .85 }));
   },
   update(t, dt, s, g) {
-    if (g.first && g.quest?.update) g.quest.update(t, dt, this.fx, g); if (this.shade) { const S = this.shade, k = 1 - Math.exp(-dt * 3); S.arch.value += (Math.min(1, this.puff || 0) - S.arch.value) * k; S.puff.value = Math.min(1.25, (this.puff || 0) * .62); S.amount.value += ((this.shadeTo || 0) - S.amount.value) * k; S.mesh.visible = S.amount.value > .02; const z = 1.25 + 1.15 * Math.min(1.7, this.puff || 0); S.mesh.scale.set(z, z, 1); }
+    this.barrel.update(t, dt);
+    if (g.first) {
+      if (g.quest?.update && g.quest !== this.stall) g.quest.update(t, dt, this.fx, g);
+      if (!g.quest && this.guide) {
+        if (g.control && !this.lost && !this.tied) this.visits();
+        else this.guide.hide();
+      }
+    }
+    if (this.shade) { const S = this.shade, k = 1 - Math.exp(-dt * 3); S.arch.value += (Math.min(1, this.puff || 0) - S.arch.value) * k; S.puff.value = Math.min(1.25, (this.puff || 0) * .62); S.amount.value += ((this.shadeTo || 0) - S.amount.value) * k; S.mesh.visible = S.amount.value > .02; const z = 1.25 + 1.15 * Math.min(1.7, this.puff || 0); S.mesh.scale.set(z, z, 1); }
     if (g.first) { this.stall.show(s > 24 && !this.tied || !!g.quest?.list); this.stall.update(t, dt); if (g.pip.film) g.pip.bow = this.tied ? 1 : 0; }
     this.grass.update(g.eye); { const U = this.view.u.puff; this.puff = (this.puff || 0) + ((this.puffTo || 0) - (this.puff || 0)) * (1 - Math.exp(-dt * 1.6)); U.value = this.puff; }
     const o = this.hold, P = g.pip.pos; for (let i = 0; i < FISH.length; i++) { const f = FISH[i], near = g.pip.visible ? Math.max(0, 1 - Math.hypot(P.x - f.x, P.y - f.y, P.z - f.z) / .7) : 0; f.push = (f.push || 0) + (near - (f.push || 0)) * Math.min(1, dt * 5); o.position.set(f.x + .02 * Math.sin(t * .8 + i), f.y, f.z); o.rotation.set(f.flat ? 1.45 : .05 * Math.sin(t + i * 1.7), f.yaw + (f.flat ? 0 : .25 * Math.sin(t * .5 + i * 2.1) + f.push * 1.6 * Math.sin(t * 6 + i)), 0, 'YXZ'); o.scale.set(.118 * f.s, .134 * f.s, .075 * f.s); o.updateMatrix(); this.paper.setMatrixAt(i, o.matrix); } this.paper.instanceMatrix.needsUpdate = true;
@@ -53,6 +63,11 @@ export const market = {
   test(g, times) { let n = 0, out = false, at = 0; g.follow(); g.pipAt = t => { if (n < times) { if (!at) at = t + .4; if (t > at) { out = !out; at = t + (out ? 1.5 : 1.7); if (out) g.wait(.62).then(() => { g.sound.tone(520, { d: .12, g: .05, to: 700, type: 'triangle', wet: .3 }); g.jolt = 1; }); else n++; } return out ? { s: g.s + 3.35, u: .5 * Math.sin(n * 2.4), y: 1.1, look: 'ahead' } : { s: g.s + 1.15, u: .1, y: .8, look: 'cat', near: 1 }; } const m = g.speed > .2; return { s: g.s + (m ? 2.3 + .5 * Math.sin(t * .8) : 1.5), u: .3 + .4 * Math.sin(t * .63), y: .95 + .15 * Math.sin(t * 1.1), look: m ? 'ahead' : 'cat', spin: Math.max(0, g.joy || 0) }; }; },
   async story(g, from) {
     const { ui, sound, pip, act } = g, C = this.cast, say = (t, face, who = 'Ember') => ui.say(t, { who, face }), near = (ds, y, u = 0) => () => ({ s: g.s + ds, u: g.u + u, y, look: 'cat', near: 1 });
+    if (g.first) {
+      this.guide = marketGuide(g);
+      this.visits = marketVisits(this, g);
+      g.guided = true;
+    }
     sound.song = 'market'; sound.thin = false; this.lost = false; this.puffTo = 0; for (const n of 'xyz') C[n].visible = false; pip.visible = true; sound.musicOn = true;
     if (from < 4) {
       // Close to Bramble's ear at first. Then he sees the soup, and forgets to be frightened.
@@ -66,7 +81,7 @@ export const market = {
       // He doesn't hiss. He sits down in front of Ember, and his tail does the rest.
       g.shot = () => ({ eye: [12.75, -1.05, .84], look: [14.6, .75, .56], fov: 46, blur: 1.2 }); g.pipAt = pip2(14.5, -.42, .52); g.cut = true; await g.wait(.05); N.close(); await g.moveCat(14.5, .34, -E90, 1.6); act(SIT); sound.musicOn = true; await g.wait(1.0); if (g.first) { this.shadeTo = 1; g.gazeAt = () => ({ x: 2.6, y: .62 + .35 * Math.min(1.6, this.puff), z: Z0 - 14.55 }); } for (const k of [.7, 1.35, 2.1]) { this.puffTo = k; sound.hiss({ d: .22, f: 420 + k * 120, q: .8, g: .07 }); await g.wait(.95); if (k > 1) for (const c of G) g.lead_(c, { pitch: -.34, dip: -.05 }); } g.shot = () => ({ eye: [15.9, -.95, .62], look: [14.4, .9, .62], fov: 46, blur: 1.6 }); g.cut = true; await g.wait(1.5); await say('...We’ve eaten, actually.', 'alley', 'Alley cat');
       g.stroll(C.y, [[13.85, 1.95], [13.95, 3.35]], 1.5, E90); g.stroll(C.z, [[15.25, 1.95], [15.15, 3.35]], 1.5, E90); await g.stroll(C.x, [[14.55, 1.62], [14.55, 3.05]], 1.45, E90); G.forEach(c => { c.visible = false; }); this.puffTo = .3; this.shadeTo = 0; g.gazeAt = null; sound.thin = false; g.shot = () => ({ eye: [14.75, 1.75, .74], look: [14.5, .2, .56], fov: 40, blur: 2.4 }); g.cut = true; g.pipAt = () => g.first ? ({ s: 14.42, u: 1.22, y: .58, look: 'cat', near: 1 }) : ({ s: 14.38, u: .72, y: .36, look: 'cat', near: 1 }); act({ ...SIT, pitch: .34 }); await g.wait(1.8); pip.light = 1; await say('You were enormous.', 'pip-happy'); this.puffTo = 0;
-      act(STAND); await g.moveCat(14.5, 0, 0, 1.2); act(null); g.shot = null; g.follow(); brave = 1; g.pipAt = wander; g.control = true; g.low = 14.4; g.cap = 20.7;
+      act(STAND); await g.moveCat(14.5, 0, 0, 1.2); act(null); g.shot = null; g.follow(); if (g.first) { g.look.x = g.look.y = 0; g.vel = null; } brave = 1; g.pipAt = wander; g.control = true; g.low = 14.4; g.cap = 20.7;
       await g.until(() => g.s >= 20.6); g.control = false; ui.bark(null);
       // Ember swims in among a hundred paper fish. The crowd closes. When it clears, there are only paper fish.
       g.pipAt = t => ({ s: 22.2 + .5 * Math.sin(t * 1.1), u: 2.55 + .2 * Math.sin(t * 1.7), y: 1.55 + .22 * Math.sin(t * 1.4), look: 'ahead' }); act({ yaw: -.55, pitch: -.1 }); g.shot = () => ({ eye: [18.85, .32, .9], look: [22.5, 1.72, 1.02], fov: 52 }); pip.sparkle = 3; sound.sparkle(); await g.wait(3.4);
@@ -76,19 +91,33 @@ export const market = {
     if (from < 5) {
       for (const n in REST) { const [q, u, y] = REST[n], A = C[n].actor; if (from === 4) { A.yaw = y; A.rest = false; A.pos.set(u, 0, Z0 - q); } }
       this.lost = true; sound.thin = true; pip.visible = false; g.free = false; g.pipAt = () => ({ s: 31.15, u: -3.0, y: .26, look: 'ahead' }); g.shot = null; g.control = true; g.cap = 27.2;
-      // One call for him, a quiet moment, then his taps. It carries on by itself if the player says nothing.
+      // A clear first clue from both the crowd scene and the saved checkpoint.
       if (g.first) {
-        ui.prompt(true); await g.meowed(6); ui.prompt(false); await g.wait(1.2); const W = (s, u, y) => ({ x: u, y, z: Z0 - s }), rustle = () => { for (let i = 0; i < 5; i++) sound.hiss({ t: i * .07, d: .06, f: 3200 + i * 300, q: .7, g: .030 }); };
-        g.quest = followTaps([{ ...W(22.6, 2.45, 1.0), near: .75, sec: 34, open: async () => { rustle(); for (const f of FISH) if (Math.hypot(f.x - 2.45, f.z - (Z0 - 22.6)) < 1.4) f.push = 1.4; await g.wait(.9); } }, { ...W(26.3, -2.3, .5), near: .85, sec: 34, open: async () => { sound.tone(170, { d: .16, g: .07, to: 90, wet: .3 }); sound.hiss({ d: .3, f: 700, q: .5, g: .05 }); g.kick({ x: -2.1, z: Z0 - 26.3 }, 8); await g.wait(.9); } }, { ...W(30.4, -2.2, .4), near: 1.7, cap: 29.6, sec: 45 }]); await g.quest.play(g); g.quest = null; g.gazeAt = () => ({ x: -2.7, y: .35, z: Z0 - 30.8 }); g.control = false;
+        this.trail.amount.value = .22;
+        g.look.x = -.42; g.look.y = -.1; g.vel = null;
+        g.low = 20.3; g.cap = 31;
+        g.quest = marketSearch(this, FISH);
+        await g.quest.play(g);
+        g.quest = null;
+        g.gazeAt = () => ({ x: -2.7, y: .35, z: Z0 - 30.8 });
+        this.trail.amount.value = 1;
       } else {
-      await g.until(() => g.s > 25.4); ui.prompt(true); await g.meowed(6); ui.prompt(false); await g.wait(1.6); sound.taps(.46, .28); g.cap = 29.6; await g.wait(2.6); sound.taps(.46, .5); await g.until(() => g.s >= 29.55); g.control = false; sound.taps(.4, .8); }
+        await g.until(() => g.s > 25.4);
+        ui.prompt(true); await g.waitForCall(6); ui.prompt(false); await g.wait(1.6);
+        sound.taps(.46, .28); g.cap = 29.6;
+        await g.wait(2.6); sound.taps(.46, .5);
+        await g.until(() => g.s >= 29.55); g.control = false; sound.taps(.4, .8);
+      }
       // Under Solaire's table. Solaire is looking at something else entirely.
-      const L = Math.PI / 2, two = () => ({ eye: [28.75, -.75, .92], look: [31.2, -1.45, .56], fov: 42 }); pip.visible = true; pip.light = .7; pip.sparkle = .3; Object.assign(pip.pos, { x: -3.05, y: .27, z: Z0 - 30.75 }); g.pipAt = t => ({ s: 30.78, u: -3.05, y: .27 + .01 * Math.sin(t * 9), look: 'side', side: 1, near: 1 }); g.lead_(C.solaire, { yaw: .75, pitch: -.18 }); g.shot = () => ({ eye: [29.3, -1.0, .62], look: [30.95, -2.85, .42], fov: 42 }); await g.moveCat(g.first ? 30.9 : 31.2, g.first ? -.95 : -.35, L, 1.8); act({ pitch: .4, yaw: 0 }); await g.wait(1.5); g.gazeAt = null;
+      const L = Math.PI / 2, two = () => ({ eye: [28.75, -.75, .92], look: [31.2, -1.45, .56], fov: 42 }); pip.visible = true; pip.light = .7; pip.sparkle = .3; if (!g.first) Object.assign(pip.pos, { x: -3.05, y: .27, z: Z0 - 30.75 }); g.pipAt = t => ({ s: 30.78, u: -3.05, y: .27 + .01 * Math.sin(t * 9), look: 'side', side: 1, near: 1 }); g.lead_(C.solaire, { yaw: .75, pitch: -.18 }); g.shot = () => ({ eye: [29.3, -1.0, .62], look: [30.95, -2.85, .42], fov: 42 }); await g.moveCat(g.first ? 30.9 : 31.2, g.first ? -.95 : -.35, L, 1.8); act({ pitch: .4, yaw: 0 }); await g.wait(1.5); g.gazeAt = null;
       this.lost = false; g.pipAt = () => ({ s: 31.02, u: -1.28, y: .70, look: 'side', side: 1, near: 1 }); sound.whoosh(.05, .3); pip.light = 1; pip.sparkle = 2; g.shot = two; act({ pitch: 0, yaw: 0 }); await g.wait(1.6);
       g.shot = () => ({ eye: [29.55, -1.15, .74], look: [31.2, -2.0, .58], fov: 38 }); g.lead_(C.solaire, { yaw: 0, pitch: .02 }); await g.wait(.9); await say('He’s been very brave. He only asked for you nineteen times.', 'solaire', 'Solaire'); g.pipAt = () => g.first ? ({ s: 31.62, u: -1.72, y: .74, look: 'cat', near: 1 }) : ({ s: 30.95, u: -1.42, y: .76, look: 'side', side: -1, near: 1 }); await g.wait(.9); await say('Eleven.', 'pip');
       if (g.first) {
         // The ribbon. He lets them choose.
-        await g.wait(.5); await say('You lost each other. It happens, in a crowd. I’ve got something for it.', 'solaire', 'Solaire'); g.gazeAt = () => ({ x: -2.0, y: 1.05, z: Z0 - 30.95 }); await g.wait(1.4); await say('Go on. Give one a pull.', 'solaire', 'Solaire'); g.gazeAt = null; g.low = 29.5; g.cap = 32.2; g.follow(); g.control = true; g.quest = this.stall; const T = { red: 'That one’s very loud.', blue: 'That’s the colour of falling.', green: 'It smells of frogs.', plum: 'That’s a grown-up’s ribbon.' };
+        await g.wait(.5); await say('You lost each other. It happens, in a crowd. I’ve got something for it.', 'solaire', 'Solaire'); g.gazeAt = () => ({ x: -2.0, y: 1.05, z: Z0 - 30.95 }); await g.wait(1.4); await say('Go on. Give one a pull.', 'solaire', 'Solaire'); await g.moveCat(30.95, -.45, E90, .55);
+        g.gazeAt = null; g.low = 29.5; g.cap = 32.2;
+        g.look.x = E90; g.look.y = -.16; g.guided = false;
+        g.pipAt = () => ({ s: 32.16, u: -1.4, y: .74, look: 'cat' }); g.control = true; g.quest = this.stall; const T = { red: 'That one’s very loud.', blue: 'That’s the colour of falling.', green: 'It smells of frogs.', plum: 'That’s a grown-up’s ribbon.' };
         await this.stall.play(g, async o => { if (!o.right) { await g.bark(T[o.name], 2.8); return; } g.sound.sparkle(); g.pip.sparkle = 3; g.joy = 1; await g.bark('That one. That one looks like home.', 3.2); }); g.control = false; g.quest = null; g.gazeAt = null; await g.moveCat(30.9, -.95, E90, 1.2); await say('Gold. Good. You’ll always be able to see it.', 'solaire', 'Solaire');
         // Round and round, one end to a tail and one end to a scarf.
         const R = this.ribbon, P = (s, u, y) => ({ x: u, y, z: Z0 - s }), neck = () => ({ x: g.hero.pos.x - .10, y: .42, z: g.hero.pos.z }); for (const o of this.stall.list) if (o.right) o.mesh.visible = false; R.length = 4.6; R.a = P(31.0, -2.0, 1.5); R.b = P(31.0, -2.0, .7); g.lead_(C.solaire, { yaw: 0, pitch: .12 }); sound.whoosh(.05, .6);
@@ -102,6 +131,7 @@ export const market = {
       act({ pitch: 0, yaw: 0 }); g.shot = () => ({ eye: [29.0, 1.0, 1.25], look: [33.2, .1, .85], fov: 50 }); await g.moveCat(31.2, -.1, 0, .9); g.pipAt = () => ({ s: g.s + 3.3, u: .35, y: 1.1, look: 'ahead' }); await g.wait(1.1); sound.tone(520, { d: .12, g: .06, to: 700, type: 'triangle', wet: .3 }); g.jolt = 1; await g.wait(.5); g.pipAt = () => ({ s: g.s + 3.2, u: .35, y: 1.05, look: 'cat' }); await g.wait(1.5); act(null); C.solaire.lead = null; g.save(5);
     }
     if (from < 6) {
+      if (g.first) { this.guide.dispose(); this.guide = null; g.guided = true; g.vel = null; g.look.x = g.look.y = 0; }
       this.lost = false; this.tie(g); sound.thin = false; g.shot = null; g.control = true; g.cap = 36.4; this.test(g, 4); await g.until(() => g.s >= 36.35); g.control = false; g.free = false; sound.musicOn = false;
       g.pipAt = near(.55, .9, -.75); g.shot = () => ({ eye: [34.55, 1.75, 1.25], look: [39.6, 1.25, 1.5], fov: 50 }); await g.moveCat(36.75, .7, -.72, 1.6); act({ pitch: -.05, yaw: 0 }); await g.wait(1); await say('I count them every year. Two hundred and seven went over last night.', 'stanley', 'Stanley');
       const pair = () => ({ eye: [39.0, -.25, 1.05], look: [37.6, 1.75, .62], fov: 44 }); g.pipAt = () => ({ s: 38.42, u: 1.22, y: 1.14, look: 'side', side: 1, near: 1 }); pip.sparkle = 2; g.shot = () => ({ eye: [37.72, .35, 1.02], look: [38.42, 2.2, .84], fov: 40 }); await g.wait(1.6); await say('Two hundred and eight.', 'pip'); await g.wait(2.2); await say('Two hundred and eight. I beg your pardon.', 'stanley', 'Stanley');
@@ -109,6 +139,7 @@ export const market = {
       act({ pitch: .5, dip: .1, yaw: 0 }); await g.moveCat(37.5, 1.75, -.72, .45); sound.hiss({ d: .3, f: 260, g: .09, q: 3 }); await g.wait(1); act({ pitch: .25, dip: 0 }); await g.wait(.6); await say('Follow the gold. And don’t dawdle.', 'stanley', 'Stanley');
       act(null); sound.song = 'home'; sound.nextNote = 0; sound.musicOn = true; g.pipAt = near(1.3, 1.0, -.3); g.shot = () => ({ eye: [36.6, .1, 1.45], look: [44, -.4, 1.9], fov: 48 }); await g.moveCat(37.7, .5, .4, 1.4); await g.moveCat(40.6, -.4, 0, 3.2); await g.wait(1.6); await g.fade(true); g.save(6);
     }
+    g.guided = false;
     g.finish();
   }
 };
