@@ -33,12 +33,12 @@ export class Sound {
   // Spoken lines. Fetched ahead, played from any point, and held while the storybook is open.
   scene(name) { this.part = name; this.learn(Object.values(VOICED).map(v => v[0]).filter(n => n.startsWith(name))); }
   learn(names) { for (const n of names) if (!(n in this.takes)) { this.takes[n] = null; fetch(`voices/${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => { const go = () => this.ctx ? this.ctx.decodeAudioData(b).then(q => { this.takes[n] = q; }) : new Promise(r => setTimeout(r, 300)).then(go); return go(); }).catch(() => { delete this.takes[n]; }); } }
-  speak(name, from = 0) { this.quiet(); const c = this.ctx, b = this.takes[name]; if (!c || !b || !(this.vol.voice > 0)) return false; const s = c.createBufferSource(), w = c.createGain(); s.buffer = b; w.gain.value = .10; s.connect(this.ear); s.connect(w); w.connect(this.hall); s.start(0, Math.min(from, b.duration - .02)); this.take = { name, s, w, t0: c.currentTime - from, long: b.duration }; return true; }
+  speak(name, from = 0, far = 0) { this.quiet(); const c = this.ctx, b = this.takes[name]; if (!c || !b || !(this.vol.voice > 0)) return false; const s = c.createBufferSource(), w = c.createGain(); s.buffer = b; w.gain.value = .10 + .30 * far; if (far) { const q = c.createGain(); q.gain.value = 1 - .72 * far; s.connect(q); q.connect(this.ear); } else s.connect(this.ear); s.connect(w); w.connect(this.hall); s.start(0, Math.min(from, b.duration - .02)); this.take = { name, s, w, t0: c.currentTime - from, long: b.duration, far }; return true; }
   quiet() { const v = this.take; if (v?.s) { v.s.stop(); v.w.disconnect(); } this.take = null; }
   // How far into the line we are, in seconds.
   get said() { const v = this.take; return v ? v.s ? this.ctx.currentTime - v.t0 : v.at : 0; }
   hold() { const v = this.take; if (v?.s) { const at = this.said; v.s.stop(); v.w.disconnect(); this.take = { ...v, s: null, at }; } }
-  carryOn() { const v = this.take; if (v && !v.s) this.speak(v.name, v.at); }
+  carryOn() { const v = this.take; if (v && !v.s) this.speak(v.name, v.at, v.far); }
   // How open the mouth should be.
   get mouth() { if (!this.take?.s) return 0; this.ear.getFloatTimeDomainData(this.heard_); let q = 0; for (const x of this.heard_) q += x * x; return Math.min(1, Math.sqrt(q / 512) * 5); }
   // The loudest meow in the world. It goes a long way, and comes back.

@@ -1,6 +1,7 @@
 // Hundreds of grown skyfish. Close to, they are fish; far off, they are lights.
 // at(i, t, q) says where fish q.i would like to be; each one gets there in its own time.
 import { skyfish } from './engine.js';
+import { makeEmber } from './ember.js';
 const hash = n => { const v = Math.sin(n * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v); };
 export function makeShoal(E, view, n, { scale = .27, near = 60 } = {}) {
   const mesh = skyfish(E, view, n), body = new E.Group(), F = [...Array(n)].map((_, i) => ({ i, a: hash(i), b: hash(i + .31), c: hash(i + .67), d: hash(i + .83), x: 0, y: 0, z: 0, yaw: 0, pitch: 0, k: .55 + .7 * hash(i + .5), size: scale * (.72 + .6 * hash(i + .19)), lit: 1, set: false }));
@@ -13,7 +14,8 @@ export function makeShoal(E, view, n, { scale = .27, near = 60 } = {}) {
   return S;
 }
 // Somebody in particular: his mother, his father, or himself a year on.
+// They are built the way Ember is, only grown, and nobody has tied a bow on them. pale: how much lighter than he is.
 export function makeKin(E, view, fx, list) {
-  const mesh = skyfish(E, view, list.length), body = new E.Group(), all = list.map(([size, long]) => ({ pos: new E.Group().position, yaw: 0, pitch: 0, roll: 0, size, long, light: 1, visible: false, dust: [] }));
-  return { mesh, all, update(t, dt) { mesh.visible = all.some(k => k.visible); all.forEach((k, i) => { const p = k.pos; body.position.set(p.x, p.y + .02 * Math.sin(t * 2.2 + i), p.z); body.rotation.set(k.roll + .05 * Math.sin(t * 1.6 + i), k.yaw - Math.PI / 2 + .06 * Math.sin(t * 2.6 + i), k.pitch + .04 * Math.sin(t * 2 + i), 'YXZ'); body.scale.set(k.size * k.long, k.size, k.size * .96).multiplyScalar(k.visible ? 1 : 0); body.updateMatrix(); mesh.setMatrixAt(i, body.matrix); if (!k.visible) return; fx.dot(p.x, p.y, p.z, k.size * 5.2, 0xff9a34, .075 * k.light, 0); if (Math.random() < dt * 16 * k.light) k.dust.push({ x: p.x + (Math.random() - .5) * k.size * 2, y: p.y + (Math.random() - .5) * k.size, z: p.z + (Math.random() - .5) * k.size * 2, a: 1 }); k.dust = k.dust.filter(d => { d.a -= dt * .6; d.y -= dt * .14; if (d.a > 0) fx.dot(d.x, d.y, d.z, .034 * d.a + .014, 0xffd27a, d.a * .85, 1); return d.a > 0; }); }); mesh.instanceMatrix.needsUpdate = true; } };
+  const all = list.map(([size, pale]) => Object.assign(makeEmber(E, view, fx), { size, ail: pale, bow: 0, visible: false, ground: -30, pool: 0, sparkle: .8 }));
+  return { all, update(t, dt) { for (const k of all) { k.update(t, dt); if (k.visible) fx.dot(k.pos.x, k.pos.y, k.pos.z, k.size * 4.4, 0xff9a34, .05 * k.light, 0); } } };
 }

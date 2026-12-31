@@ -668,6 +668,32 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *The hour before dawn. A red gate, a sea of cloud, and hundreds of gold lights resting on it.*
 
+### WALK: The last steps
+
+> **EMBER:** It's so quiet up here.
+>
+> **EMBER:** What if they've already gone?
+>
+> **BRAMBLE:** Then you'll stay with me until they come back.
+>
+> **EMBER:** On the step?
+>
+> **BRAMBLE:** On the step.
+
+*Four old stone lamps, long out. Ember knocks on each one, and the player knocks back the same number.*
+
+> **EMBER:** Old lamps! Like the ones in the painting.
+>
+> **EMBER:** I knock, then you knock. It's manners.
+>
+> **EMBER:** Nearly. Listen again.
+>
+> **EMBER:** Somebody's in!
+>
+> **EMBER:** Now they can see where the land is.
+>
+> **BRAMBLE:** And where you are.
+
 ### SCENE: There they are
 
 *It has stopped snowing. The first lights are already lifting off.*
@@ -676,9 +702,21 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *His voice is far too small. The lights go on rising.*
 
-*Ember looks at Bramble. Bramble, who has never once raised his voice, takes a very deep breath.* **[E]**
+> **EMBER:** They can't hear me. I'm too small.
+>
+> **BRAMBLE:** Cover your ears.
+>
+> **EMBER:** I haven't got ears.
+>
+> **BRAMBLE:** Then hold on.
+
+*Bramble, who has never once raised her voice, takes a very deep breath.* **[E]**
 
 *It is the loudest meow in the world. It goes right across the clouds. Every single light turns round.*
+
+> **EMBER:** I didn't know you could do that.
+>
+> **BRAMBLE:** Neither did I.
 
 ### SCENE: Mum
 
@@ -686,25 +724,67 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** It's all right! That's Bramble!
 >
-> **EMBER:** She's not that sort of cat. I don't think there *is* that sort.
+> **EMBER:** She's not that sort of cat. I don't think there is that sort.
 
 *Two large fish come forward anyway. Ember hits them so hard that all three go spinning.*
 
 > **EMBER:** I'm sorry I didn't wait, I'm sorry, I fell in a lantern, and there was soup, and I met a captain, and I was a statue...
 
-*His mother folds a fin around him, and he runs out of words. She looks over his head at the orange cat sitting politely by the gate. She bows, all the way down.*
+*His mother folds a fin around him, and he runs out of words.*
+
+> **EMBER:** They went back for me. They looked everywhere.
+>
+> **BRAMBLE:** Of course they did.
+
+*She looks over his head at the orange cat sitting politely by the gate. She bows, all the way down.*
+
+> **EMBER:** Mum says thank you for bringing me home.
+>
+> **BRAMBLE:** Tell her you were no trouble.
+>
+> **EMBER:** I was a bit of trouble.
+>
+> **BRAMBLE:** You were a bit of trouble.
 
 ### WALK: As far as it goes
 
 *The shoal begins to move. Ember swims up after them, and the ribbon pulls tight. He swims back.*
 
 > **EMBER:** Come on, Bramble! It's only a bit of floating!
+>
+> **BRAMBLE:** I can't float, Ember.
+>
+> **EMBER:** You could ride on Dad. He's big.
+>
+> **BRAMBLE:** Not that big.
 
 *The player can walk to the edge of the snow. Bramble puts one paw out over the clouds, and takes it back.*
+
+> **BRAMBLE:** This is as far as I go.
 
 *Ember looks at the ribbon. He looks at his family. He understands, slowly.*
 
 > **EMBER:** Oh.
+
+### SCENE: The goodbye
+
+> **EMBER:** I could stay. I could live in the lantern.
+>
+> **BRAMBLE:** It's winter down there. Your glow would fade.
+>
+> **EMBER:** But you said to stay close to you.
+>
+> **BRAMBLE:** I did. Now stay close to them.
+
+*He looks round at his mother. Then back at Bramble.*
+
+> **EMBER:** Who will you talk to?
+>
+> **BRAMBLE:** I'll save it all up. You can hear it in the autumn.
+>
+> **EMBER:** On the step?
+>
+> **BRAMBLE:** I'm always on the step.
 
 ### FILM 5: The ribbon
 
@@ -712,15 +792,23 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** Thank you for not eating me.
 
-*Bramble closes his eyes. One tear runs down his cheek and into his whiskers. He lifts a paw. One claw.* **[E]**
+*Bramble closes her eyes. One tear runs down her cheek and into her whiskers. She lifts a paw. One claw.*
+
+> **BRAMBLE:** Go on. They're waiting for you.
+
+**[E]**
 
 *The ribbon parts.*
 
 *It is the quietest sound in the game. The short end stays on Bramble's scarf. The long end lifts, and goes with Ember.*
 
-*Ember rises. He looks back. He rises. He looks back. His mother's light closes round his. Then he is one small light in a river of them, and then the river is one gold line, and then it is morning.*
+*Ember rises. He looks back. He rises. He looks back. His mother's light closes round his.*
 
-*Bramble sits at the gate with a little piece of ribbon moving in the wind. Beside him, one last fleck of gold comes down and settles on his nose.*
+> **EMBER:** Bye, Bramble!
+
+*Then he is one small light in a river of them, and then the river is one gold line, and then it is morning.*
+
+*Bramble sits at the gate with a little piece of ribbon moving in the wind. Beside her, one last fleck of gold comes down and settles on her nose.*
 
 ---
 
