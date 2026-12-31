@@ -21,7 +21,12 @@
 <section id="card" hidden><div id="cardArt"></div><div><p class="over"></p><h2></h2></div></section>
 <main id="title" hidden>
   <div><p class="over">Bellweather</p><h1>The Golden Trail</h1><p class="tag">A cat, a lost skyfish and the long walk home</p>
-  <div id="boot"><p id="progress" role="status">Opening the book</p></div>
+  <div id="boot">
+    <div><span id="progress" role="status">Opening the book</span><strong>0%</strong></div>
+    <progress aria-labelledby="progress" value="0" max="100"></progress>
+    <small>Estimating time</small>
+    <button hidden>Retry</button>
+  </div>
   <nav hidden><button id="begin">Begin the story</button><button id="again" hidden>Start again</button><button id="settingsT">Settings</button></nav></div>
 </main>
 <dialog id="book" aria-label="Storybook">

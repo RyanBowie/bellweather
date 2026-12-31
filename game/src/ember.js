@@ -103,7 +103,16 @@ export function makeEmber(E, view, fx) {
       c*=mix(.84,1.08,nv);c*=.88+.12*glow;al*=smoothstep(hem,hem-.012,v);
       float l=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(1.02,.86,.50)*(l*.75+.18),min(1.,ail*2.));c=mix(c,vec3(.50,.55,.66)*(l*.55+.10),max(0.,ail*2.-1.));
       gl_FragColor=vec4(haze(c,P),clamp(al,0.,1.)*(1.-.4*snug));}` });
-  const root = new E.Group(), A = new E.Mesh(solid.build(E), skin), B = new E.Mesh(veil.build(E), silk), all = [A, B]; for (const m of all) { m.frustumCulled = false; m.layers.set(1); root.add(m); } B.renderOrder = 8; root.rotation.order = 'YXZ'; view.scene.add(root);
+  const root = new E.Group(), A = new E.Mesh(solid.build(E), skin), B = new E.Mesh(veil.build(E), silk), all = [A, B];
+  for (const m of all) {
+    m.frustumCulled = false;
+    m.layers.set(1);
+    // The paving camera sees the reflected harbour on layer 3, including both
+    // of Ember's animated meshes. Leave the shadow camera on its own layer.
+    m.layers.enable(3);
+    root.add(m);
+  }
+  B.renderOrder = 8; root.rotation.order = 'YXZ'; view.scene.add(root);
   const P = { film: true, root, mesh: { layers: { enable: n => all.forEach(m => m.layers.enable(n)) }, material: skin }, pos: E.vec(0, 0, 0), size: .225, yaw: Math.PI, pitch: 0, roll: 0, bank: 0, light: 1, ail: 0, snug: 0, shut: 0, joy: 0, talk: 0, sparkle: 1, visible: true, look: null, last: null, carry: 0, dust: [], speed: 0, tail: E.vec(0, 0, 0), blink: 2 };
   const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), inv = E.vec(0, 0, 0); let phase = 0, turn = 0, flapT = 0, yaw0 = P.yaw, joy = 0, talk = 0, shut = 0;
   P.update = (t, dt) => {
@@ -115,9 +124,9 @@ export function makeEmber(E, view, fx) {
     for (const m of all) m.visible = P.visible; root.position.set(p.x, p.y + .013 * Math.sin(t * 2.3) + .006 * Math.sin(t * 3.7), p.z); root.rotation.set(P.roll - P.bank + (P.sway || 0) + .035 * Math.sin(t * 1.7), P.yaw - Math.PI / 2, P.pitch + (P.flip || 0) + .045 * Math.sin(t * 2.1)); { const q = 1 + .010 * Math.sin(t * 2.6); root.scale.set(P.size, P.size * q, P.size * q); } root.updateMatrixWorld(true);
     const at = P.look || view.camera.position; inv.set(at.x, at.y, at.z); root.worldToLocal(inv); for (const [k, sd] of [['gazeL', -1], ['gazeR', 1]]) { const dx = inv.x - EYE[0], dy = inv.y - EYE[1], dz = inv.z * sd - EYE[2], l = Math.hypot(dx, dy, dz) || 1, f = clamp((dx * .75 - dz * .66) / l * .85, -.62, .62), g = own[k].value; g.x = ease(g.x, f, 9, dt); g.y = ease(g.y, clamp(dy / l * .95, -.7, .7), 9, dt); }
     P.tail.set(-.47, .11, 0); root.localToWorld(P.tail);
-    if (!P.visible) return; const { x, z } = p, L = P.light;
+    if (!P.visible) return; const { x, z } = p, L = P.light, wet = view.u.rain.value || view.u.soak.value;
     // His light: a tight warm heart, a wide soft halo, and a pool on the ground beneath him.
-    fx.dot(x, p.y, z, 1.5, 0xff7a18, .030 * L, 0); fx.dot(x, P.ground ?? .03, z, 1.25, 0xff8f2e, (P.pool ?? .12) * 1.25 * L * Math.max(0, 1 - Math.max(0, p.y - (P.ground ?? 0)) * .55), 0);
+    fx.dot(x, p.y, z, 1.5, 0xff7a18, .030 * L, 0); fx.dot(x, P.ground ?? .03, z, 1.25, 0xff8f2e, (P.pool ?? (wet ? .035 : .12)) * 1.25 * L * Math.max(0, 1 - Math.max(0, p.y - (P.ground ?? 0)) * .55), 0);
     P.carry += dt * P.sparkle * (3.5 + Math.min(46, s * 22)); while (P.carry > 1) { P.carry--; const a = Math.random() * TAU, r = .05 + Math.random() * .07; P.dust.push({ x: P.tail.x + Math.cos(a) * r, y: P.tail.y + (Math.random() - .6) * .12, z: P.tail.z + Math.sin(a) * r, a: 1, d: .35 + Math.random() * .6, w: Math.random() * 6, k: .55 + Math.random() * .9 }); }
     P.dust = P.dust.filter(q => { q.a -= dt * q.d; q.y -= dt * (.05 + .05 * q.k); q.x += dt * .05 * Math.sin(t * 2 + q.w); if (q.a > 0) fx.dot(q.x, q.y, q.z, (.014 + .018 * q.a) * q.k, q.w > 3 ? 0xffd27a : 0xffb545, q.a * (.7 + .5 * Math.sin(t * 9 + q.w * 3)), 1); return q.a > 0; });
   }; return P;

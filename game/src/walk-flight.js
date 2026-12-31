@@ -115,6 +115,9 @@ export function walkingFlight(game) {
     // Stay on the path and within the ribbon. A glance at the paws never
     // drags Ember down into the paving or takes the camera from the player.
     const h = g.hero, sn = sin(h.yaw), cs = cos(h.yaw);
+    // Over the wet lane, skim far enough ahead to see the reflection on the
+    // outward arc, then return to the same close talking distance.
+    if (g.guided && g.ch.wet && (name === 'spiral' || name === 'eight')) depth += active * 1.15;
     depth = mix(1.55, depth, energy);
     side *= energy * Math.min(1, g.cam.aspect * 1.3);
     const tied = R?.a && R?.b && !g.ch.untied;

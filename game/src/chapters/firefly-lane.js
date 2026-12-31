@@ -135,7 +135,7 @@ export const lane = {
         g.quest = Q;
         Q.start(g);
         // Leave the middle of the road clear for the next light.
-        g.pipAt = t => ({ s: g.s + 2 + .24 * Math.sin(t * 1.8), u: g.u + .78, y: .93 + .08 * Math.sin(t * 2), look: g.speed < .2 ? 'cat' : 'ahead' });
+        g.pipAt = t => ({ s: g.s + 3.15 + .28 * Math.sin(t * 1.8), u: g.u + .82, y: .58 + .12 * Math.sin(t * 2), look: g.speed < .2 ? 'cat' : 'ahead' });
       }
       g.control = true; g.cap = END; g.low = 2.3;
       ui.hint(walk);

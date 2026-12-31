@@ -1,11 +1,17 @@
 // Loads the original Bellweather engine and gives the story a few simple handles on it.
-export async function loadEngine() {
-  const [E, bin] = await Promise.all([script(), fetch('cat.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]); if (!bin) throw new Error('The cats could not be loaded');
-  E.sculpt = readSculpt(bin); E.surfaces = surfaces; return E;
+export async function loadEngine(meter) {
+  const file = name => meter ? meter.download(name) : fetch(name).then(r => {
+    if (!r.ok) throw new Error('Could not load ' + name);
+    return r.blob();
+  });
+  const [E, cat] = await Promise.all([script(meter), file('cat.bin')]);
+  E.sculpt = readSculpt(await cat.arrayBuffer());
+  E.surfaces = surfaces;
+  return E;
 }
 // The world's surfaces (tools/world/textures.py): relief in two channels, tone, roughness. The leaves and the noise are still the original's.
-async function surfaces(old, size) {
-  const load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The surfaces could not be loaded')); i.src = 'surfaces/' + n + '.webp'; });
+export async function surfaces(old, size, onTexture = () => {}) {
+  const load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { onTexture(); ok(i); }; i.onerror = () => no(new Error('The surfaces could not be loaded')); i.src = 'surfaces/' + n + '.webp'; });
   const sets = await Promise.all(['nx', 'ny', 'tone', 'rough'].map(load)), c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), out = new Uint8Array(size * size * 4 * 16); c.canvas.width = c.canvas.height = size;
   for (let k = 0; k < 16; k++) {
     const o = k * size * size * 4, fresh = k > 0 && k < 12;
@@ -22,8 +28,20 @@ function readSculpt(bin) {
     const flow = new Int8Array(bin, o, n * 3); o += n * 3; const map = new Uint8Array(bin, o, n * 4); o += n * 4; o += o % 2; const index = tris ? new Uint16Array(bin, o, tris * 3) : null; o += tris * 6; S[name] = { n, P, N, flow, map, index };
   } return S;
 }
-function script() {
-  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'engine.js'; s.onload = () => window.Bellweather ? ok(window.Bellweather) : no(new Error('The game file is incomplete')); s.onerror = () => no(new Error('The game file could not be loaded')); document.head.append(s); });
+async function script(meter) {
+  const url = meter ? URL.createObjectURL(await meter.download('engine.js')) : 'engine.js';
+  const s = document.createElement('script');
+  try {
+    return await new Promise((ok, no) => {
+      s.src = url;
+      s.onload = () => window.Bellweather ? ok(window.Bellweather) : no(new Error('The game file is incomplete'));
+      s.onerror = () => no(new Error('The game file could not be loaded'));
+      document.head.append(s);
+    });
+  } finally {
+    s.remove();
+    if (meter) URL.revokeObjectURL(url);
+  }
 }
 // Small props built with the original drawing tools, away from the baked street.
 export function props(E, view) {

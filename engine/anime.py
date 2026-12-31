@@ -156,12 +156,15 @@ vec3 haze(vec3 c, vec3 p){\\n  vec3 path""")
     patch('  if(festival<.5)c=mix(mix(vec3(.30,.36,.80)', '  if(blueHour>0.)c=mix(mix(vec3(.085,.070,.21),vec3(.30,.17,.36),up),vec3(1.05,.52,.42),crest*(.55+.45*exp(-d*1.2)));\n  else if(festival<.5)c=mix(mix(vec3(.30,.36,.80)')
     # Wet ground is a mirror: calmer puddles, more of them, and a clearer picture in each.
     patch('float still=smoothstep(.46,.574,basin);', 'float still=mix(smoothstep(.46,.574,basin),smoothstep(.40,.47,basin),anime);')
-    patch('float k=(.212+.693*rim)*film*coverage;', 'upside=mix(upside,streetMirror(p,offset*(1.-.72*still)),anime);\n      float k=mix(.212+.693*rim,.50+.45*rim,anime*still)*film*coverage;')
+    # A pool covers the paving's grain. Rain still breaks up its surface.
+    patch('float k=(.212+.693*rim)*film*coverage;', '''vec2 glass=(scratch*(1.-.96*still)+.014*ripple.xy)*vec2(.48,1.);
+      upside=mix(upside,streetMirror(p,glass),anime);
+      float k=mix(.212+.693*rim,.64+.34*rim,anime*still)*film*coverage;''')
     patch('O.rain.value&&!Ae&&(Te||', '(O.rain.value||O.soak.value>0)&&!Ae&&(Te||')
     patch('  }else if(rain==0. && wet>.03 && dist<33.){', """  }else if(rain==0.&&anime>0.&&soak>0.&&(id==4.||id==5.)&&n.y>.9&&dist<30.){
     // After the rain: shallow puddles in the low places between the stones.
     float low=.62*noiseMap(p.xz*.105).g+.26*noiseMap(p.xz*.31+.3).r+.12*(1.-tex_b),lip=smoothstep(.540,.560,low);
-    vec3 up2=streetMirror(p,(noiseMap(p.xz*.7+clock*.01).rg-.5)*.010);float kk=soak*lip*(.46+.50*rim)*(1.-smoothstep(18.,30.,dist));
+    vec3 up2=streetMirror(p,(noiseMap(p.xz*.7+clock*.01).rg-.5)*.004);float kk=soak*lip*(.58+.39*rim)*(1.-smoothstep(18.,30.,dist));
     c=mix(c*mix(1.,.62,soak*smoothstep(.47,.53,low)),up2,kk);
   }else if(rain==0. && wet>.03 && dist<33.){""")
     patch('vec3 base=albedo;\n  vec2 sUV', 'vec3 base=albedo;float tex_b=.6;\n  vec2 sUV')

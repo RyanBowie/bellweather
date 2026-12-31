@@ -3,7 +3,8 @@ import { FirstPerson } from './first.js';
 import { companion } from './companion.js';
 import { feelings } from './feelings.js';
 import { makeEmber } from './ember.js';
-import { loadEngine, props, makePip } from './engine.js';
+import { loading } from './loading.js';
+import { loadEngine, surfaces, props, makePip } from './engine.js';
 import { Sound } from './audio.js';
 import { UI } from './ui.js';
 import { route } from './route.js';
@@ -26,17 +27,41 @@ class Game {
     this.ui = new UI(this); addEventListener('resize', () => this.view?.resize?.()); this.eye = v3(); this.aim = v3(); this.fov = 50; this.pv = v3(); this.lead = null; this.input();
   }
   // Build one chapter's map on a fresh canvas, then put the old one away.
-  async load(i, say = () => {}) {
-    const E = this.E ||= await loadEngine(), ch = BOOK[i], old = this.view && { view: this.view, canvas: this.canvas, town: this.sound.town }, canvas = this.canvas = old ? Object.assign(document.createElement('canvas'), { id: 'harbour' }) : $('harbour'); if (old) $('view').prepend(canvas);
+  async load(i) {
+    const first = !this.E, meter = loading($('boot'), first);
+    try {
+      const E = this.E ||= await loadEngine(meter);
+      await meter.scene();
+      let textures = 0;
+      const say = () => meter.mark(first ? 70 : 15, 'Loading textures');
+      E.surfaces = (image, size) => surfaces(image, size, () => {
+        textures++;
+        const stage = textures < 4 ? 'Loading textures · ' + textures + ' of 4' : 'Preparing graphics';
+        meter.mark(first ? 70 + textures * 4 : 15 + textures * 13, stage);
+      });
+      await this.buildChapter(i, say, meter);
+      await meter.finish();
+    } catch (error) {
+      meter.fail(error);
+      throw error;
+    }
+  }
+  async buildChapter(i, say, meter) {
+    const E = this.E, ch = BOOK[i], old = this.view && { view: this.view, canvas: this.canvas, town: this.sound.town }, canvas = this.canvas = old ? Object.assign(document.createElement('canvas'), { id: 'harbour' }) : $('harbour'); if (old) $('view').prepend(canvas);
     canvas.addEventListener('webglcontextlost', () => { if (canvas !== this.canvas) return; this.running = false; $('black').style.opacity = 1; alert('The picture was lost. Reload the page to carry on from your last page.'); });
-    E.look = Q.get('look') === 'painted' ? 'painted' : 'anime'; this.first = !!ch.roam && Q.get('view') !== 'third'; this.roams = this.first || !!ch.roam && Q.get('walk') === 'free'; const B = this.B = await E.open({ say, canvas, weather: ch.weather, boats: ch.boats, birds: ch.birds, quiet: ch.quiet, map: ch.map?.(E), more: ch.people && (w => ch.people(w, E)) }); this.ch = ch; document.body.classList.toggle('bright', !!ch.crunch); this.number = i; this.hero = B.hero; this.view = B.view; this.cam = B.view.camera; this.fx = E.sparks(B.view); this.kit = props(E, B.view); ch.build(E, B.view, this.kit, this.fx); this.pip = (this.first || Q.get('fish') === 'film' ? makeEmber : makePip)(E, B.view, this.fx); this.view.weather = ch.weather; if (dev && Q.get('time') === 'day') Object.defineProperty(this.view, 'weather', { get: () => 'day', set() {} }); this.sound.town = B.audio; B.hero.assist = () => null;
+    E.look = Q.get('look') === 'painted' ? 'painted' : 'anime'; this.first = !!ch.roam && Q.get('view') !== 'third'; this.roams = this.first || !!ch.roam && Q.get('walk') === 'free'; const B = this.B = await E.open({ say, canvas, weather: ch.weather, boats: ch.boats, birds: ch.birds, quiet: ch.quiet, map: ch.map?.(E), more: ch.people && (w => ch.people(w, E)) }); meter.mark(91, 'Placing characters');
+    await meter.paint();
+    this.ch = ch; document.body.classList.toggle('bright', !!ch.crunch); this.number = i; this.hero = B.hero; this.view = B.view; this.cam = B.view.camera; this.fx = E.sparks(B.view); this.kit = props(E, B.view); ch.build(E, B.view, this.kit, this.fx); this.pip = (this.first || Q.get('fish') === 'film' ? makeEmber : makePip)(E, B.view, this.fx); this.view.weather = ch.weather; if (dev && Q.get('time') === 'day') Object.defineProperty(this.view, 'weather', { get: () => 'day', set() {} }); this.sound.town = B.audio; B.hero.assist = () => null;
     B.view.u.peek.value = 0; B.view.u.chase.value = 1; this.prefsChanged(); Object.assign(this, { s: 0, u: 0, yaw: 0, speed: 0, low: 0, px: null, pz: null, ps: null, lying: false, high: false, lead: null, goal: null, shot: null, pipAt: null, free: false, look: { x: 0, y: 0 }, pv: v3() });
     if (old) { old.town?.ctx?.close(); old.view.scene.traverse(o => { o.geometry?.dispose(); }); old.view.renderer.dispose(); old.view.renderer.forceContextLoss(); old.canvas.remove(); if (this.sound.ctx) { B.audio.unlock(); this.sound.volumes(); } }
+    meter.mark(96, 'Rendering the first frame');
+    await meter.paint();
     // Draw it once out of sight, so nothing stutters when the page turns.
     this.cut = true; if (this.first) { this.unseen(); this.companion = companion(this); this.feel = feelings(this); this.home = null; this.toys = []; this.fy = undefined; this.quest = null; } this.pip.visible = false; const t = this.t; this.update(.016); this.view.render(.016, false, null, .016, false); this.t = t; this.cut = true;
   }
   async turnPage(i) {
     const c = BOOK[i], card = $('card'); this.running = false; $('open').hidden = true; $('cardArt').style.backgroundImage = `url(panels/${c.art}.webp)`; const im = new Image(); im.src = `panels/${c.art}.webp`; await im.decode().catch(() => {}); card.querySelector('.over').textContent = c.label || `Chapter ${i + 1}`; card.querySelector('h2').textContent = c.title; card.className = ''; card.hidden = false; $('black').style.opacity = 0; this.sound.level.wind = 0; const shown = performance.now(); await new Promise(r => setTimeout(r, 1300));
+    card.lastElementChild.append($('boot'));
     await this.load(i); await new Promise(r => setTimeout(r, Math.max(0, 4200 - (performance.now() - shown)))); this.go(c.first); card.classList.add('leave'); setTimeout(() => { card.hidden = true; }, 1900);
   }
   input() {
@@ -163,4 +188,4 @@ const xyz = p => ({ x: p.x, y: p.y, z: p.z });
 Object.assign(Game.prototype, FirstPerson);
 const game = new Game(), nav = document.querySelector('#title nav'), MAX = BOOK.at(-1).first + BOOK.at(-1).spawn.length; if (dev) window.game = game; let at = saved.at || 0; if (!at) readyReel('fall'); if (dev && Q.has('at')) at = +Q.get('at'); if (at >= MAX) at = 0;
 $('begin').textContent = at ? 'Carry on' : 'Begin the story'; $('again').hidden = !at; $('begin').onclick = () => game.go(at); $('again').onclick = async () => { if (chapterOf(at)) { game.restart(0); return; } game.go(0); }; $('settingsT').onclick = () => game.ui.book(chapterOf(at)); $('title').hidden = false; $('black').style.opacity = 0;
-document.fonts.ready.then(() => game.load(chapterOf(at), t => { $('progress').textContent = t; })).then(() => { game.t = 0; $('boot').hidden = true; nav.hidden = false; $('begin').focus({ focusVisible: false }); if (dev && Q.has('at')) game.go(at); const loop = n => { requestAnimationFrame(loop); game.frame(n); }; requestAnimationFrame(loop); }).catch(e => { console.error(e); $('boot').hidden = false; $('progress').textContent = `${e.message}. Try a recent version of Chrome, Edge, Firefox or Safari.`; });
+game.load(chapterOf(at)).then(() => { game.t = 0; $('boot').hidden = true; nav.hidden = false; $('begin').focus({ focusVisible: false }); if (dev && Q.has('at')) game.go(at); const loop = n => { requestAnimationFrame(loop); game.frame(n); }; requestAnimationFrame(loop); }).catch(console.error);

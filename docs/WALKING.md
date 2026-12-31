@@ -18,9 +18,15 @@ The opening now goes from the fall film to Bramble tapping the lantern. Ember co
 
 In first person, forward follows the lane even while looking around. Hold W, up or the screen. A and D sidestep. Only the next light is active. Crossing its position collects it even during a jump or at the side of the road. The boxes, bucket and barrel are scenery. The gate scene starts on arrival, independently of voice timing. After the conversation, forward follows the bend to the bridge. Later chapters keep their free movement. Ground flecks are smaller and sparser throughout the game.
 
+## Loading and reflections — complete
+
+The title and chapter cards show progress, elapsed time and an approximate time left. The opening download counts actual engine and cat bytes against the sizes recorded by Vite. The rest of the bar advances as textures arrive and the scene is built and drawn. The time estimate uses transfer speed and the previous local setup duration when available. A failed load offers a retry.
+
+Ember's body and translucent fins now render in the street reflection pass. The animated model supplies the reflected pose. Still puddles show more detail and rain adds ripples. The soft light under Ember is reduced on wet paving. In Firefly Lane, the outward swoops bring the reflection into view from Bramble's height.
+
 ## Checks
 
-Run `npm run build` and `node --test tools/cat/forepaws.test.mjs tools/cat/walk-flight.test.mjs` from the repo root. With `npm run dev`, open these local checkpoints.
+Run `npm run build` and `node --test tools/cat/*.test.mjs` from the repo root. With `npm run dev`, open these local checkpoints.
 
 - [Lantern Market](http://127.0.0.1:5210/?dev&at=4) — look down and walk, back up, sidestep, crouch, stop, jump and reach.
 - [Sleeping Canal](http://127.0.0.1:5210/?dev&at=7) — stand still while the deck moves, then take a step on the raised hatch.

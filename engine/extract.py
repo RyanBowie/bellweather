@@ -58,6 +58,8 @@ window.Bellweather = {
 };
 
 ''' + code[b + len('requestAnimationFrame(()=>I6().catch(mu));'):]
+# Chapter changes deliberately release the previous canvas.
+patch('Wm.addEventListener("webglcontextlost",()=>{Nm=!0,', 'Wm.addEventListener("webglcontextlost",event=>{if(event.target!==Wm)return;Nm=!0,')
 patch('l=pm(i,e,o)', 'l=()=>{}')            # collectible fish
 patch('s=[[-8.31,-2.131,1.52,0,.768,1.071]', 's=(window.Bellweather.boats||[[-8.31,-2.131,1.52,0,.768,1.071]')
 patch('[-28.694,-16.388,-.261,0,1.314,4.54]].map(', '[-28.694,-16.388,-.261,0,1.314,4.54]]).map(')
