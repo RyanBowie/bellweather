@@ -108,6 +108,18 @@ COAT = '''
       if(hero<1.5)pink*=smoothstep(.5,.85,raw.b/max(raw.g,.001))*smoothstep(.03,.18,raw.r-raw.g);
       c=mix(c,vec3(.478,.171,.156)*(.47+.53*d),pink);
     #endif
+    #ifdef PAW_VIEW
+      // Pick out the soft folds between toes, even in snow or direct sunlight.
+      float toeX=abs(abs(facePoint.x)-.259);
+      float fold=min(toeX,abs(toeX-.094));
+      float toes=smoothstep(.142,.32,facePoint.z)*(1.-smoothstep(.18,.25,facePoint.y));
+      float shadow=(1.-smoothstep(.001,.016,fold))*toes;
+      float band=facePoint.y+.62*facePoint.z+.12*sin(12.*facePoint.x);
+      float stripe=(1.-smoothstep(.025,.104,min(abs(band-.56),abs(band-.89))));
+      c*=mix(vec3(1.),vec3(.76,.46,.39),stripe*(1.-white)*.83);
+      c*=mix(vec3(1.),vec3(.86,.81,.82),white);
+      c*=1.-.46*shadow;
+    #endif
     #ifdef LEATHER
       c=mix(vec3(.065,.026,.033),vec3(.34,.116,.092),d)*.968;
       if(hero>.5&&hero<1.5)c*=vec3(1.85,1.51,1.23);

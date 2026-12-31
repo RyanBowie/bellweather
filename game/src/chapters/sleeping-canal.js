@@ -28,11 +28,17 @@ export const canal = {
   lift: s => .95 * smooth(s, 4.6, 5.8) * (1 - smooth(s, 8.5, 13)),
   ride(s, was) { return this.sail ? this.dD || 0 : drift(s) - drift(was); },
   // On board he can go anywhere between the rails; the boat takes him along.
-  roam: { space: false, solid: [], stray: 9, width: s => s < 4.2 ? [-1.5, 1.5] : [-.62, .62], surface: s => s < 4.6 ? 'stone' : 'wood', sights: [], ground(x, z, s) { const l = z - BZ; return canal.floor(s) + (canal.sail && l < -.72 && l > -2.78 ? HATCH : 0); } },
+  roam: { space: false, solid: [], stray: 9, width: s => s < 4.2 ? [-1.5, 1.5] : [-.62, .62], surface: s => s < 4.6 ? 'stone' : 'wood', sights: [] },
   // Somewhere on the boat, as a distance along the walk. l is metres from its middle, towards the stern.
   on(l) { return Z0 - (ZB - this.D + l); },
   people({ cast }, E) { this.odin = cast({ ...E.residents.Odin, size: .272, build: .98 }, { x: 0, y: DECK, z: ZB + 1.75, yaw: 0 }); this.odinAt = { l: 1.75, u: 0, yaw: 0 }; },
   build(E, view, kit, fx) {
+    // The active chapter owns the moving boat. Its raised hatch is the floor
+    // while sailing, including when loading straight onto the deck.
+    this.roam.ground = (x, z, s) => {
+      const l = z - BZ;
+      return this.floor(s) + (this.sail && l < -.72 && l > -2.78 ? HATCH : 0);
+    };
     this.fx = fx; this.view = view; this.D = 0; view.u.mist.value = .034; view.u.calm.value = 1; const see = o => { o.traverse(c => c.layers.enable(5)); return o; };
     const p = kit.loose(); buildBoat(E, p); this.boat = see(kit.add(p)); this.hatch = kit.group(); this.hatch.add(see(kit.add(hatch(E, kit.loose())))); this.boat.add(this.hatch); const t = kit.loose(); this.toy = kit.group(); const eyes = E.kit.teddyFish(t); this.toy.add(kit.add(t)); if (eyes?.finish) { const m = kit.add(eyes); m.position.set(0, .431, .032); this.toy.add(m); } see(this.toy); this.toyAt = { l: 2.45, u: .16, yaw: -.5 };
     // Gold on the landing, and then afloat, either side of the boat.
@@ -80,7 +86,7 @@ export const canal = {
     // Ember's own breeze: low over the water, he leaves rings behind him.
     { const p = g.pip.pos, low = p.y - WATER; this.skim = (this.skim || 0) + dt; if (g.pip.visible && !g.over && low < .95 && Math.abs(p.x) > 1.05 && this.skim > .30 + low * .3) { this.skim = 0; W.ring(p.x, p.z, .75 * (1.05 - low * .7)); } }
     W.update(t, dt, this.pace_ > .2 ? aboard(-3.6) : null);
-    const R = this.ribbon, h = g.hero, P = g.pip.pos; if (g.first && !this.untied) g.leash(R); else if (!this.untied) { const sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw, low = g.lying ? .30 : .56; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + low, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.update(t); g.sound.level.rain = 0;
+    const R = this.ribbon, h = g.hero, P = g.pip.pos; if (g.first && !this.untied) { g.leash(R); R.low = this.sail ? DECK + HATCH + this.bob + .02 : this.floor(s) + .02; } else if (!this.untied) { const sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw, low = g.lying ? .30 : .56; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + low, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.update(t); g.sound.level.rain = 0;
   },
   bat(g, p) { if (p.y < DECK + .35 && Math.abs(p.x) > .7) { this.water.ring(p.x, p.z, 1.2, .012); this.burst(p.x, p.z, 7, .5); g.sound.hiss({ d: .2, f: 1500, q: .6, g: .05, wet: .4 }); } },
   burst(x, z, n, k = 1) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = Math.random(); this.splash.push({ x: x + Math.cos(a) * .18 * r, y: WATER + .05, z: z + Math.sin(a) * .18 * r, v: [Math.cos(a) * k * (.3 + r), k * (1.4 + Math.random() * 2.2), Math.sin(a) * k * (.3 + r)], r: .018 + Math.random() * .035 }); } },
