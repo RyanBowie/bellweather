@@ -1,5 +1,5 @@
 // Dialogue, passing remarks, prompts and the storybook.
-import { Caption, phrases } from './captions.js';
+import { Caption, phrases, LEAD } from './captions.js';
 const $ = id => document.getElementById(id), VOICE = { Ember: 880, Bramble: 294, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 };
 export const CHAPTERS = [
   { name: 'Firefly Lane', plates: [['F1-09', 'One eye opens', 0], ['E1-guard', 'Somebody in the way', 1], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
@@ -28,14 +28,14 @@ export class UI {
   prompt(on, text = 'Meow') { $('meow').hidden = !on; $('meow').lastElementChild.textContent = text; }
   end() { $('theend').hidden = false; $('black').style.opacity = 1; $('fromstart').onclick = () => location.reload(); $('look').onclick = () => { $('theend').hidden = true; this.book(CHAPTERS.length - 1); }; }
   bark(text, who = 'Ember') { const S = this.g.sound; if (!text) { if (this.rest?.rec && S.take?.name === this.rest.rec.name) S.quiet(); this.rest = null; this.aside.hide(); return 0; } this.hint(null); this.rest = { who, parts: phrases(text), left: 0 }; const v = !this.speaking && S.take_(text);
-    if (v && S.speak(v[0])) { this.rest.rec = { name: v[0], long: v[1], from: [0, ...v.slice(2)], i: -1 }; this.passing(0); return v[1] + .35; } const long = this.rest.parts.reduce((a, p) => a + this.airtime(p), 0); this.passing(0); return long; }
+    if (v && S.speak(v[0])) { this.rest.rec = { name: v[0], long: v[1], from: [LEAD[v[0]] || 0, ...v.slice(2)], i: -1 }; this.passing(0); return v[1] + .35; } const long = this.rest.parts.reduce((a, p) => a + this.airtime(p), 0); this.passing(0); return long; }
   airtime(p) { return p.length / 24 + 1.0 * (+this.g.prefs.linger || 1); }
   passing(dt) {
     const r = this.rest, v = r?.rec; if (v) { const now = this.g.sound.take?.name === v.name ? this.g.sound.said : v.long; while (v.i + 1 < r.parts.length && now >= v.from[v.i + 1]) this.aside.show(r.parts[++v.i], r.who, this.g.prefs.text === '0'); const a = v.from[v.i], end = v.from[v.i + 1] ?? v.long; this.aside.say((now - a) / Math.max(.3, end - a - .25) * r.parts[v.i].length + 3); return; }
     if (!r || (r.left -= dt) > 0 || !r.parts.length) return; const p = r.parts.shift(); r.left = this.airtime(p); this.aside.show(p, r.who, this.g.prefs.text === '0'); }
   // One speech. It moves on by itself; a tap only hurries it. Resolves when it has been said.
   say(text, { who = 'Ember', face = 'pip' } = {}) {
-    this.hint(null); this.bark(null); return new Promise(done => { this.speaking = { who, face, done, text, n: 0, i: -1, parts: phrases(text), voice: VOICE[who] }; const v = this.g.sound.take_(text); if (v && this.g.sound.speak(v[0])) this.speaking.rec = { name: v[0], long: v[1], from: [0, ...v.slice(2)] }; this.part(); });
+    this.hint(null); this.bark(null); return new Promise(done => { this.speaking = { who, face, done, text, n: 0, i: -1, parts: phrases(text), voice: VOICE[who] }; const v = this.g.sound.take_(text); if (v && this.g.sound.speak(v[0])) this.speaking.rec = { name: v[0], long: v[1], from: [LEAD[v[0]] || 0, ...v.slice(2)] }; this.part(); });
   }
   part() { const s = this.speaking; if (++s.i >= s.parts.length) { this.speaking = null; this.words.hide(); if (s.rec) this.g.sound.quiet(); s.done(); return; } s.line = s.parts[s.i]; s.k = s.at = 0; s.left = Math.max(1.15, .75 + s.line.length * .026) * (+this.g.prefs.linger || 1); this.words.show(s.line, s.who, this.g.prefs.text === '0'); if (this.g.prefs.text === '0') this.reveal(); }
   reveal() { const s = this.speaking; if (!s) return; s.k = s.line.length; this.words.say(1e9); }

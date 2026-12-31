@@ -33,3 +33,5 @@ export class Caption {
     const k = 1 - Math.exp(-dt * 5); this.x += (this.tx - this.x) * k; this.y += (this.ty - this.y) * k; this.el.style.transform = `translate(${(this.x - w / 2).toFixed(1)}px,${(this.y - h / 2).toFixed(1)}px)`;
   }
 }
+// Recordings that begin with a sniff or a breath: the words wait this many seconds.
+export const LEAD = { 'bye-39': 1.35, 'bye-43': 1.15 };
