@@ -7,11 +7,13 @@ from math import log as ln
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; CLIPS = ROOT / 'game/public/voices'
 lines = {}
-for p in sys.argv[1:]:
+PRUNE = '--prune' in sys.argv  # only then is a recording nobody says any more deleted; otherwise it is kept and listed
+for p in [a for a in sys.argv[1:] if a != '--prune']:
     for t, v in json.loads(Path(p).read_text(encoding='utf8')).items(): lines[f"{Path(p).stem}|{t}" if t in lines else t] = v
 bare = lambda key: key.split('|')[-1]
 game = ' '.join(f.read_text(encoding='utf8') for f in (ROOT / 'game/src').rglob('*.js') if f.name != 'voices.js')
-for t in [t for t in lines if bare(t) not in game]: print('no longer said:', lines[t]['f'], t); (CLIPS / (lines[t]['f'] + '.mp3')).unlink(missing_ok=True); del lines[t]
+for t in [t for t in lines if bare(t) not in game and not (CLIPS / (lines[t]['f'] + '.mp3')).exists()]: del lines[t]  # cut long ago
+for t in [t for t in lines if bare(t) not in game]: print('NOT SAID ANYWHERE:', lines[t]['f'], t, '(deleted)' if PRUNE else '(kept: someone may be editing that chapter)'); PRUNE and (CLIPS / (lines[t]['f'] + '.mp3')).unlink(missing_ok=True); PRUNE and lines.pop(t)
 js = "import('" + (ROOT / 'game/src/captions.js').as_uri() + "').then(({phrases})=>{let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.stringify(JSON.parse(s).map(t=>phrases(t)))))})"
 parts = json.loads(subprocess.run(['node', '--input-type=module', '-e', js], input=json.dumps([bare(t) for t in lines]), capture_output=True, text=True, encoding='utf8', check=True).stdout)
 out = []

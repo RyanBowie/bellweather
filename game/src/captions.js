@@ -34,4 +34,4 @@ export class Caption {
   }
 }
 // Recordings that begin with a sniff or a breath: the words wait this many seconds.
-export const LEAD = { 'bye-39': 1.35, 'bye-43': 1.15 };
+export const LEAD = { 'bye-39': 1.82, 'bye-43': 1.78 };

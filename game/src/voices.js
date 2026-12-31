@@ -162,9 +162,9 @@ export const VOICED = {
   "I did. Now stay close to them.": ["bye-36", 2.75],
   "Who will you talk to?": ["bye-37", 1.69],
   "I’ll save it all up. You can hear it in the autumn.": ["bye-38", 3.4],
-  "bye|On the step?": ["bye-39", 3.0],
+  "bye|On the step?": ["bye-39", 3.42],
   "bye|I’m always on the step.": ["bye-40", 1.78],
   "Thank you for not eating me.": ["bye-41", 1.73],
   "Go on. They’re waiting for you.": ["bye-42", 2.28],
-  "Bye, Bramble!": ["bye-43", 2.52],
+  "Bye, Bramble!": ["bye-43", 3.28],
 };
