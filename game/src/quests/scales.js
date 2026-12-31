@@ -46,16 +46,20 @@ export function lostScales(E, view, ch) {
   const all = [6.8, 12.4, 18, 23.6].map((s, i) => ({ s, i, mesh: make() }));
   const Q = { all, count: 0 };
   const trail = ch.trail;
-  let hud;
+  let hud, chase;
   function progress() {
     const complete = Q.count === all.length;
-    hud.querySelector('span').textContent = complete ? 'Ember’s light restored' : 'Walk through the lights';
+    hud.querySelector('span').textContent = complete ? 'Ember’s light restored' : chase ? (Q.count ? 'Chase the lights' : 'Walk to the first light') : 'Walk through the lights';
     hud.querySelector('b').textContent = Q.count + ' / ' + all.length;
     const lights = hud.querySelectorAll('i');
     for (const o of all) lights[o.i].className = o.i < Q.count ? 'found' : o.i === Q.count ? 'next' : '';
     if (!complete) all[Q.count].mesh.visible = true;
   }
   Q.start = g => {
+    chase = !!g.preview;
+    if (chase) {
+      for (const o of all) o.u = [0, .44, -.65, .52][o.i];
+    }
     hud = document.getElementById('hud');
     hud.innerHTML = '<span></span>' + '<i aria-hidden="true">✦</i>'.repeat(all.length) + '<b></b>';
     hud.setAttribute('role', 'status');
@@ -75,6 +79,7 @@ export function lostScales(E, view, ch) {
     g.sound.tone(hz * 2, { t: .06, d: .9, g: .016, wet: 1.4 });
     progress();
   }
+  Q.catch = take;
   Q.update = (t, dt, fx, g) => {
     const next = all[Q.count];
     const reach = next ? next.s : ch.end + 3;
@@ -93,6 +98,11 @@ export function lostScales(E, view, ch) {
         continue;
       }
       if (o !== next) continue;
+      if (g.preview && o.i > 0) {
+        const p = ch.place(o.s, o.u);
+        m.set(p.x, .48 + .055 * Math.sin(3 * t) + (o.bounce || 0), p.z);
+        continue;
+      }
       // The whole cross-section of the street counts, even on a running jump.
       // Draw the light into Bramble's line as he nears it, then home to Ember.
       const distance = o.s - g.s, pull = Math.max(0, Math.min(1, (4.5 - distance) / 3.4));

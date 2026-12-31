@@ -19,11 +19,19 @@ import { peaks } from './chapters/silent-peaks.js';
 import { market } from './chapters/lantern-market.js';
 const BOOK = [{ ...lane, art: 'F1-10' }, { ...market, art: 'F2-06' }, { ...canal, art: 'F3-00' }, { ...woods, art: 'C4-title' }, { ...bathhouse, art: 'C5-title' }, { ...peaks, art: 'C6-title' }, { ...above, art: 'C7-title' }, { ...later, art: 'C8-asleep' }], chapterOf = n => BOOK.findLastIndex(c => n >= c.first);
 const $ = id => document.getElementById(id), KEY = 'bellweather.story.1', Q = new URLSearchParams(location.search), dev = Q.has('dev');
+const sample = Q.get('try');
+const previews = {
+  pounce: [1, 'Firefly Lane', 'Follow Ember, then spring for the lights', 'Pounce'],
+  gate: [1, 'The Rain Gate', 'Two clues overhead. One buried in the leaves.', 'Rain Gate'],
+  bells: [4, 'The Fish Bells', 'Listen for three taps at the paper fish stall', 'Fish Bells'],
+  chase: [3, 'Market Run', 'Leap across the stalls and outrun the alley cats', 'Market Run']
+};
+const preview = Object.hasOwn(previews, sample) ? sample : null;
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private browsing */ }
 const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z }), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turnTo = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
 class Game {
   constructor() {
-    this.ch = BOOK[0]; this.prefs = { sound: .8, music: .6, voice: .8, text: '1', linger: '1', quality: 'auto', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, ...saved.prefs }; this.reached = saved.reached || 0; this.sound = new Sound(); this.touch = matchMedia('(pointer: coarse)').matches; this.t = 0; this.s = 0; this.u = .12; this.yaw = 0; this.cap = 0; this.low = 0; this.speed = 0; this.control = false; this.waits = []; this.keys = new Set(); this.look = { x: 0, y: 0 }; this.push = 0; this.shot = null; this.idle = 0; this.running = false; this.rate = 1;
+    this.preview = preview; this.ch = BOOK[0]; this.prefs = { sound: .8, music: .6, voice: .8, text: '1', linger: '1', quality: 'auto', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, ...saved.prefs }; this.reached = saved.reached || 0; this.sound = new Sound(); this.touch = matchMedia('(pointer: coarse)').matches; this.t = 0; this.s = 0; this.u = .12; this.yaw = 0; this.cap = 0; this.low = 0; this.speed = 0; this.control = false; this.waits = []; this.keys = new Set(); this.look = { x: 0, y: 0 }; this.push = 0; this.shot = null; this.idle = 0; this.running = false; this.rate = 1;
     this.ui = new UI(this); addEventListener('resize', () => this.view?.resize?.()); this.eye = v3(); this.aim = v3(); this.fov = 50; this.pv = v3(); this.lead = null; this.input();
   }
   // Build one chapter's map on a fresh canvas, then put the old one away.
@@ -49,7 +57,7 @@ class Game {
   async buildChapter(i, say, meter) {
     const E = this.E, ch = BOOK[i], old = this.view && { view: this.view, canvas: this.canvas, town: this.sound.town }, canvas = this.canvas = old ? Object.assign(document.createElement('canvas'), { id: 'harbour' }) : $('harbour'); if (old) $('view').prepend(canvas);
     canvas.addEventListener('webglcontextlost', () => { if (canvas !== this.canvas) return; this.running = false; $('black').style.opacity = 1; alert('The picture was lost. Reload the page to carry on from your last page.'); });
-    E.look = Q.get('look') === 'painted' ? 'painted' : 'anime'; this.first = !!ch.roam && Q.get('view') !== 'third'; this.roams = this.first || !!ch.roam && Q.get('walk') === 'free'; const B = this.B = await E.open({ say, canvas, weather: ch.weather, boats: ch.boats, birds: ch.birds, quiet: ch.quiet, map: ch.map?.(E), more: ch.people && (w => ch.people(w, E)) }); meter.mark(91, 'Placing characters');
+    E.look = Q.get('look') === 'painted' ? 'painted' : 'anime'; this.first = !!ch.roam && Q.get('view') !== 'third'; this.roams = this.first || !!ch.roam && Q.get('walk') === 'free'; const B = this.B = await E.open({ say, canvas, weather: ch.weather, boats: ch.boats, birds: ch.birds, quiet: ch.quiet, map: ch.map?.(E, this.preview), more: ch.people && (w => ch.people(w, E)) }); meter.mark(91, 'Placing characters');
     await meter.paint();
     this.ch = ch; document.body.classList.toggle('bright', !!ch.crunch); this.number = i; this.hero = B.hero; this.view = B.view; this.cam = B.view.camera; this.fx = E.sparks(B.view); this.kit = props(E, B.view); ch.build(E, B.view, this.kit, this.fx); this.pip = (this.first || Q.get('fish') === 'film' ? makeEmber : makePip)(E, B.view, this.fx); this.view.weather = ch.weather; if (dev && Q.get('time') === 'day') Object.defineProperty(this.view, 'weather', { get: () => 'day', set() {} }); this.sound.town = B.audio; B.hero.assist = () => null;
     B.view.u.peek.value = 0; B.view.u.chase.value = 1; this.prefsChanged(); Object.assign(this, { s: 0, u: 0, yaw: 0, speed: 0, low: 0, px: null, pz: null, ps: null, lying: false, high: false, lead: null, goal: null, shot: null, pipAt: null, free: false, look: { x: 0, y: 0 }, pv: v3() });
@@ -67,7 +75,7 @@ class Game {
   input() {
     addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code; if (!this.running) return; if (c === 'Escape' || c === 'KeyM') { if (!this.ui.open && !this.finished) { e.preventDefault(); this.ui.book(); } return; } if (this.ui.open) return; if (['Space', 'ArrowUp', 'ArrowDown'].includes(c)) e.preventDefault(); if (!e.repeat) { if (this.ui.speaking) { if (['Space', 'Enter'].includes(c)) { e.preventDefault(); this.ui.next(); } } else if (c === 'KeyE') this.callEmber(); else if (c === 'Space' && this.first) this.leap(); else if (c === 'KeyF' && this.first) this.swipe(); } this.keys.add(c); });
     addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear()); document.addEventListener('visibilitychange', () => { this.keys.clear(); if (document.hidden) this.sound.ctx?.suspend(); else if (this.running) this.sound.ctx?.resume(); });
-    const v = $('view'); let id = null, x, y, moved; v.onpointerdown = e => { if (this.first && document.pointerLockElement === v && !this.ui.speaking) this.swipe(); if (this.first && e.pointerType === 'mouse' && !document.pointerLockElement && !this.ui.open) { try { v.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ } } id = e.pointerId; if (!this.first || e.pointerType !== 'mouse') v.setPointerCapture(id); x = e.clientX; y = e.clientY; moved = 0; if (e.pointerType !== 'mouse') this.push = 1; }; v.onpointermove = e => { if (document.pointerLockElement === v) { if (this.control) this.turnHead(e.movementX * .0023, e.movementY * .0023); return; } if (e.pointerId !== id) return; if (this.first) { if (this.control) this.turnHead((e.clientX - x) * .0052, (e.clientY - y) * .0045); moved += Math.abs(e.clientX - x) + Math.abs(e.clientY - y); x = e.clientX; y = e.clientY; return; } const dx = e.clientX - x, dy = e.clientY - y; x = e.clientX; y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!this.control) return; this.look.x = this.roams ? this.look.x - dx * .0052 : Math.max(-1.25, Math.min(1.25, this.look.x - dx * .0042)); this.look.y = Math.max(-.32, Math.min(.45, this.look.y + dy * .003)); this.lookHeld = 1.6; }; const up = e => { if (e.pointerId === id) { id = null; this.push = 0; if (moved < 6 && this.ui.speaking) this.ui.next(); } }; v.onpointerup = up; v.onpointercancel = up;
+    const v = $('view'); let id = null, x, y, moved; v.onpointerdown = e => { if (this.first && document.pointerLockElement === v && !this.ui.speaking) this.swipe(); if (this.first && !this.activity && e.pointerType === 'mouse' && !document.pointerLockElement && !this.ui.open) { try { v.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ } } id = e.pointerId; if (!this.first || e.pointerType !== 'mouse') v.setPointerCapture(id); x = e.clientX; y = e.clientY; moved = 0; if (e.pointerType !== 'mouse') this.push = 1; }; v.onpointermove = e => { if (document.pointerLockElement === v) { if (this.control) this.turnHead(e.movementX * .0023, e.movementY * .0023); return; } if (e.pointerId !== id) return; if (this.first) { if (this.control) this.turnHead((e.clientX - x) * .0052, (e.clientY - y) * .0045); moved += Math.abs(e.clientX - x) + Math.abs(e.clientY - y); x = e.clientX; y = e.clientY; return; } const dx = e.clientX - x, dy = e.clientY - y; x = e.clientX; y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!this.control) return; this.look.x = this.roams ? this.look.x - dx * .0052 : Math.max(-1.25, Math.min(1.25, this.look.x - dx * .0042)); this.look.y = Math.max(-.32, Math.min(.45, this.look.y + dy * .003)); this.lookHeld = 1.6; }; const up = e => { if (e.pointerId === id) { id = null; this.push = 0; if (moved < 6 && this.ui.speaking) this.ui.next(); } }; v.onpointerup = up; v.onpointercancel = up;
   }
   axis() { let a = 0; const k = this.keys; this.padConnected = false; if (k.has('KeyW') || k.has('ArrowUp')) a += 1; if (k.has('KeyS') || k.has('ArrowDown')) a -= 1; a += this.push; for (const p of navigator.getGamepads?.() || []) if (p?.connected) { this.padConnected = true; const y = p.axes[1]; if (Math.abs(y) > .2) a -= y; const rx = p.axes[2] || 0; if (Math.abs(rx) > .2 && this.control) { this.look.x = this.roams ? this.look.x - rx * .035 : Math.max(-1.25, Math.min(1.25, this.look.x - rx * .03)); this.lookHeld = 1; } const call = p.buttons[3]?.pressed; if (call && !this.padCall) this.callEmber(); this.padCall = call; const b = p.buttons[0]?.pressed, m = p.buttons[9]?.pressed; if (b && !this.pad) { if (this.ui.speaking) this.ui.next(); else if (!this.ch.guide?.activate()) this.callEmber(); } if (m && !this.padM && !this.ui.open) this.ui.book(); this.pad = b; this.padM = m; } return Math.max(-1, Math.min(1, a)); }
   // Free walking: both axes, turned to face the way you are looking.
@@ -119,7 +127,7 @@ class Game {
   async film(run) { this.filming = true; this.under = false; this.control = false; $('open').hidden = true; $('black').style.opacity = 0; await run(); this.filming = this.under = false; $('open').hidden = false; }
   fade(on) { $('black').style.opacity = on ? 1 : 0; return new Promise(r => setTimeout(r, 1100)); }
   save(n) { this.reached = Math.max(this.reached, n); this.at = n; this.store(); }
-  store() { try { localStorage.setItem(KEY, JSON.stringify({ at: this.at ?? saved.at ?? 0, reached: this.reached, prefs: this.prefs })); } catch { /* nothing to keep it in */ } }
+  store() { if (this.preview) return; try { localStorage.setItem(KEY, JSON.stringify({ at: this.at ?? saved.at ?? 0, reached: this.reached, prefs: this.prefs })); } catch { /* nothing to keep it in */ } }
   prefsChanged() { this.sound.vol = { sound: this.prefs.sound, music: this.prefs.music, voice: this.prefs.voice }; this.sound.volumes(); if (this.view) this.view.setQuality(this.prefs.quality); this.store(); }
   restart(i = this.number) { this.at = BOOK[i].first; this.store(); location.reload(); }
   resume() { this.keys.clear(); if (this.finished) { location.reload(); } }
@@ -138,6 +146,7 @@ class Game {
   update(dt) {
     this.dt = dt; this.t += dt; const t = this.t, h = this.hero, B = this.B, now = this.waits; this.waits = []; for (const w of now) { if (w.step ? w.step() : w.f ? w.f() : t >= w.at) w.r(); else this.waits.push(w); }
     if (!this.control && this.awaitingCall) this.axis();
+    this.activity?.step(dt);
     const free = this.roams && this.control && (this.first || !this.lying); if (free) this.first ? this.stalk(dt) : this.wander(dt);
     const a = this.control && !free ? this.axis() : 0, want = a * (a < 0 ? 1.1 : 1.72) * (this.ch.pace || 1); if (!free) this.speed = this.control ? ease(this.speed, want, 7, dt) : 0;
     if (this.control && !free) { this.s = Math.max(this.low, Math.min(this.cap, this.s + this.speed * dt)); if (this.s >= this.cap && this.speed > 0) this.speed = 0; this.u = ease(this.u, .12 * Math.sin(this.s * .3) * Math.min(1, this.s / 5), .9 * Math.min(1, Math.abs(this.speed)), dt); this.yaw = ease(this.yaw, 0, 4, dt); }
@@ -149,6 +158,7 @@ class Game {
     if (this.lead) { const L = this.lead, G = this.goal; let q = G; if (!q) { q = { pitch: .05, yaw: 0, dip: 0, blink: 0 }; } for (const k of ['pitch', 'yaw', 'dip', 'tilt', 'rise', 'sit', 'curl', 'sleep']) L[k] = ease(L[k] || 0, (q[k] || 0) + (k === 'pitch' ? .02 * Math.sin(t * 1.9) : k === 'yaw' ? .03 * Math.sin(t * .8) : 0), 5.5, dt); // Front paws can be placed on their own: out is how far forward, up is how high.
       L.reach ||= [0, 0, 0, 0]; L.paws ||= [0, 0, 0, 0]; for (const i of [0, 1]) { L.reach[i] = ease(L.reach[i], q.out?.[i] || 0, 6, dt); L.paws[i] = ease(L.paws[i], q.up?.[i] || 0, 6, dt); } L.blink = q.blink || (Math.sin(t * 1.31) > .995 ? 1 : 0); if (!G && Math.abs(L.yaw) < .04 && L.dip < .03) this.lead = null; }
     this.camera(dt);
+    if (this.first) this.scatter(dt);
     if (this.pip.film) { const sp = this.ui.speaking, rv = sp ? sp.rec : this.ui.rest?.rec, on = sp ? this.ui.talking && sp.who === 'Ember' : rv ? this.ui.rest.who === 'Ember' && this.sound.mouth > .06 : t < (this.talkTill || 0); this.pip.talk = on && rv ? .15 + .85 * this.sound.mouth : on ? .35 + .65 * Math.abs(Math.sin(t * 13.7) * Math.sin(t * 8.1 + 1)) : 0; }
     const v = this.view, U = v.u; B.life.advance(t, dt); B.cat.update(t, dt, false, false, this.lead || undefined); this.others(t, dt); U.catAt.value.copy(h.pos); U.catAngle.value = h.yaw; U.chase.value = this.shot && !this.first ? 0 : 1; U.peek.value = 0; v.brush([{ actor: h }], dt); this.ch.update(t, dt, this.s, this); this.pip.update(t, dt); this.fx.flush(); B.life.update(t, dt, false, undefined); this.ui.update(dt);
   }
@@ -175,7 +185,7 @@ class Game {
     else { const P = f.pos, L = this.lastPip; if (L && Math.hypot(P.x - L.x, P.z - L.z) > 1e-4) f.yaw = this.turn = turnTo(this.turn ?? f.yaw, Math.atan2(P.x - L.x, P.z - L.z), 14, dt); this.lastPip = xyz(P); this.pv = v3(); }
   }
   camera(dt) {
-    if (this.first) { this.eyes(dt); return; }
+    if (this.first && !this.activity) { this.eyes(dt); return; }
     let eye, look, fov = 50, k = 3.4; const P = (s, u, y) => xyz(this.ch.place(s, u, y)), O = this.ch.place(0), line = (s, u, y) => ({ x: O.x + u, y, z: O.z - s });
     if (this.shot) { const f = this.last_ = this.shot(); const at = f.straight ? line : P; eye = at(...f.eye); look = at(...f.look); fov = f.fov; k = 2.3; if (this.cam.aspect < 1) fov = Math.min(78, fov * (1.12 / Math.sqrt(this.cam.aspect))); } else {
       if (this.roams && this.control) { /* wander() turns the view */ } else if (this.lookHeld > 0) this.lookHeld -= dt * (this.speed > .2 ? 1 : .15); else { this.look.x = ease(this.look.x, 0, 1.6, dt); this.look.y = ease(this.look.y, 0, 1.6, dt); }
@@ -196,6 +206,26 @@ class Game {
 }
 const xyz = p => ({ x: p.x, y: p.y, z: p.z });
 Object.assign(Game.prototype, FirstPerson);
-const game = new Game(), nav = document.querySelector('#title nav'), MAX = BOOK.at(-1).first + BOOK.at(-1).spawn.length; if (dev) window.game = game; let at = saved.at || 0; if (!at) readyReel('fall'); if (dev && Q.has('at')) at = +Q.get('at'); if (at >= MAX) at = 0;
+const game = new Game(), nav = document.querySelector('#title nav'), MAX = BOOK.at(-1).first + BOOK.at(-1).spawn.length; if (dev) window.game = game; let at = saved.at || 0; if (preview) at = previews[preview][0]; if (!at) readyReel('fall'); if (dev && Q.has('at')) at = +Q.get('at'); if (at >= MAX) at = 0;
 $('begin').textContent = at ? 'Carry on' : 'Begin the story'; $('again').hidden = !at; $('begin').onclick = () => game.go(at); $('again').onclick = async () => { if (chapterOf(at)) { game.restart(0); return; } game.go(0); }; $('settingsT').onclick = () => game.ui.book(chapterOf(at)); $('title').hidden = false; $('black').style.opacity = 0;
+if (preview) {
+  const [,title,tag,name] = previews[preview];
+  $('title').querySelector('h1').textContent = title;
+  $('title').querySelector('.over').textContent = 'Bellweather · Gameplay preview';
+  $('title').querySelector('.tag').textContent = tag;
+  $('begin').textContent = 'Play ' + name;
+  $('again').hidden = true;
+  const links = document.createElement('div');
+  links.id = 'samples';
+  for (const [id, [, , , short]] of Object.entries(previews)) {
+    if (id === preview) continue;
+    const a = document.createElement('a');
+    a.textContent = short;
+    a.href = '?try=' + id;
+    links.append(a);
+  }
+  nav.after(links);
+  $('restart').textContent = 'Back to previews';
+  $('restart').onclick = () => location.reload();
+}
 game.load(chapterOf(at)).then(() => { game.t = 0; $('boot').hidden = true; nav.hidden = false; $('begin').focus({ focusVisible: false }); if (dev && Q.has('at')) game.go(at); const loop = n => { requestAnimationFrame(loop); game.frame(n); }; requestAnimationFrame(loop); }).catch(console.error);

@@ -1,4 +1,6 @@
 import { regrow, seams, makeGrass } from '../foliage.js';
+import { buildGate, openGate } from '../quests/gate.js';
+import { pounce } from '../quests/pounce.js';
 import { lostScales } from '../quests/scales.js';
 import { showFilm, readyReel } from '../film.js';
 import { makeTrail } from '../trail.js';
@@ -129,38 +131,66 @@ export const lane = {
       const T = this.trail, Q = this.shine;
       T.amount.value = 1;
       g.shot = null; g.gazeAt = null; g.follow();
-      if (g.first) {
+      const doors = g.first && g.preview ? buildGate(g, GATE) : null;
+      let lines;
+      if (doors && g.preview === 'gate') {
+        g.s = GATE - 3.18;
+        g.u = g.fy = 0;
         g.guided = true;
-        this.pace = .66; // a stroll, so there is time to talk between the lights
-        g.look.x = g.look.y = 0;
-        g.quest = Q;
-        Q.start(g);
-        // Leave the middle of the road clear for the next light.
-        g.pipAt = t => ({ s: g.s + 3.15 + .28 * Math.sin(t * 1.8), u: g.u + .82, y: .58 + .12 * Math.sin(t * 2), look: g.speed < .2 ? 'cat' : 'ahead' });
+        g.low = 23.6;
+        g.cap = END;
+        g.control = true;
+        T.reach.value = GATE;
+      } else {
+        if (g.first) {
+          g.guided = true;
+          this.pace = .66; // a stroll, so there is time to talk between the lights
+          g.look.x = g.look.y = 0;
+          g.quest = Q;
+          Q.start(g);
+          // Leave the middle of the road clear for the next light.
+          g.pipAt = t => ({ s: g.s + 3.15 + .28 * Math.sin(t * 1.8), u: g.u + .82, y: .58 + .12 * Math.sin(t * 2), look: g.speed < .2 ? 'cat' : 'ahead' });
+        }
+        g.control = true; g.cap = END; g.low = 2.3;
+        ui.hint(walk);
+        await g.until(() => g.s > 3.2);
+        ui.hint(null);
+        pip.sparkle = 2;
+        sound.sparkle();
+        // Keep speech in order, but never make the walk wait for a recording.
+        const talk = async () => {
+          await g.bark('That’s ours! We drop it when we fly. It goes all the way to where everyone’s going.', 6);
+          if (!g.first) return;
+          // A word for each light as it comes home. Anything a quick walker has already left behind goes unsaid.
+          const all = Q.all.length, after = async (n, text) => { await g.until(() => Q.count >= n); if (Q.count < all) await g.bark(text, 3); };
+          await after(1, 'That’s me! I felt that.');
+          if (Q.count < all) await g.bark('Some of that’s mine. I think bits of me came off.', 4.2);
+          await after(2, 'I’m getting warmer.');
+          await after(3, 'One more. I can nearly see my own tail.');
+          await g.until(() => Q.count === all);
+          g.joy = 1; pip.sparkle = 4; sound.sparkle();
+          await g.bark('That’s all of me! Look how bright I am!', 3.6);
+          await g.bark('You’re good at this. You should be a fish.', 3);
+        };
+        lines = talk();
+        if (g.first && g.preview) {
+          await g.until(() => Q.count === 1 && !g.air);
+          await pounce(g, Q);
+          ui.hint(walk);
+          await g.until(() => g.s > GATE - 5);
+          ui.hint(null);
+        }
+        await g.until(() => g.s > GATE - 4.6);
       }
-      g.control = true; g.cap = END; g.low = 2.3;
-      ui.hint(walk);
-      await g.until(() => g.s > 3.2);
-      ui.hint(null);
-      pip.sparkle = 2;
-      sound.sparkle();
-      // Keep speech in order, but never make the walk wait for a recording.
-      const talk = async () => {
-        await g.bark('That’s ours! We drop it when we fly. It goes all the way to where everyone’s going.', 6);
-        if (!g.first) return;
-        // A word for each light as it comes home. Anything a quick walker has already left behind goes unsaid.
-        const all = Q.all.length, after = async (n, text) => { await g.until(() => Q.count >= n); if (Q.count < all) await g.bark(text, 3); };
-        await after(1, 'That’s me! I felt that.');
-        if (Q.count < all) await g.bark('Some of that’s mine. I think bits of me came off.', 4.2);
-        await after(2, 'I’m getting warmer.');
-        await after(3, 'One more. I can nearly see my own tail.');
-        await g.until(() => Q.count === all);
-        g.joy = 1; pip.sparkle = 4; sound.sparkle();
-        await g.bark('That’s all of me! Look how bright I am!', 3.6);
-        await g.bark('You’re good at this. You should be a fish.', 3);
-      };
-      const lines = talk();
-      await g.until(() => g.s > GATE - 4.6);
+      if (doors) {
+        g.control = false;
+        await lines;
+        await openGate(g, GATE, doors);
+        g.control = true;
+        g.low = g.s - .25;
+        ui.hint(walk);
+        g.until(() => g.s > GATE - 1.75).then(() => ui.hint(null));
+      }
       this.wet = false;
       g.pipAt = () => ({ s: GATE + 1, u: .12, y: 1.1, look: 'ahead' });
       await g.until(() => g.s >= GATE - .42);

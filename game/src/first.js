@@ -85,6 +85,9 @@ export const FirstPerson = {
     const n = this.ch.place(this.s), O = this.pip.pos, B = this.home, P = B && this.pipAt && this.pip.visible ? { x: B.x + (O.x - B.x) * .22, y: B.y + (O.y - B.y) * .22, z: B.z + (O.z - B.z) * .22 } : O, G = this.gazeAt?.(), who = this.ui.speaking && this.speaker?.(this.ui.speaking.who); let t = G ? (G.x !== undefined ? G : xyz(this.ch.place(G.s, G.u, G.y))) : who || P, d = Math.hypot(t.x - eye.x, t.z - eye.z); if (!G && !who && (d < .45 || !this.pip.visible)) { t = xyz(this.ch.place(this.s + 5, this.u * .5, eye.y)); d = 5; }
     this.sees = Math.hypot(t.x - eye.x, t.y - eye.y, t.z - eye.z); const yaw = Math.atan2(-(t.x - eye.x), -(t.z - eye.z)) - n.a, k = this.cut ? 99 : (G?.k ?? 3.0); this.look.x = turnTo(this.look.x, yaw, k, dt); this.clear_ = ease(this.clear_ || 0, this.ui.speaking && !G ? .03 : 0, 2.4, dt); this.look.y = ease(this.look.y, clamp(-Math.atan2(t.y - eye.y, d) * (G ? 1 : .85) + this.clear_, -1.1, 1.36), k, dt);
   },
+  scatter(dt) {
+    for (const f of this.puffs || []) { f.a -= dt * .9; f.vy -= 4.2 * dt; f.vx *= 1 - 2 * dt; f.vz *= 1 - 2 * dt; f.x += f.vx * dt + .1 * Math.sin(this.t * 7 + f.w) * dt; f.y = Math.max(this.fy + .02, f.y + f.vy * dt); f.z += f.vz * dt; if (f.a > 0) this.fx.dot(f.x, f.y, f.z, .026, f.k, .9 * Math.min(1, f.a * 2), 0); } if (this.puffs) this.puffs = this.puffs.filter(f => f.a > 0);
+  },
   eyes(dt) {
     const s = this.s, u = this.u, p = this.ch.place(s, u), sit = this.goal?.sit ? 1 : 0, calm = this.prefs.calm ? 0 : 1; if (this.fy === undefined || this.cut) { this.fy = this.footing_(p.x, p.z, this.perched ?? (this.ch.floor?.(s, u) || 0), s, u); this.vy = 0; this.air = false; }
     if (this.floating) { this.fy = this.ch.floor(s, u); this.air = false; this.vy = 0; } else if (!this.control) { const f = this.perched ?? this.footing_(p.x, p.z, Math.min(this.fy, (this.ch.floor?.(s, u) || 0) + .4), s, u); this.air = false; this.vy = 0; this.fy = Math.abs(this.fy - f) > 2 ? f : ease(this.fy, f, 7, dt); }
@@ -119,7 +122,6 @@ export const FirstPerson = {
       this.headed = false;
       this.goal = null;
     }
-    for (const f of this.puffs || []) { f.a -= dt * .9; f.vy -= 4.2 * dt; f.vx *= 1 - 2 * dt; f.vz *= 1 - 2 * dt; f.x += f.vx * dt + .1 * Math.sin(this.t * 7 + f.w) * dt; f.y = Math.max(this.fy + .02, f.y + f.vy * dt); f.z += f.vz * dt; if (f.a > 0) this.fx.dot(f.x, f.y, f.z, .026, f.k, .9 * Math.min(1, f.a * 2), 0); } if (this.puffs) this.puffs = this.puffs.filter(f => f.a > 0);
     this.shutK = ease(this.shutK || 0, this.control ? 0 : (this.goal?.blink || 0) * .97, 6.5, dt); this.lids(this.shutK);
     if (this.control && !this.taught && !this.guided) { this.taught = this.t; this.ui.hint(this.touch ? 'Hold to walk, drag to look around' : 'Click, then move the mouse to look. W A S D to walk, Space to jump, click to use a paw'); this.wait(9).then(() => this.ui.hint(null)); }
     const cam = this.cam; cam.position.set(eye.x, eye.y, eye.z); cam.up.set(Math.cos(h) * Math.sin(this.tip), Math.cos(this.tip), -Math.sin(h) * Math.sin(this.tip)); cam.lookAt(this.aim.x, this.aim.y, this.aim.z); cam.fov = this.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();

@@ -20,7 +20,7 @@ export class UI {
   get open() { return $('book').open; }
   book(page = this.g.number || 0) { if (this.open) return; this.g.sound.hold(); this.g.sound.page(); this.page(page); $('book').showModal(); $('close').textContent = this.g.finished ? 'Back to the title' : 'Back to the story'; }
   page(i) {
-    const reach = this.g.reached, c = CHAPTERS[i]; this.shown = i; $('restart').hidden = !(i === 0 || (c.first && reach >= c.first)); $('bnum').textContent = c.label || `Chapter ${i + 1}`; $('bname').textContent = c.name;
+    const reach = this.g.reached, c = CHAPTERS[i]; this.shown = i; $('restart').hidden = !this.g.preview && !(i === 0 || (c.first && reach >= c.first)); $('bnum').textContent = c.label || `Chapter ${i + 1}`; $('bname').textContent = c.name;
     $('plates').innerHTML = c.plates.map(p => p && reach >= p[2] ? `<figure class="plate"><div style="background-image:url(panels/${p[0]}.webp)"></div><figcaption>${p[1]}</figcaption></figure>` : `<figure class="plate blank"><div></div><figcaption>${p ? 'Further along' : 'Not painted yet'}</figcaption></figure>`).join('');
     $('toc').innerHTML = CHAPTERS.map((k, j) => j < 1 || (k.first && reach >= k.first) || (reach >= 9 && j === 3) ? `<button type="button" data-p="${j}" aria-current="${i === j}"><b>${k.label ? '✦' : j + 1}</b>${k.name}</button>` : `<span><b>${k.label ? '✦' : j + 1}</b>${k.name}</span>`).join(''); $('toc').querySelectorAll('button').forEach(b => { b.onclick = () => { this.g.sound.page(); this.page(+b.dataset.p); }; });
   }

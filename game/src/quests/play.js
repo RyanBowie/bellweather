@@ -1,0 +1,78 @@
+// A short, directed shot with its own controls. Keep the chapter in first-person
+// mode so that the companion, story and checkpoint logic continue as usual.
+export function playShot(g, shot, input) {
+  const { shot: previous, pipAt, free, control } = g;
+  const panel = document.createElement('div');
+  panel.id = 'play-shot';
+  document.body.append(panel);
+  if (document.pointerLockElement) document.exitPointerLock();
+  g.control = g.free = false;
+  g.shot = shot;
+  g.cut = true;
+  g.swing = 0;
+  g.vel = null;
+  g.walk.ready = false;
+  g.showPaws(false, false);
+  if (g.lead) g.lead.foreleg = null;
+  g.headed = false;
+  g.act(null);
+  let showCat = true;
+  if (g.view.pawFocus) g.view.pawFocus.value = 0;
+  const held = new Set();
+  function press(code, down) {
+    if (held.has(code) === down) return;
+    if (g.ui.open || document.hidden) { held.delete(code); return; }
+    if (down) held.add(code);
+    else held.delete(code);
+    input(code, down);
+  }
+  const bind = new AbortController();
+  const listen = (el, type, cb) => el.addEventListener(type, cb, { capture: true, signal: bind.signal });
+  const keys = new Set(['Space', 'KeyR', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyE', 'KeyF', 'Enter', 'ArrowUp', 'ArrowDown']);
+  function key(e) {
+    if (g.ui.open || e.ctrlKey || e.metaKey || e.altKey || (!/^Digit[0-9]$/.test(e.code) && !keys.has(e.code))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    g.keys.delete(e.code);
+    if (!e.repeat) press(e.code, e.type === 'keydown');
+  }
+  listen(window, 'keydown', key);
+  listen(window, 'keyup', key);
+  listen(document.getElementById('book'), 'close', () => held.clear());
+  listen(window, 'blur', () => held.clear());
+  listen(document, 'visibilitychange', () => held.clear());
+  let padReady = false;
+  g.activity = {
+    step(dt) {
+      if (showCat) {
+        g.B.cat.root.traverse(o => o.layers.enable(1));
+        showCat = false;
+      }
+      const pad = [...(navigator.getGamepads?.() || [])].find(p => p?.connected);
+      if (pad) {
+        const buttons = [[0, 'A'], [14, 'ArrowLeft'], [15, 'ArrowRight'], [3, 'KeyR']];
+        if (!padReady) padReady = buttons.every(([i]) => !pad.buttons[i]?.pressed);
+        if (padReady) for (const [i, code] of buttons) press(code, !!pad.buttons[i]?.pressed);
+      }
+      this.update?.(dt);
+    }
+  };
+  return {
+    panel,
+    end() {
+      bind.abort();
+      panel.remove();
+      g.activity = null;
+      g.B.cat.root.traverse(o => o.layers.disable(1));
+      g.shot = previous;
+      g.free = free;
+      g.control = control;
+      g.pipAt = pipAt;
+      g.cut = true;
+      g.vel = null;
+      g.air = false;
+      g.vy = g.fy = g.yaw = g.look.x = g.look.y = 0;
+      g.act(null);
+    }
+  };
+}

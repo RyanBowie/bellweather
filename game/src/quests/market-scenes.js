@@ -1,3 +1,4 @@
+import { echoBells, fishBells } from './bells.js';
 import { followTaps } from './taps.js';
 
 // A loose lid and a tiny frog in the gap between the pinwheels and ribbons.
@@ -63,16 +64,18 @@ export function marketBarrel(E, kit, place) {
   };
 }
 
-export function marketSearch(ch, fish) {
+export function marketSearch(ch, fish, game) {
+  if (game.preview) ch.bells = fishBells(game);
   const target = (s, x, y, detail) => ({ ...ch.place(s, x, y), s, ...detail });
   const flutter = strength => {
     for (const f of fish) if (Math.abs(f.z - ch.place(22.6).z) < 1.65) f.push = strength;
   };
   return followTaps([
     target(22.6, 2.74, 1.45, {
-      hint: 'Check the paper fish on the right', action: 'Rustle the fish', result: 'The next taps are across the street',
+      hint: 'Check the paper fish on the right', action: ch.bells ? 'Play the fish bells' : 'Rustle the fish', result: 'The next taps are across the street',
       tap: () => flutter(.42),
       async open(g) {
+        if (g.preview) await echoBells(g, flutter);
         for (let i = 0; i < 4; i++) {
           g.sound.hiss({ d: .12, f: 3200 + i * 300, q: .7, g: .032 });
           flutter(1.45);
