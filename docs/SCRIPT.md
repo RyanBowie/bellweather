@@ -46,33 +46,13 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *Across the lane, in the dark, one eye opens.*
 
-### SCENE: Eyes
+### SCENE: Three taps
 
-*We are inside the lantern with Ember. Outside is black. Two green eyes. Then two yellow ones, higher up. Then two more. Then they are everywhere.*
+*The fallen lantern is still glowing in the wet road. Bramble crouches down beside it, no taller than the lantern.*
 
-> **EMBER:** Cats.
->
-> **EMBER:** Mum says cats eat fish.
+*Tap. Tap. Tap. A paw, very gently, on the paper.*
 
-*The eyes come closer. Ember makes himself as dim as he can.*
-
-> **EMBER:** I'm not a fish. I'm a very small lamp.
-
-*The green eyes move in front of all the others, and turn to face them. One pair at a time, the other eyes blink out.*
-
-*Only the green ones are left. They come right up to the paper. Ember shuts his own eyes tight.*
-
-*Tap. Tap. Tap. A paw, very gently, on the lantern.*
-
-*Ember opens one eye. An orange cat in a red scarf has lain down flat in the wet road, chin on the ground, so that he is no taller than the lantern.*
-
-> **EMBER:** Are you going to eat me?
-
-*Bramble blinks, slowly.*
-
-> **EMBER:** Is that a no?
-
-*He blinks again. Then he sits up, just there, so the rain falls on him and not on the lantern.*
+*Bramble sits back to give the little passenger room. A fin edges out. Then a small golden face. Three little flashes of light, in the very same rhythm.*
 
 ### SCENE: Hello
 
@@ -84,7 +64,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** Bram... ble. Is that you, or is that the scarf?
 
-*Bramble blinks.*
+*Bramble nods. Ember swims up to meet her gaze.*
 
 > **EMBER:** You. Good. It suits you.
 
@@ -94,6 +74,12 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** That's ours! We drop it when we fly. It goes all the way to where everyone's going.
 >
+> **EMBER:** Some of that's mine. I think bits of me came off.
+
+*Four small lights hang above the road. As Bramble walks through each one, it flies back to Ember and the next one shines.*
+
+> **EMBER:** That's all of me! Look how bright I am!
+>
 > **EMBER:** I'll just catch them up.
 
 *He swims straight up. He gets as high as the gutter, wobbles and sinks back down.*
@@ -102,7 +88,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 ### SCENE: The way there
 
-*He looks along the trail. It goes into the dark, where the eyes were.*
+*He looks along the trail. It goes into the dark beyond the gate.*
 
 > **EMBER:** It's quite dark, that way.
 >

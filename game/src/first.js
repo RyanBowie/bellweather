@@ -20,10 +20,23 @@ export const FirstPerson = {
   footing_(x, z, y, s, u) { let f = this.ch.roam.ground ? this.ch.roam.ground(x, z, s, u) : this.ch.floor?.(s, u) || 0; const S = this.B.world.space; if (S.solids.length && this.ch.roam.space !== false) { const q = S.floor(x, z, y + STEP, .05); if (q.y > f) f = q.y; } for (const o of this.ch.roam.solid) if (o[4] !== undefined && y > o[4] - STEP * .6 && Math.hypot(x - o[0], z - o[1]) < o[2] - .16) f = Math.max(f, o[4]); return f; },
   leap() { if (this.air || !this.control) return; this.vy = LEAP; this.air = true; this.sound.hiss({ d: .10, f: 700, q: .6, g: .05 }); this.cool = 0; },
   stalk(dt) {
-    const R = this.ch.roam, q = this.stick(), L = this.look.x, a0 = this.ch.place(this.s).a, head = a0 + L, run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.sprint, low = this.keys.has('ControlLeft') || this.keys.has('KeyC'), pace = 1.85 * (low ? .45 : run ? 1.75 : 1) * (this.ch.pace || 1) * (q.y < -.1 ? .68 : 1); this.crouch = ease(this.crouch || 0, low ? 1 : 0, 9, dt);
+    const R = this.ch.roam, q = this.stick();
+    // In the opening walk Bramble follows the street even while looking at Ember.
+    // A deliberate look lingers; walking then brings the turn ahead back into view.
+    if (this.guided) {
+      this.stared = (this.stared || 0) + dt;
+      this.lookHeld = Math.max(0, (this.lookHeld || 0) - dt);
+      if (q.y > 0 && this.stared > .85 && !this.lookHeld) this.look.x = turnTo(this.look.x, 0, 2.6, dt);
+    }
+    const L = this.look.x, a0 = this.ch.place(this.s).a, head = a0 + (this.guided ? 0 : L), run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.sprint, low = this.keys.has('ControlLeft') || this.keys.has('KeyC'), pace = 1.85 * (low ? .45 : run ? 1.75 : 1) * (this.ch.pace || 1) * (q.y < -.1 ? .68 : 1); this.crouch = ease(this.crouch || 0, low ? 1 : 0, 9, dt);
     const V = this.vel ||= { x: 0, z: 0 }, fx = -Math.sin(head), fz = -Math.cos(head), rx = Math.cos(head), rz = -Math.sin(head);
     // Sidesteps need a shorter reach than forward strides.
-    const sideways = q.x * Math.min(1, (run ? 1.96 : 1.46) / pace);
+    let sideways = q.x * Math.min(1, (run ? 1.96 : 1.46) / pace);
+    if (this.guided) {
+      // Ease off the sidestep before the kerb, without slowing the forward stride.
+      if (sideways * this.u > 0) sideways *= 1 - smooth(Math.abs(this.u), .35, .88);
+      else if (!q.x && q.y > 0) sideways = -this.u * .65 * q.y;
+    }
     const wx = (fx * q.y + rx * sideways) * pace, wz = (fz * q.y + rz * sideways) * pace; const grip = this.air ? 2.2 : Math.hypot(wx, wz) > .1 ? 9 : 12; V.x = ease(V.x, wx, grip, dt); V.z = ease(V.z, wz, grip, dt);
     const at = this.at_ ||= v3(); let n = this.ch.place(this.s, this.u), x = n.x + V.x * dt, z = n.z + V.z * dt, y = this.fy;
     // The thing he is pushing, then trees and rocks, then walls and boxes.
@@ -105,6 +118,6 @@ export const FirstPerson = {
     }
     for (const f of this.puffs || []) { f.a -= dt * .9; f.vy -= 4.2 * dt; f.vx *= 1 - 2 * dt; f.vz *= 1 - 2 * dt; f.x += f.vx * dt + .1 * Math.sin(this.t * 7 + f.w) * dt; f.y = Math.max(this.fy + .02, f.y + f.vy * dt); f.z += f.vz * dt; if (f.a > 0) this.fx.dot(f.x, f.y, f.z, .026, f.k, .9 * Math.min(1, f.a * 2), 0); } if (this.puffs) this.puffs = this.puffs.filter(f => f.a > 0);
     this.shutK = ease(this.shutK || 0, this.control ? 0 : (this.goal?.blink || 0) * .97, 6.5, dt); this.lids(this.shutK);
-    if (this.control && !this.taught) { this.taught = this.t; this.ui.hint(this.touch ? 'Hold to walk, drag to look around' : 'Click, then move the mouse to look. W A S D to walk, Space to jump, click to use a paw'); this.wait(9).then(() => this.ui.hint(null)); }
+    if (this.control && !this.taught && !this.guided) { this.taught = this.t; this.ui.hint(this.touch ? 'Hold to walk, drag to look around' : 'Click, then move the mouse to look. W A S D to walk, Space to jump, click to use a paw'); this.wait(9).then(() => this.ui.hint(null)); }
     const cam = this.cam; cam.position.set(eye.x, eye.y, eye.z); cam.up.set(Math.cos(h) * Math.sin(this.tip), Math.cos(this.tip), -Math.sin(h) * Math.sin(this.tip)); cam.lookAt(this.aim.x, this.aim.y, this.aim.z); cam.fov = this.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   } };

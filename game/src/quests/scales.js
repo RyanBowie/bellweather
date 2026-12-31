@@ -1,19 +1,110 @@
-// Ember has shed some of his gold on the way down. Find the pieces and he gets his light back.
-import { away, leadTo } from './kit.js';
-export function lostScales(E, view, kit, ch, spots) {
-  const T = E.kit.textures, all = spots.map((o, i) => ({ ...o, i, got: 0, seen: false })), Q = { all, busy: false, count: 0 };
-  const shape = () => { const p = kit.loose(); for (const s of [1, -1]) p.grid(14, 6, (u, v) => { const a = u * 6.2832, r = .072 * v * (1 - .16 * Math.max(0, Math.cos(a))), k = 1 - v * v; return [Math.sin(a) * r * s, Math.cos(a) * r * 1.15, s * .016 * k]; }, 0xffb52e, T.metal, 0, 1, 1); return kit.add(p); };
-  for (const o of all) { o.mesh = kit.group(); o.mesh.add(shape()); o.mesh.position.set(o.x, o.y, o.z); }
-  Q.take = (g, o) => { if (o.got) return; o.got = g.t || 1; Q.count++; const n = [0, 4, 7, 12, 16, 19][Q.count - 1] ?? 24; g.sound.tone(523 * 2 ** (n / 12), { d: 1.8, g: .040, wet: 1.2 }); g.sound.tone(1046 * 2 ** (n / 12), { t: .06, d: 1.2, g: .016, wet: 1.4 }); g.pip.sparkle = 3; o.from = { x: o.mesh.position.x, y: o.mesh.position.y, z: o.mesh.position.z }; };
-  Q.update = (t, dt, fx, g) => { for (const o of all) { const m = o.mesh.position; if (o.got) { const k = Math.min(1, (t - o.got) / .9), e = k * k * (3 - 2 * k), P = g.pip.pos; m.set(o.from.x + (P.x - o.from.x) * e, o.from.y + (P.y - o.from.y) * e + .35 * Math.sin(k * Math.PI), o.from.z + (P.z - o.from.z) * e); const q = 1 - .8 * e; o.mesh.scale.set(q, q, q); o.mesh.visible = k < 1; if (k < 1) fx.dot(m.x, m.y, m.z, .30, 0xffc050, .7, 0); continue; }
-      if (o.held) continue; m.y = o.y + .025 * Math.sin(t * 2 + o.i); o.mesh.rotation.set(.25, t * 1.3 + o.i, 0); const f = .7 + .3 * Math.sin(t * 2.6 + o.i * 2); fx.dot(m.x, m.y, m.z, .34, 0xffb040, .34 * f, 0); fx.dot(m.x, m.y, m.z, .09, 0xfff0c0, .8 * Math.pow(Math.max(0, Math.sin(t * 1.3 + o.i)), 8), 0); for (let i = 0; i < 3; i++) { const k = (t * .35 + i / 3 + o.i * .2) % 1; fx.dot(m.x + .08 * Math.sin(i * 4 + t), m.y + k * .45, m.z + .08 * Math.cos(i * 4 + t), .014, 0xffd27a, .8 * (1 - k), 0); }
-      if (g.control && Math.hypot(m.x - g.hero.pos.x, m.z - g.hero.pos.z) < .46 && Math.abs(m.y - g.fy) < .55) Q.take(g, o); } };
-  // The talk. He leads to whichever is nearest if you haven't found one in a while, and fetches it himself if you don't care to.
-  Q.play = async (g, says = []) => {
-    Q.busy = true; const base = g.pipAt, light0 = g.pip.light; let last = g.t, n = 0, led = null; g.toys.push(...all.map(o => ({ at: () => o.mesh.position, r: .16, bat: () => { if (!o.held) Q.take(g, o); } }))); g.pip.light = .5;
-    const next = () => all.filter(o => !o.got).sort((a, b) => away(g, a.x, a.z) - away(g, b.x, b.z))[0];
-    await g.until(() => { if (Q.count > n) { n = Q.count; last = g.t; led = null; g.pipAt = base; g.pip.light = .5 + .5 * n / all.length; const s = says[n - 1]; if (s) g.bark(s, 1.6 + s.length * .06); } const o = next(); if (o && !led && g.t - last > 13) { led = o; g.pipAt = leadTo(g, () => o.mesh.position); if (o.hint) g.bark(o.hint, 1.8 + o.hint.length * .06); } if (o && g.t - last > 42) { o.held?.(g); o.held = null; Q.take(g, o); last = g.t; } return Q.count >= all.length; });
-    g.pipAt = base; g.pip.light = Math.max(1, light0); Q.busy = false;
+// A small, four-pointed light suspended in the lane. It faces the camera so it
+// can't disappear edge-on like the loose flakes on the ground.
+function star(E, view) {
+  const quad = new E.Geometry();
+  quad.setAttribute('position', new E.Attribute(new Float32Array([-1,-1,0, 1,-1,0, 1,1,0, -1,1,0]), 3));
+  quad.setIndex([0, 1, 2, 0, 2, 3]);
+  const material = new E.Shader({
+    transparent: true, depthWrite: false, uniforms: { clock: view.u.clock },
+    vertexShader: `varying vec2 v;
+      void main() {
+        v = position.xy;
+        vec4 p = modelViewMatrix * vec4(0., 0., 0., 1.);
+        p.xy += v * .53 * length(modelMatrix[0].xyz) * clamp(.23 * -p.z + .25, .42, 1.);
+        gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: `varying vec2 v;
+      uniform float clock;
+      void main() {
+        float r = length(v), pulse = .5 + .5 * sin(clock * 2.8);
+        float angle = atan(v.y, v.x) - clock * .46;
+        float ring = 1. - smoothstep(.012, .036, abs(r - .62 - .025 * pulse));
+        ring *= smoothstep(.10, .34, abs(sin(2. * angle)));
+        vec2 p = abs(v * vec2(1.18, 1.));
+        float d = p.x + p.y + 5. * p.x * p.y;
+        float a = 1. - smoothstep(.49, .52, d);
+        vec3 gold = mix(vec3(1.7,.47,.05), vec3(2.,1.22,.26), step(p.y, p.x));
+        gold = mix(gold, vec3(2.,1.9,1.25), 1. - smoothstep(.18,.29,d));
+        gold = mix(gold, vec3(1.8,1.5,.78), smoothstep(.4,.46,d));
+        vec3 air = mix(vec3(.015,.21,.27), vec3(.48,1.9,1.65), ring);
+        float glow = exp(-4.8*r*r) + .3 * exp(-42.*(r-.58)*(r-.58));
+        gl_FragColor = vec4(mix(air, gold, a), max(a, max(ring, glow * ( .76 + .16 * pulse))));
+      }`
+  });
+  return () => {
+    const m = new E.Mesh(quad, material);
+    m.layers.set(1);
+    m.renderOrder = 7;
+    m.visible = false;
+    view.scene.add(m);
+    return m;
+  };
+}
+
+export function lostScales(E, view, ch) {
+  const make = star(E, view);
+  const all = [6.8, 12.4, 18, 23.6].map((s, i) => ({ s, i, mesh: make() }));
+  const Q = { all, count: 0 };
+  const trail = ch.trail;
+  let hud;
+  function progress() {
+    const complete = Q.count === all.length;
+    hud.querySelector('span').textContent = complete ? 'Ember’s light restored' : 'Walk through the lights';
+    hud.querySelector('b').textContent = Q.count + ' / ' + all.length;
+    const lights = hud.querySelectorAll('i');
+    for (const o of all) lights[o.i].className = o.i < Q.count ? 'found' : o.i === Q.count ? 'next' : '';
+    if (!complete) all[Q.count].mesh.visible = true;
+  }
+  Q.start = g => {
+    hud = document.getElementById('hud');
+    hud.innerHTML = '<span></span>' + '<i aria-hidden="true">✦</i>'.repeat(all.length) + '<b></b>';
+    hud.setAttribute('role', 'status');
+    hud.hidden = false;
+    g.pip.light = .55;
+    trail.reach.value = all[0].s;
+    progress();
+  };
+  function take(g, o) {
+    o.got = g.t;
+    o.from = o.mesh.position.clone();
+    Q.count++;
+    g.pip.light = .55 + .45 * Q.count / all.length;
+    g.pip.sparkle = 3;
+    const hz = 523 * 2 ** ([0, 4, 7, 12][o.i] / 12);
+    g.sound.tone(hz, { d: 1.3, g: .040, wet: 1.2 });
+    g.sound.tone(hz * 2, { t: .06, d: .9, g: .016, wet: 1.4 });
+    progress();
+  }
+  Q.update = (t, dt, fx, g) => {
+    const next = all[Q.count];
+    const reach = next ? next.s : ch.end + 3;
+    trail.reach.value = Math.min(reach, trail.reach.value + dt * 9);
+    if (!next && !hud.hidden && t - all.at(-1).got > 1.65) hud.hidden = true;
+    for (const o of all) {
+      if (!o.mesh.visible) continue;
+      const m = o.mesh.position;
+      if (o.got !== undefined) {
+        const k = Math.min(1, (t - o.got) / .65), e = k * k * (3 - 2 * k);
+        m.copy(o.from).lerp(g.pip.pos, e);
+        m.y += .23 * Math.sin(k * Math.PI);
+        o.mesh.scale.setScalar(1 - .92 * e);
+        o.mesh.visible = k < 1;
+        fx.dot(m.x, m.y, m.z, .27, 0xffc050, .6 * (1 - k), 0);
+        continue;
+      }
+      if (o !== next) continue;
+      // The whole cross-section of the street counts, even on a running jump.
+      // Draw the light into Bramble's line as he nears it, then home to Ember.
+      const distance = o.s - g.s, pull = Math.max(0, Math.min(1, (4.5 - distance) / 3.4));
+      const p = ch.place(o.s, g.u * pull);
+      m.set(p.x, .46 + .04 * Math.sin(t * 2.7) + pull * g.fy, p.z);
+      fx.dot(m.x, .045, m.z, .92, 0x73ffef, .28, 0);
+      for (let i = 0; i < 5; i++) {
+        const k = (t * .48 + i / 5) % 1, a = i * 4 + t * 1.4;
+        fx.dot(m.x + .17 * Math.cos(a), m.y - .39 + k * .72, m.z + .17 * Math.sin(a), .025, 0xffe7a8, Math.sin(k * Math.PI), 0);
+      }
+      if (g.control && distance <= 1.15) take(g, o);
+    }
   };
   return Q;
 }

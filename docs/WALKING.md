@@ -12,6 +12,12 @@ The walk uses Bramble's First Light rig. Ember reacts during playable walks usin
 
 `Game.bark` passes the speaker, line and duration to `game/src/walk-flight.js`. Edit `reaction` when adding dialogue that needs a specific move. The same animation can use recorded speech timing or the existing subtitle timing. A short line gets a smaller gesture. The companion can also lead toward nearby sights between exchanges. The ribbon limits travel without steering the player. Scripted shots, busy tasks, hiding, sickness and being carried retain their own staging.
 
+## Firefly Lane — complete
+
+The opening now goes from the fall film to Bramble tapping the lantern. Ember comes out automatically, answers with three flashes, then speaks. The older recordings are still available in the repo. No blink, meow or interaction prompt is required.
+
+In first person, forward follows the lane even while looking around. Hold W, up or the screen. A and D sidestep. Only the next light is active. Crossing its position collects it even during a jump or at the side of the road. The boxes, bucket and barrel are scenery. The gate scene starts on arrival, independently of voice timing. After the conversation, forward follows the bend to the bridge. Later chapters keep their free movement. Ground flecks are smaller and sparser throughout the game.
+
 ## Checks
 
 Run `npm run build` and `node --test tools/cat/forepaws.test.mjs tools/cat/walk-flight.test.mjs` from the repo root. With `npm run dev`, open these local checkpoints.
@@ -20,4 +26,4 @@ Run `npm run build` and `node --test tools/cat/forepaws.test.mjs tools/cat/walk-
 - [Sleeping Canal](http://127.0.0.1:5210/?dev&at=7) — stand still while the deck moves, then take a step on the raised hatch.
 - [Mountain Bathhouse](http://127.0.0.1:5210/?dev&at=12) — walk towards the bathhouse and watch the ribbon stretch. Ember comes back to ask about the water.
 - [Whispering Woods](http://127.0.0.1:5210/?dev&at=10) — after the conversation, walk until Ember counts Bramble's feet and traces a figure eight.
-- [Firefly Lane](http://127.0.0.1:5210/?dev&at=1) — follow the gold to see the rising spiral.
+- [Firefly Lane](http://127.0.0.1:5210/?dev&at=1) — hold forward through four floating stars, the gate conversation and the bend. Check the opening at `?dev&at=0` and resume after the gate at `?dev&at=2`.
