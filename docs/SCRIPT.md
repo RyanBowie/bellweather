@@ -548,7 +548,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** Over here! I'm all tingly!
 >
-> **EMBER:** It's warm! Oh, it's so warm!
+> **EMBER:** We found it! I feel better already!
 >
 > **BRAMBLE:** That's sunshine. Somebody dropped it for you.
 >
@@ -576,7 +576,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** I can't... think of anything.
 
-*The ribbon goes slack.*
+*The ribbon pulls. Bramble looks round in time to see him go down. He tips over and drops into the snow. The snow closes over him, and the ribbon goes under after him. A gust blows across, and there is nothing to see.*
 
 > **BRAMBLE:** Ember?
 >
@@ -586,7 +586,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **BRAMBLE:** That's you! Keep tapping. I'm coming.
 
-*There is no third tap.* **[E]**
+*She pulls on the ribbon. It lifts out of the snow and shows her where. There is no third tap.*
 
 ### FILM 4: The smallest light
 
@@ -602,7 +602,7 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *Very low, a purr. A faint gold glow comes up through the snow in time with it.*
 
-*Tap. Tap. Tap.* **[E]**
+*Tap. Tap. Tap.*
 
 > **BRAMBLE:** I heard you.
 
@@ -622,17 +622,11 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **BRAMBLE:** So did I.
 
-*Bramble licks the top of his head, which knocks him over.*
-
-> **EMBER:** Did you just lick me?
->
-> **BRAMBLE:** You had snow on you.
-
 ### WALK: The last climb
 
-*The storm has blown itself out. Gold lies on top of the new snow, thicker than they have ever seen it. A red gate stands at the top. Ember rides in her scarf.*
+*The storm has blown itself out. Gold lies on top of the new snow, thicker than they have ever seen it. A red gate stands at the top. Ember rides in her scarf, with the ribbon still tied.*
 
-> **EMBER:** Look at the sun! I can feel it filling me up!
+> **EMBER:** Look at the sun! I can feel it warming me up!
 >
 > **EMBER:** What do you do all year? When we're not here?
 >
@@ -652,11 +646,11 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 >
 > **EMBER:** We come over every autumn. You could look for me.
 >
-> **BRAMBLE:** There are hundreds of you. How will I know which one's you?
+> **BRAMBLE:** There are hundreds of you. How will I know it's you?
 >
-> **EMBER:** I'll tap. Three times, like you did.
+> **EMBER:** Don't worry, you'll know. I'll never forget you.
 >
-> **BRAMBLE:** Then I'll listen for it.
+> **BRAMBLE:** Then I'll look up. Every autumn.
 >
 > **EMBER:** You have to be on the step, though.
 >
