@@ -32,7 +32,7 @@ export function buriedGold(E, view, kit, ch, { place, height, wall, spots }) {
       const o = Q.all.filter(o => !o.done).sort((a, b) => away(g, a.x, a.z) - away(g, b.x, b.z))[0], n = Q.all.filter(o => o.done && o.kind !== 'gold').length; if (n > seen) { seen = n; last = g.t; led = null; g.pipAt = base; const d = Q.all.filter(o => o.done && !o.said)[0]; if (d) { d.said = 1; once(d.kind, 3.2); } }
       if (gold().done) return true; if (o && away(g, o.x, o.z) < 1.5 && !Q.all.some(o => o.dug)) once('dig', 2.8); const d = Q.all.find(o => o.dug && !o.done && g.t - o.last < 1); if (d) last = g.t;
       if (!led && g.t - last > 14) { led = gold(); g.pipAt = leadTo(g, () => ({ x: led.x, y: led.y + .1, z: led.z }), { hover: .5 }); once('lead', 3.0); } if (g.t - last > 40) { dig(g, gold()); last = g.t - 39; } return false; });
-    g.pipAt = base; g.pip.sparkle = 3; g.joy = 1; [0, 4, 7, 12, 16].forEach((k, i) => g.sound.tone(330 * 2 ** (k / 12), { t: .1 + i * .14, d: 2.4, g: .035, wet: 1.6 })); await g.bark(says.gold, 2.6); await g.until(() => Q.melt > .5); g.sound.hiss({ d: 1.8, f: 700, q: .4, g: .05, wet: .5 }); await g.bark(says.melt, 3.0); await g.until(() => Q.melt > .9); Q.busy = false; g.quest = null;
+    g.pipAt = base; g.pip.sparkle = 3; g.joy = 1; [0, 4, 7, 12, 16].forEach((k, i) => g.sound.tone(330 * 2 ** (k / 12), { t: .1 + i * .14, d: 2.4, g: .035, wet: 1.6 })); await g.bark(says.gold, 2.6); await g.until(() => Q.melt > .5); g.sound.hiss({ d: 1.8, f: 700, q: .4, g: .05, wet: .5 }); if (says.sun) await g.bark(says.sun, 3.0, 'Bramble'); await g.bark(says.melt, 3.0); await g.until(() => Q.melt > .9); Q.busy = false; g.quest = null;
   };
   return Q;
 }

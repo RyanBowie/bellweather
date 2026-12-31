@@ -28,8 +28,10 @@ export class Sound {
   // Recorded sounds: single snow steps, longer scoops for digging, and three meows (cut by tools/sound/cut.py).
   record() { this.clips = {}; for (const [n, slot] of [['paws', .4], ['scoops', .6], ['meows', 2]]) fetch(`sounds/${n}.mp3`).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(b => { this.clips[n] = { b, slot, n: Math.max(1, Math.round(b.duration / slot)), last: -1 }; }).catch(() => {}); }
   clip(name, { g = 1, rate = 1, wet = 0 } = {}) { const c = this.ctx, k = this.clips?.[name]; if (!c || !k) return; let i; do i = Math.random() * k.n | 0; while (i === k.last && k.n > 1); k.last = i; const s = c.createBufferSource(), e = c.createGain(); s.buffer = k.b; s.playbackRate.value = rate; e.gain.value = g; s.connect(e); e.connect(this.fx); if (wet) { const w = c.createGain(); w.gain.value = wet; e.connect(w); w.connect(this.hall); } s.start(0, i * k.slot, k.slot - .01); }
+  // Which recording goes with a line, if there is one.
+  take_(text) { return VOICED[`${this.part}|${text}`] || VOICED[text]; }
   // Spoken lines. Fetched ahead, played from any point, and held while the storybook is open.
-  scene(name) { this.learn(Object.values(VOICED).map(v => v[0]).filter(n => n.startsWith(name))); }
+  scene(name) { this.part = name; this.learn(Object.values(VOICED).map(v => v[0]).filter(n => n.startsWith(name))); }
   learn(names) { for (const n of names) if (!(n in this.takes)) { this.takes[n] = null; fetch(`voices/${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => { const go = () => this.ctx ? this.ctx.decodeAudioData(b).then(q => { this.takes[n] = q; }) : new Promise(r => setTimeout(r, 300)).then(go); return go(); }).catch(() => { delete this.takes[n]; }); } }
   speak(name, from = 0) { this.quiet(); const c = this.ctx, b = this.takes[name]; if (!c || !b || !(this.vol.voice > 0)) return false; const s = c.createBufferSource(), w = c.createGain(); s.buffer = b; w.gain.value = .10; s.connect(this.ear); s.connect(w); w.connect(this.hall); s.start(0, Math.min(from, b.duration - .02)); this.take = { name, s, w, t0: c.currentTime - from, long: b.duration }; return true; }
   quiet() { const v = this.take; if (v?.s) { v.s.stop(); v.w.disconnect(); } this.take = null; }

@@ -50,7 +50,7 @@ body::before { top: 0; } body::after { bottom: 0; }
 body.bars::before, body.bars::after { height: 10.5vh; }
 /* Words over snow need a firmer edge. It belongs to the letters, so it comes and goes with them. */
 body.bright .cap { text-shadow: 0 0 2px #10143a, 0 0 2px #10143a, 0 0 4px #10143a, 0 0 7px #10143ad9, 0 0 16px #10143aa6, 0 0 30px #10143a80; }
-body.reel #meow { z-index: 25; }
+body.reel #meow, body.reel .cap { z-index: 25; }
 /* Inside the lantern, words sit in front of the paper. */
 body.within #talk, body.within #bark, body.within #meow { z-index: 25; }
 #theend { position: fixed; inset: 0; z-index: 31; display: grid; place-content: center; justify-items: center; text-align: center; gap: 14px; background: radial-gradient(120% 90% at 50% 108%, #5a3212, #1a1226 46%, #07091a); animation: fadein 2.4s; }

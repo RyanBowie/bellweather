@@ -516,51 +516,155 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *White and pale blue. No music, only paws in snow.*
 
+*The sun fills skyfish up. The cold makes the glow fade, and staying close keeps it bright.*
+
 ### WALK: Snow
 
 > **EMBER:** What is it?
 >
-> **EMBER:** It's *all over you*.
+> **BRAMBLE:** Snow. It's what rain does when it's cold.
+>
+> **EMBER:** It's all over you.
+>
+> **BRAMBLE:** It's all over everything.
+>
+> **EMBER:** So this is winter. No wonder we leave.
 
-*The gold shows through in smaller and smaller patches. Then there is only white.*
+*The gold shows through in smaller and smaller patches. Then there is only white, and a bank of snow across the path.*
 
 > **EMBER:** Bramble? I can't see the gold any more.
 >
-> **EMBER:** Skyfish keep each other bright. That's why there's always lots of us.
+> **BRAMBLE:** It's still there. The snow's just on top of it.
 >
-> **EMBER:** I'm all right. I'm just saying.
+> **EMBER:** I can feel it! I go brighter when I'm near it. Look!
 
-*His light has gone from gold to pale yellow. He swims beside Bramble, then just behind him. The snow thickens. The ribbon goes slack.*
+*The player digs. Some of these play only when they dig in that spot.* **[E]**
+
+> **EMBER:** Dig there! With your paws!
+>
+> **EMBER:** That's just a flag.
+>
+> **EMBER:** There's somebody in here! Hello. I like your bib.
+>
+> **EMBER:** Over here! I'm all tingly!
+>
+> **EMBER:** It's warm! Oh, it's so warm!
+>
+> **BRAMBLE:** That's sunshine. Somebody dropped it for you.
+>
+> **EMBER:** It's melting us a door.
+
+### WALK: The storm
+
+> **BRAMBLE:** You've gone pale.
+>
+> **EMBER:** It's the cold. It makes my glow fade.
+>
+> **BRAMBLE:** How do you stop it?
+>
+> **EMBER:** You stay close together. That's why there's always lots of us. We keep each other bright.
+>
+> **BRAMBLE:** Then stay close to me.
+
+*Bramble stops and looks back. His light has gone from gold to pale yellow.*
+
+> **EMBER:** I'm all right. I'm just a bit slow.
+>
+> **BRAMBLE:** Keep talking to me. You're good at that.
+
+*He falls further behind. The snow thickens.*
+
+> **EMBER:** I can't... think of anything.
+
+*The ribbon goes slack.*
+
+> **BRAMBLE:** Ember?
+>
+> **BRAMBLE:** Ember? Say something if you can hear me.
 
 *Tap. Tap.*
+
+> **BRAMBLE:** That's you! Keep tapping. I'm coming.
 
 *There is no third tap.* **[E]**
 
 ### FILM 4: The smallest light
 
-*Bramble follows the ribbon back through the snow. At the end of it is a small grey fish with a spark no bigger than a grain of rice. Bramble digs a hollow with his back to the wind, wraps Ember in his scarf and curls around him. The snow covers them. Everything goes white.*
+*Bramble follows the ribbon back through the snow. At the end of it is a small grey fish with a spark no bigger than a grain of rice. She digs a hollow with her back to the wind, wraps Ember in her scarf and curls around him. The snow covers them. She whispers.*
 
-*Black. Then, very low, a purr. A faint gold glow comes up through the snow in time with it.*
+> **BRAMBLE:** There you are.
+>
+> **BRAMBLE:** You're so cold. Come here.
+>
+> **BRAMBLE:** I've got you.
+>
+> **BRAMBLE:** The sun comes up brightest here. You told me. You only have to last till morning.
+
+*Very low, a purr. A faint gold glow comes up through the snow in time with it.*
 
 *Tap. Tap. Tap.* **[E]**
+
+> **BRAMBLE:** I heard you.
 
 ### SCENE: Enough
 
 *Morning. Two faces look out of a snowdrift.*
 
-> **EMBER:** I said skyfish keep each other bright.
+> **EMBER:** You stayed awake.
 >
-> **EMBER:** I don't think it has to be skyfish.
+> **BRAMBLE:** I said I would.
+>
+> **EMBER:** All night?
+>
+> **BRAMBLE:** All of it.
+>
+> **EMBER:** I thought only skyfish could keep each other bright.
+>
+> **BRAMBLE:** So did I.
 
 *Bramble licks the top of his head, which knocks him over.*
 
+> **EMBER:** Did you just lick me?
+>
+> **BRAMBLE:** You had snow on you.
+
 ### WALK: The last climb
 
-*The storm has blown itself out. Gold lies on top of the new snow, thicker than they have ever seen it. A red gate stands at the top.*
+*The storm has blown itself out. Gold lies on top of the new snow, thicker than they have ever seen it. A red gate stands at the top. Ember rides in her scarf.*
 
-> **EMBER:** Can I tell you something? I was the first one down this year.
+> **EMBER:** Look at the sun! I can feel it filling me up!
 >
-> **EMBER:** I wanted to be first. It's much better being second and having you there.
+> **EMBER:** What do you do all year? When we're not here?
+>
+> **BRAMBLE:** Sleep. Watch the rain. There's a warm pipe.
+>
+> **EMBER:** Who do you talk to?
+>
+> **BRAMBLE:** I don't, much.
+>
+> **EMBER:** You talk to me.
+>
+> **BRAMBLE:** You don't leave many gaps.
+>
+> **EMBER:** What will you do when I've gone?
+>
+> **BRAMBLE:** What I did before, I suppose.
+>
+> **EMBER:** We come over every autumn. You could look for me.
+>
+> **BRAMBLE:** There are hundreds of you. How will I know which one's you?
+>
+> **EMBER:** I'll tap. Three times, like you did.
+>
+> **BRAMBLE:** Then I'll listen for it.
+>
+> **EMBER:** You have to be on the step, though.
+>
+> **BRAMBLE:** I'm always on the step.
+>
+> **EMBER:** I always wanted to be first. It's much better being second and having you there.
+>
+> **BRAMBLE:** Me too.
 
 *He stretches his bent fin. It opens all the way. He folds it up again and doesn't mention it.*
 
