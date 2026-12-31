@@ -78,7 +78,15 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 *Four small lights hang above the road. As Bramble walks through each one, it flies back to Ember and the next one shines.*
 
+> **EMBER:** That's me! I felt that.
+>
+> **EMBER:** I'm getting warmer.
+>
+> **EMBER:** One more. I can nearly see my own tail.
+>
 > **EMBER:** That's all of me! Look how bright I am!
+>
+> **EMBER:** You're good at this. You should be a fish.
 >
 > **EMBER:** I'll just catch them up.
 

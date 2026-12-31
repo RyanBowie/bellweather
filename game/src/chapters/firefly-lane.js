@@ -130,6 +130,7 @@ export const lane = {
       g.shot = null; g.gazeAt = null; g.follow();
       if (g.first) {
         g.guided = true;
+        this.pace = .66; // a stroll, so there is time to talk between the lights
         g.look.x = g.look.y = 0;
         g.quest = Q;
         Q.start(g);
@@ -146,17 +147,23 @@ export const lane = {
       const talk = async () => {
         await g.bark('That’s ours! We drop it when we fly. It goes all the way to where everyone’s going.', 6);
         if (!g.first) return;
-        if (Q.count < Q.all.length) await g.bark('Some of that’s mine. I think bits of me came off.', 4.2);
-        await g.until(() => Q.count === Q.all.length);
+        // A word for each light as it comes home. Anything a quick walker has already left behind goes unsaid.
+        const all = Q.all.length, after = async (n, text) => { await g.until(() => Q.count >= n); if (Q.count < all) await g.bark(text, 3); };
+        await after(1, 'That’s me! I felt that.');
+        if (Q.count < all) await g.bark('Some of that’s mine. I think bits of me came off.', 4.2);
+        await after(2, 'I’m getting warmer.');
+        await after(3, 'One more. I can nearly see my own tail.');
+        await g.until(() => Q.count === all);
         g.joy = 1; pip.sparkle = 4; sound.sparkle();
         await g.bark('That’s all of me! Look how bright I am!', 3.6);
+        await g.bark('You’re good at this. You should be a fish.', 3);
       };
       const lines = talk();
       await g.until(() => g.s > GATE - 4.6);
       this.wet = false;
       g.pipAt = () => ({ s: GATE + 1, u: .12, y: 1.1, look: 'ahead' });
       await g.until(() => g.s >= GATE - .42);
-      g.control = false; g.free = false;
+      g.control = false; g.free = false; this.pace = 1;
       T.reach.value = 1e3;
       g.shot = () => ({ straight: 1, eye: [GATE - .9, .95, .5], look: [GATE + 3.4, -.1, 1.75], fov: 58 });
       g.pipAt = t => ({ s: GATE + 1, u: .2 * Math.sin(t * 2.3), y: .92 + .12 * Math.sin(t * 3), look: 'cat' });
@@ -171,7 +178,7 @@ export const lane = {
       g.shot = () => ({ eye: [GATE + 2.0, -.75, .95], look: [GATE - 3, .15, .8], fov: 44 }); g.pipAt = near(1.0, .7, .45); if (g.first) { const d = place(2.2, -1.5); g.gazeAt = () => ({ x: d.x, y: .5, z: d.z }); } act({ pitch: .05, yaw: 0 }); await g.moveCat(g.s, 0, .9, .7); act({ pitch: .02, yaw: .8 }); await g.wait(2.2); g.gazeAt = null; act({ yaw: 0 }); await g.moveCat(g.s, 0, 0, .8); act({ yaw: -.4 }); await g.wait(1.2); act({ yaw: 0 });
       sound.song = 'home'; sound.musicOn = true; g.pipAt = near(1.1, .75, .2); g.shot = () => ({ straight: 1, eye: [g.s + 1.05, 1.9, .85], look: [g.s + .72, 0, .55], fov: 42 }); await g.moveCat(GATE + 2.1, 0, 0, 2.3); act({ pitch: .02, yaw: 0 }); pip.sparkle = 2; await g.wait(.9); await say('All right. But only because you want to.', 'pip-happy'); act(null); g.save(2);
     }
-    if (from < 3) { readyReel('bridge'); this.wet = false; L.power = .2; pip.visible = true; sound.song = 'home'; sound.musicOn = true; g.shot = null; g.follow();
+    if (from < 3) { this.pace = 1; readyReel('bridge'); this.wet = false; L.power = .2; pip.visible = true; sound.song = 'home'; sound.musicOn = true; g.shot = null; g.follow();
       if (g.first) { g.guided = true; g.look.x = g.look.y = 0; }
       g.control = true; g.cap = END; g.low = GATE + 1; await g.until(() => g.s >= END - .05); g.control = false; g.guided = false; g.gazeAt = () => place(END + 4, 0, .7); await g.fade(true); g.gazeAt = null; g.save(3); g.fade(false); await g.film(() => film('bridge')); }
     g.mute = false;

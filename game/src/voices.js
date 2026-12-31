@@ -183,4 +183,8 @@ export const VOICED = {
   "It’s quite dark, that way.": ["lane-13", 2.52],
   "You could come. If you wanted. I’m not scared.": ["lane-14", 3.76],
   "All right. But only because you want to.": ["lane-15", 2.83],
+  "That’s me! I felt that.": ["lane-16", 2.22],
+  "I’m getting warmer.": ["lane-17", 1.35],
+  "You’re good at this. You should be a fish.": ["lane-18", 2.76],
+  "One more. I can nearly see my own tail.": ["lane-19", 2.71],
 };
