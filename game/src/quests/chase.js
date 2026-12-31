@@ -75,7 +75,7 @@ export async function marketRun(g) {
     if (['Space','A'].includes(code)) jump();
   });
   const { panel } = play;
-  panel.innerHTML = '<div class="pursuit"><b>Escape the alley cats</b><span></span><div><i></i></div></div><div class="leaps"><button aria-label="Aim left">â€¹</button><button>Jump</button><button aria-label="Aim right">â€º</button></div>';
+  panel.innerHTML = '<div class="pursuit"><b>Escape the alley cats</b><span></span><div><i></i></div></div><div class="leaps"><button aria-label="Aim left">‹</button><button>Jump</button><button aria-label="Aim right">›</button></div>';
   const [status, controls] = panel.children;
   const [label, counter, track] = status.children;
   const [left, launch, right] = controls.children;
@@ -84,8 +84,8 @@ export async function marketRun(g) {
   launch.onclick = jump;
   launch.textContent = g.touch ? 'Jump' : g.padConnected ? 'A · Jump' : 'Space · Jump';
   if (!g.touch) {
-    left.textContent = g.padConnected ? 'â€¹' : 'A  â€¹';
-    right.textContent = g.padConnected ? 'â€º' : 'â€º  D';
+    left.textContent = g.padConnected ? '‹' : 'A  ‹';
+    right.textContent = g.padConnected ? '›' : '›  D';
   }
   const pad = i => landing(i, g.t);
   function place(i) {
