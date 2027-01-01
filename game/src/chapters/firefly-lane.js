@@ -1,4 +1,5 @@
 import { regrow, seams, makeGrass } from '../foliage.js';
+import { greenery } from '../greenery.js';
 import { buildGate, openGate } from '../quests/gate.js';
 import { pounce } from '../quests/pounce.js';
 import { lostScales } from '../quests/scales.js';
@@ -11,12 +12,14 @@ import { SIT, STAND } from '../pose.js';
 const X = 56.5, Z = 22.5, TURNZ = -12.9, R = 1.8, BEND = Z - TURNZ - R, ARC = R * Math.PI / 2, END = BEND + ARC + X - R - 53.2, GATE = 30.4, LAMP = [3.1, -.86];
 export function place(s, u = 0, y = 0) { const a = Math.max(0, Math.min(Math.PI / 2, (s - BEND) / R)), past = Math.max(0, s - BEND - ARC); return { x: X - R * (1 - Math.cos(a)) - past + Math.cos(a) * u, y, z: Z - Math.min(s, BEND) - R * Math.sin(a) - Math.sin(a) * u, a }; }
 export const lane = {
-  title: 'Firefly Lane', first: 0, end: END, place, song: 'home', spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
+  title: 'Firefly Lane', first: 0, end: END, place, song: 'home', real: true, spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
   roam: { width: s => [-2.1, 2.1], solid: [], stray: 2.4, surface: () => 'stone', litter: [0xb8502c, 0xd0762e, 0x8a3a24], leaves: (s, u) => Math.abs(u) > 1, sights: [] },
   build(E, view, kit, fx) {
-    this.fx = fx; this.view = view; const wood = 0x7d3126, dark = 0x4a2a24, gold = 0xe0a94a, tile = 0x3f4a5c, T = E.kit.textures;
+    this.fx = fx; this.view = view; this.real_ = E.real; const wood = 0x7d3126, dark = 0x4a2a24, gold = 0xe0a94a, tile = 0x3f4a5c, T = E.kit.textures;
     // The lane is only this end of the old town: what nobody comes near is grown more coarsely.
-    const S0 = [...Array(60)].map((_, i) => place(i / 59 * END)), away = p => Math.min(...S0.map(q => Math.hypot(q.x - p.x, q.z - p.z))); regrow(E, view, { from: away }); const xs = S0.map(q => q.x), zs = S0.map(q => q.z); this.grass = makeGrass(E, view, seams(E.stage, [Math.min(...xs) - 4, Math.max(...xs) + 4, Math.min(...zs) - 4, Math.max(...zs) + 4], { count: 9000, reach: .20, tall: .8, test: (x, z) => { const d = away({ x, z }); return d > .95 && d < 4.2; } }));
+    const S0 = [...Array(60)].map((_, i) => place(i / 59 * END)), away = p => Math.min(...S0.map(q => Math.hypot(q.x - p.x, q.z - p.z))); if (!E.real) regrow(E, view, { from: away }); const xs = S0.map(q => q.x), zs = S0.map(q => q.z); const box = [Math.min(...xs) - 4, Math.max(...xs) + 4, Math.min(...zs) - 4, Math.max(...zs) + 4], test = (x, z) => { const d = away({ x, z }); return d > .95 && d < 4.2; };
+    if (E.real) this.grass = greenery(E, view, kit, { from: away, seams: seams(E.stage, box, { count: 1500, reach: .10, tall: .62, test }), fallen: this.windfall(E, away) });
+    else this.grass = makeGrass(E, view, seams(E.stage, box, { count: 9000, reach: .20, tall: .8, test }));
     // One of the lane's own paper lanterns, fallen on its side.
     const L = kit.loose(); E.kit.lantern(L, 0, 0, 0, 1.18, false, 0, -1); const lamp = kit.add(L), holder = kit.group(), p = place(...LAMP); holder.add(lamp); holder.position.set(p.x, .235, p.z); holder.rotation.set(0, .5, 0); this.lamp = { holder, lamp, rock: 0, beat: 0, power: 1, open: 0, knock: () => { this.lamp.rock = this.lamp.beat = 1; } };
     // A small roofed gate at the end of the lane, dry underneath.
@@ -32,6 +35,8 @@ export const lane = {
     this.trail = makeTrail(E, view, { place, from: 3.5, to: END + 6, show: s => Math.min(1, .35 + s / 40) });
     this.shine = lostScales(E, view, this);
   },
+  // Maple leaves that have come down and stuck to the wet stone, out at the sides and under their own trees.
+  windfall(E, away) { const out = [], h = n => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); }; for (const [i, q] of E.planted.filter(q => q.tree && q.kind === 4 && away(q.p) < 9).entries()) for (let j = 0; j < 150; j++) { const a = h(j + i * 997) * 6.283, r = .5 + 3.4 * Math.sqrt(h(j * 1.7 + i * 31)), x = q.p.x + Math.cos(a) * r, z = q.p.z + Math.sin(a) * r; if (away({ x, z }) < 1.1) continue; const f = E.stage.space.floor(x, z, .5); if (f.y > -.1 && f.y < .3) out.push([x, f.y, z]); } return out; },
   // Street furniture and toys. Nothing on the pavement is required for the walk.
   props(E, view, kit) {
     const K = E.kit, T = K.textures, S = E.stage.space, solid = (x, y, z, w, h, d) => S.add(x, y, z, w, h, d, 'wood'), at = (s, u, y = 0) => place(s, u, y); K.seed(717); const p = kit.pen();
@@ -46,8 +51,9 @@ export const lane = {
   update(t, dt, s, g) {
     if (g.pip.film) g.pip.bow = 0;
     if (g.first) { if (!this.set) { this.set = true; this.roam.sights = this.gateLamps.map(p => ({ x: p.x, y: 1.1, z: p.z })); g.toys.push({ x: this.pail.x, y: .22, z: this.pail.z, r: .26, bat: (g, d) => this.tip(g, d.x, d.z) }, { at: () => this.lamp.holder.position, r: .3, bat: () => this.lamp.knock() }); } const P = this.pail, k = P.fell ? Math.min(1, (t - P.fell) / .32) : 0, e = 1 - (1 - k) * (1 - k); P.root.rotation.set(P.dz * 1.52 * e, 0, -P.dx * 1.52 * e); P.root.position.set(P.x + P.dx * .16 * e, .13 * e, P.z + P.dz * .16 * e); if (g.quest === this.shine) this.shine.update(t, dt, this.fx, g); }
-    this.grass.update(g.eye);
+    this.grass.update(g.eye, g.aim);
     const L = this.lamp, fx = this.fx; L.rock *= Math.exp(-dt * 5); L.beat *= Math.exp(-dt * 6); const roll = Math.sin(t * 31) * .09 * L.rock; L.lamp.rotation.set(roll, 0, Math.PI / 2 - .06); L.lamp.position.y = Math.abs(Math.sin(t * 24)) * .014 * L.rock; const h = L.holder.position, f = L.power * (.84 + .1 * Math.sin(t * 9.1) * Math.sin(t * 3.3) + .06 * Math.sin(t * 17) + .5 * L.beat);
+    if (this.real_) { const P = g.pip, F = this.view.u.fish.value; F[0].set(P.pos.x, P.pos.y, P.pos.z, P.visible ? .30 * P.light : 0); F[1].set(h.x, h.y + .10, h.z, .34 * f); } // they light the stones and the walls
     fx.dot(h.x, h.y, h.z, 1.7, 0xff7a24, .10 * f, 0); fx.dot(h.x + .1, .03, h.z + .25, 1.9, 0xff7a24, .16 * f, 0); if (L.power > .6) fx.dot(h.x + .03 * Math.sin(t * 2), h.y + .02, h.z + .2, .36, 0xffb050, .10 + .22 * L.beat, 0);
     for (const p of this.gateLamps) fx.dot(p.x, p.y, p.z, 1.1, 0xffa040, .12, 0);
     this.view.weather = s > GATE + 4.5 ? 'after' : this.wet ? 'rain' : 'dusk'; g.sound.level.rain = g.filming ? g.sound.level.rain : this.wet ? .15 : 0;
