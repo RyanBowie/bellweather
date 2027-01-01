@@ -31,7 +31,7 @@ This repository is public. Keep names, emails, account details, private file pat
 | --- | --- | --- |
 | **Parent** | Holds the overall picture, starts the others, and joins their work together | `docs/NOTES.md`, `README.md` |
 | **Opening film** | New middle being animated: Ember goes too fast, gets lost in cloud, spirals and lands in the light. To be shown before it goes in | `game/public/films/F1.mp4`, `fall` in `game/src/film.js` |
-| **Realistic look** | Trying one section, Firefly Lane, with a realistic world and the same cat and fish. Not chosen yet; the live game stays anime | `engine/`, `game/public/engine.js`, the look switch in `game/src/main.js`, `game/src/chapters/firefly-lane*.js`, `game/src/foliage.js` |
+| **Realistic look** | Firefly Lane is finished in a realistic look, behind `?look=real`, on the branch `claude/realistic-look-6f5b18`. Waiting for the choice between the two looks; the live game stays anime | `engine/real.py`, `game/src/greenery.js`, the look switch in `game/src/main.js`, `real` in `game/src/chapters/firefly-lane.js` and `game/src/trail.js` |
 | **Games** | All live. The newest ones still need a real person to play them | `game/src/quests/`, [GAMES.md](GAMES.md) |
 | **Cats** | Complete | [FIRST-LIGHT.md](FIRST-LIGHT.md), `engine/soft.py` |
 
@@ -41,9 +41,14 @@ This repository is public. Keep names, emails, account details, private file pat
 - In a dev page, `game.view.u.anime.value = 0` turns the anime treatment off for the world. The cats and Ember stay as they are, because the cats are built from `Bellweather.look`, which still says `anime`. That alone makes the lane darker and calmer.
 - The noisy feeling comes mostly from the anime wet ground: reflections break into hard bright and dark blotches. Strong colour everywhere and bright shadows make it worse.
 - Real alleys at night in the rain: most of the picture is deep shadow, with a few warm lamps. Blacks are black. Stone paving has clear joints, and each lamp becomes one long soft streak on it. Wood is dark and matt. Only the lamps have strong colour.
-- Still unrealistic with anime off: the rounded bushes, flat petals and leaves, thick glossy pots, the blue sky glow and the painted ground texture.
+- Turning anime off was not enough: the rounded bushes, flat leaves, glossy pots, blue glow and painted ground were still drawn. `?look=real` has its own shading and its own plants instead.
+- **How it works.** `E.real` is set in `main.js` when the address says `look=real` and the chapter has `real: true`. It adds a `REAL` define to the world's shaders before they are compiled, and `greenery.js` grows the plants in place of `foliage.js`. `E.look` still says `anime`, so the cats and Ember are built exactly as before, and the last colour step is the same one. With the `REAL` parts taken out, the engine's shaders are the same as before.
+- **To bring it to another map:** set `real: true` on the chapter, use `greenery` in place of `regrow` and `makeGrass`, set `view.u.fish` each frame so Ember's light falls on things, and check what that map has that the lane does not. Still water, mist, snow, steam and daylight have no realistic version yet.
+- Wet paving is jointed stone, each stone slightly tilted. The street's mirror keeps smaller copies of itself, and each stone reads nine of them along the line of sight: that makes the long broken streak, and is why it does not sparkle.
+- Games and story scenes work unchanged. The turquoise light markers, the dials and the painted films still look drawn.
 
 ## Handoff
 
 - 2027-01-01, parent: notes started. The realistic look gets its own session and branch.
+- 2027-01-01, realistic look: Firefly Lane plays from the fallen lantern to the bridge film with `?look=real`. To see it, check out the branch, then `npm ci`, `npm run engine` and `npx vite game --port 5230 --strictPort --host 127.0.0.1`, and open `/?dev=1&look=real&at=1`; take `look=real` out for anime. Frames take about 4% longer than anime on the same card. Next: the user picks a look. Nothing from this branch goes to `main` before that.
 - 2027-01-01, parent: film clips are rendering on the same graphics card as the game, so frame rates measured at the same time read low.
