@@ -31,7 +31,8 @@ export const FirstPerson = {
     if (this.guided && !focused) {
       if (q.y > 0 && this.stared > .85 && !this.lookHeld) this.look.x = turnTo(this.look.x, 0, 2.6, dt);
     }
-    const L = this.look.x, a0 = this.ch.place(this.s).a, head = a0 + (this.guided ? 0 : L), run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.sprint, low = this.low_ = this.keys.has('ControlLeft') || this.keys.has('KeyC') || this.padLow || !!(this.touch && this.quest?.getDown && !this.push), pace = 1.85 * (low ? .45 : run ? 1.75 : 1) * (this.ch.pace || 1) * (q.y < -.1 ? .68 : 1); this.crouch = ease(this.crouch || 0, low ? 1 : 0, 9, dt);
+    if (this.quest?.sDown && q.y < 0) q.y = 0;
+    const L = this.look.x, a0 = this.ch.place(this.s).a, head = a0 + (this.guided ? 0 : L), run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.sprint, low = this.low_ = this.keys.has('ControlLeft') || this.keys.has('KeyC') || !!this.quest?.sDown && (this.keys.has('KeyS') || this.keys.has('ArrowDown')) || this.padLow || !!(this.touch && this.quest?.getDown && !this.push), pace = 1.85 * (low ? .45 : run ? 1.75 : 1) * (this.ch.pace || 1) * (q.y < -.1 ? .68 : 1); this.crouch = ease(this.crouch || 0, low ? 1 : 0, 9, dt);
     const V = this.vel ||= { x: 0, z: 0 }, fx = -Math.sin(head), fz = -Math.cos(head), rx = Math.cos(head), rz = -Math.sin(head);
     // Sidesteps need a shorter reach than forward strides.
     let sideways = q.x * Math.min(1, (run ? 1.96 : 1.46) / pace);
@@ -58,6 +59,20 @@ export const FirstPerson = {
   leash(R) { const h = this.hero, P = this.pip; R.a = { x: h.pos.x + Math.sin(h.yaw) * .10, y: h.pos.y + .40, z: h.pos.z + Math.cos(h.yaw) * .10 }; R.b = P.tail ? { x: P.tail.x, y: P.tail.y, z: P.tail.z } : { x: P.pos.x, y: P.pos.y, z: P.pos.z }; },
   // Who is talking, and where their face is.
   speaker(who) { if (!who || who === 'Ember') return null; const c = this.ch.voice?.(who) || this.B.people.all.find(c => c.visible && c.look?.name === who); if (!c) return null; const p = c.actor.pos, y = c.actor.yaw, k = c.look.size ?? .295; return { x: p.x + Math.sin(y) * k * 1.4, y: p.y + k * (c.actor.rest || c.look.lounge ? 1.5 : 2.5), z: p.z + Math.cos(y) * k * 1.4 }; },
+  // For the games: step out of her head and follow along behind. How she moves and where she looks stay exactly the same.
+  // back, up: where the lens sits. ahead: how far past her it looks. Any of them can be changed while it runs.
+  follow3(o = {}) {
+    if (this.behind) { Object.assign(this.behind, o); return; } const c = this.cam; this.behind = { back: 2.3, up: .62, ahead: 1.9, low: .10, fov: 52, ...o };
+    this.glide = { p: c.position.clone(), q: c.quaternion.clone(), fov: c.fov, t: this.t, sec: this.behind.sec || 1.7, out: true }; this.showPaws(false, false); this.chaseEye = null; this.ui.hint(null);
+  },
+  unfollow() { if (!this.behind) return; const c = this.cam; this.behind = null; this.glide = { p: c.position.clone(), q: c.quaternion.clone(), fov: c.fov, t: this.t, sec: 1.5 }; },
+  overShoulder(dt) {
+    const B = this.behind, R = this.ch.roam, H = this.hero.pos, p = this.ch.place(this.s, this.u), h = p.a - (p.a - this.ch.place(this.s).a) + this.look.x, pitch = clamp(this.look.y, -.75, .55), fx = -Math.sin(h), fz = -Math.cos(h), tall = this.cam.aspect < .8, back = B.back * (tall ? 1.35 : 1) * (1 - .12 * Math.abs(pitch)), ground = (x, z) => { const w = this.whereabouts(x, z); return R.ground ? R.ground(x, z, w.s, w.u) : this.ch.floor?.(w.s, w.u) || 0; };
+    const y = this.fy, want = v3(p.x - fx * back + Math.cos(h) * (B.side || 0), y + .42 + B.up + pitch * 1.5 - .10 * (this.crouch || 0), p.z - fz * back - Math.sin(h) * (B.side || 0)); want.y = Math.max(want.y, ground(want.x, want.z) + .34); for (const [x, z, r, low, top] of R.solid) { if (low && want.y > ground(x, z) + r * 1.3 || top !== undefined && want.y > top + .1) continue; const dx = want.x - x, dz = want.z - z, d = Math.hypot(dx, dz) || 1e-4; if (d < r + .22) { want.x = x + dx / d * (r + .22); want.z = z + dz / d * (r + .22); } } if (B.fit) B.fit(want);
+    const E = this.chaseEye ||= { ...want, lx: 0 }, k = 1 - Math.exp(-dt * 9), ky = 1 - Math.exp(-dt * 5); E.x += (want.x - E.x) * k; E.y += (want.y - E.y) * ky; E.z += (want.z - E.z) * k;
+    const c = this.cam, a = B.ahead, aim = v3(p.x + fx * a, y + .42 + B.low - pitch * (1.0 + a * .55), p.z + fz * a); this.fov3 = ease(this.fov3 || B.fov, B.fov + (tall ? 16 : 0) + (this.speed > 2.3 ? 5 : 0), 4, dt);
+    const q = this.prefs.calm ? 0 : .006, shake = this.shiver ? this.shiver * .6 : 0; c.position.set(E.x + q * Math.sin(this.t * .7) + shake, E.y + q * Math.sin(this.t) , E.z); c.up.set(0, 1, 0); c.lookAt(aim.x, aim.y, aim.z); c.fov = this.fov3; const S = this.view.settings; if (S) { S.aperture.value = ease(S.aperture.value, B.aperture ?? .30, 3, dt); S.focal.value = ease(S.focal.value, Math.hypot(H.x - E.x, H.y + .4 - E.y, H.z - E.z) + .2, 6, dt); }
+  },
   // Eyelids, from the inside.
   lids(k) { let e = this.lid_; if (!e) { e = this.lid_ = document.createElement('div'); e.id = 'lids'; e.innerHTML = '<i></i><i></i>'; document.body.append(e); } if (Math.abs(k - (this.lidK ?? -1)) < .002) return; this.lidK = k; e.hidden = k < .01; e.children[0].style.transform = `translateY(${(k - 1) * 100}%)`; e.children[1].style.transform = `translateY(${(1 - k) * 100}%)`; },
   // Under water, and the drops it leaves on your face afterwards.
@@ -109,15 +124,16 @@ export const FirstPerson = {
     const eye = v3(p.x, this.fy + this.tall + bob - this.sag * .8 - .16 * this.lean, p.z); if (!this.control) this.gazing(eye, dt); const h = p.a - (this.ch.place(s, u).a - this.ch.place(s).a) + this.look.x, y = -this.look.y - this.sag * .35 + .004 * Math.cos(b * 2) * G, fx = -Math.sin(h), fz = -Math.cos(h), c = Math.cos(y), out = AHEAD + .06 * this.lean + .035 * focus;
     eye.x += fx * out + Math.cos(h) * sway; eye.z += fz * out - Math.sin(h) * sway; this.eye = eye; this.aim = v3(eye.x + fx * c * 4, eye.y + Math.sin(y) * 4, eye.z + fz * c * 4); const V = this.vel || v3(), side = this.control ? V.x * Math.cos(h) - V.z * Math.sin(h) : 0; this.tip = ease(this.tip || 0, -side * .013 * calm + .006 * Math.sin(b) * G + (this.shiver || 0), this.shiver ? 40 : 7, dt); this.fov = ease(this.fov || 64, (this.cam.aspect < .8 ? 80 : 64) + (this.control && this.speed > 2.3 ? 7 : 0) - (this.quiet_ ? 6 : 0), 5, dt); this.cut = false;
     const S = this.view.settings, P = this.pip.pos, d = Math.hypot(P.x - eye.x, P.y - eye.y, P.z - eye.z), seen = this.pip.visible && d < 3.2 && ((P.x - eye.x) * fx + (P.z - eye.z) * fz) / d > .55; if (S) { S.aperture.value = ease(S.aperture.value, this.control ? (seen ? .10 : .30) * (1 - focus) : this.deep ?? .85, 2.4, dt); S.focal.value = ease(S.focal.value, !this.control ? Math.max(.45, this.sees || 6) : focus > .5 ? this.tall : seen ? Math.max(.4, d) : 6, 7, dt); }
-    const down = this.control && this.look.y > .29 && this.lean < .3;
+    const down = this.control && this.look.y > .29 && this.lean < .3 && !this.behind;
     const L = W.on ? this.side : -1, scripted = !!(!this.control && this.pawing && this.goal?.out);
-    this.showPaws(down || L === 0 || scripted, down || L === 1 || scripted);
+    if (this.behind) this.showPaws(false, false); else this.showPaws(down || L === 0 || scripted, down || L === 1 || scripted);
     if (this.control) {
       this.lead ||= { actor: this.hero, pitch: 0, yaw: 0, dip: 0, blink: 0, tilt: 0, curl: 0 };
-      this.lead.foreleg = walk.pose;
+      this.lead.foreleg = this.behind ? null : walk.pose;
       const out = [0, 0], up = [0, 0];
-      if (L >= 0) { out[L] = 1.35 + .55 * Math.sin(W.k * Math.PI); up[L] = 2.15 * W.up; }
+      if (L >= 0) { out[L] = this.behind ? .55 : 1.35 + .55 * Math.sin(W.k * Math.PI); up[L] = (this.behind ? 1.15 : 2.15) * W.up; }
       this.goal = { pitch: this.look.y * .75 + .55 * this.lean, yaw: 0, dip: Math.max(0, this.look.y) * .25 + .5 * this.lean, tilt: .30 * this.lean, blink: 0, out, up };
+      if (this.behind) { const C = this.crouch || 0, b = this.behind; Object.assign(this.goal, { rise: -.74 * C, pitch: .05 + .06 * C, dip: .30 * C, tilt: .07 * C, yaw: 0, response: 11, ...(b.pose?.() || {}) }); if (L < 0) { out[0] = out[1] = .62 * C; out[2] = out[3] = .25 * C; } }
       this.headed = true;
     } else if (this.headed) {
       if (this.lead) this.lead.foreleg = null;
@@ -125,6 +141,6 @@ export const FirstPerson = {
       this.goal = null;
     }
     this.shutK = ease(this.shutK || 0, this.control ? 0 : (this.goal?.blink || 0) * .97, 6.5, dt); this.lids(this.shutK);
-    if (this.control && !this.taught && !this.guided) { this.taught = this.t; this.ui.hint(this.touch ? 'Hold to walk, drag to look around' : 'Click, then move the mouse to look. W A S D to walk, Space to jump, click to use a paw'); this.wait(9).then(() => this.ui.hint(null)); }
-    const cam = this.cam; cam.position.set(eye.x, eye.y, eye.z); cam.up.set(Math.cos(h) * Math.sin(this.tip), Math.cos(this.tip), -Math.sin(h) * Math.sin(this.tip)); cam.lookAt(this.aim.x, this.aim.y, this.aim.z); cam.fov = this.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    if (this.control && !this.taught && !this.guided && !this.behind) { this.taught = this.t; this.ui.hint(this.touch ? 'Hold to walk, drag to look around' : 'Click, then move the mouse to look. W A S D to walk, Space to jump, click to use a paw'); this.wait(9).then(() => this.ui.hint(null)); }
+    const cam = this.cam; if (this.behind) { this.overShoulder(dt); this.glided(cam); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return; } cam.position.set(eye.x, eye.y, eye.z); cam.up.set(Math.cos(h) * Math.sin(this.tip), Math.cos(this.tip), -Math.sin(h) * Math.sin(this.tip)); cam.lookAt(this.aim.x, this.aim.y, this.aim.z); cam.fov = this.fov; this.glided(cam); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   } };

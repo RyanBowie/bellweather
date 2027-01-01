@@ -1,6 +1,7 @@
 // A short, directed shot with its own controls. Keep the chapter in first-person
 // mode so that the companion, story and checkpoint logic continue as usual.
-export function playShot(g, shot, input, more = []) {
+// let go: called when the window loses the keyboard, so nothing stays held down.
+export function playShot(g, shot, input, more = [], letGo = () => {}) {
   const { shot: previous, pipAt, free, control } = g;
   const panel = document.createElement('div');
   panel.id = 'play-shot';
@@ -39,13 +40,15 @@ export function playShot(g, shot, input, more = []) {
   }
   listen(window, 'keydown', key);
   listen(window, 'keyup', key);
-  listen(document.getElementById('book'), 'close', () => held.clear());
-  listen(window, 'blur', () => held.clear());
-  listen(document, 'visibilitychange', () => held.clear());
+  const drop = () => { held.clear(); letGo(); };
+  listen(document.getElementById('book'), 'close', drop);
+  listen(window, 'blur', drop);
+  listen(document, 'visibilitychange', drop);
   let padReady = false;
   g.activity = {
     step(dt) {
-      if (showCat) {
+      // While the picture is still pulling back out of her head, glide decides when she is there to see.
+      if (showCat && !g.glide) {
         g.B.cat.root.traverse(o => o.layers.enable(1));
         showCat = false;
       }

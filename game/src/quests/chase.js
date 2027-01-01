@@ -1,6 +1,7 @@
 import { playShot } from './play.js';
 import { makeRun, route, decks, deckAt, WIDTH, LENGTH, START } from './market-run.js';
 import { runStreet } from './run-street.js';
+import { gameHud } from './hud.js';
 
 const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
 const bindings = {
@@ -32,10 +33,11 @@ function swipes(panel, action) {
 
 function dashboard(g, panel, r) {
   panel.className = 'running-market';
-  panel.innerHTML = '<div class="course"><div><b>Market Run</b><span></span></div><div class="track"><i></i></div></div><div class="run-tip" role="status"></div>';
-  const [hud, tip] = panel.children;
-  const [name, metres] = hud.firstElementChild.children;
-  const fill = hud.lastElementChild.firstElementChild;
+  panel.innerHTML = '<div class="run-tip" role="status"></div>';
+  const tip = panel.firstElementChild;
+  const H = gameHud(g, { name: 'Market Run', me: 'cat', marks: [1/3, 2/3, 1], keys: g.touch ? [] : g.padConnected ? [[['◄','►'],'Lanes'],[['A'],'Jump'],[['B'],'Slide']] : [[['A','D'],'Lanes'],[['Space'],'Jump'],[['S'],'Slide']] });
+  H.root.classList.add('chase');
+  g.wait(.3).then(() => H.intro('Three cats behind you. Don’t stop.'));
   const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
   let notice = '', until = 0;
   function message(s, seconds) { notice=s; until=g.t+seconds; }
@@ -46,10 +48,8 @@ function dashboard(g, panel, r) {
     const duck = touch ? 'Swipe down' : pad ? 'B' : 'S or ↓';
     const next = route[r.index], gap = next ? next.at-r.distance : Infinity;
     const warning = r.danger > 0 && r.phase !== 'finished';
-    text(name, warning ? 'Cats close behind!' : r.phase === 'finished' ? 'Escaped!' : 'Market Run');
-    text(metres, Math.floor(r.distance) + ' / ' + LENGTH + ' m');
-    hud.classList.toggle('danger',warning);
-    fill.style.transform = 'scaleX(' + r.distance/LENGTH + ')';
+    H.along(r.distance/LENGTH);
+    H.root.classList.toggle('danger',warning);
     let line = '';
     if (r.phase === 'caught') line = 'Caught! Try again';
     else if (r.phase === 'finished') line = 'Safe in the crowd';
@@ -72,7 +72,7 @@ function dashboard(g, panel, r) {
     text(tip,line);
     tip.hidden = !line;
   }
-  return { message, update };
+  return { message, update, say: H.say, end: H.end };
 }
 
 export async function marketRun(g) {
@@ -134,7 +134,7 @@ export async function marketRun(g) {
         pip.sparkle=1.7;
       }
     }
-    if (kind==='checkpoint') { sound.sparkle(); hud.message('Checkpoint',.86); }
+    if (kind==='checkpoint') { sound.sparkle(); hud.say('Checkpoint!','good'); }
     if (kind==='clear' && value!=='.') { pip.sparkle=1.84; sound.tap(0,.17); }
     if (kind==='hit' || kind==='caught') {
       score[kind==='hit' ? 'hits' : 'caught']++;
@@ -142,7 +142,7 @@ export async function marketRun(g) {
       sound.thump();
       shake=g.prefs.calm ? 0 : .12;
       g.kick(g.hero.pos,15);
-      if (kind==='hit') hud.message('One more hit and they catch you',1.24);
+      if (kind==='hit') { hud.say('Ow!','bad'); hud.message('One more and they catch you',1.24); } else hud.say('Caught!','bad');
     }
     if (kind==='restart') {
       street.reset();
@@ -154,7 +154,7 @@ export async function marketRun(g) {
       g.px=g.pz=null;
       g.puffs=[];
     }
-    if (kind==='finish') { sound.sparkle(); pip.sparkle=3; }
+    if (kind==='finish') { hud.say('Away!','good'); sound.sparkle(); pip.sparkle=3; }
   }
   function pursuit(dt) {
     const close = r.phase==='caught' ? 1.38 : r.danger>0 ? .95 : .12;
@@ -228,6 +228,7 @@ export async function marketRun(g) {
   } finally {
     for (const c of cats) c.visible=false;
     street.hide();
+    hud.end();
     play.end();
   }
 }

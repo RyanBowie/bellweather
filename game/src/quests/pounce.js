@@ -1,12 +1,14 @@
 import { playShot } from './play.js';
 import { timingWheel } from './timing.js';
+import { gameHud } from './hud.js';
 
 const mix = (a, b, k) => a + (b - a) * k;
 const smooth = k => k * k * (3 - 2 * k);
 
 export async function pounce(g, quest) {
   const { ch, fx, sound, pip } = g;
-  const hud = document.getElementById('hud');
+  // The quiet line from the walk steps aside while this is on.
+  const quiet = document.getElementById('hud'); quiet.style.display = 'none';
   let misses = 0;
   let cameraS = g.s, cameraU = 0, side = 1, lift = 0, target, hit;
   const shot = () => {
@@ -22,6 +24,8 @@ export async function pounce(g, quest) {
     if (down && (code === 'Space' || code === 'A')) wheel.strike();
   });
   play.panel.className = 'pouncing';
+  const H = gameHud(g, { name: 'Pounce', total: quest.all.length, keys: [[[g.padConnected ? 'A' : 'Space'], 'Spring']] });
+  H.count(quest.count); g.wait(.5).then(() => H.intro('Spring when the hand crosses the bright part.'));
   const wheel = timingWheel(g, play.panel, 'pounce', success => { hit = success; });
   wheel.hide();
   const rest = () => g.act({ pitch: .06, yaw: 0, tilt: 0, rise: 0, dip: 0, blink: 0, out: [], up: [], response: 12 });
@@ -45,7 +49,6 @@ export async function pounce(g, quest) {
   try {
     while (quest.count < quest.all.length) {
       const o = quest.all[quest.count];
-      hud.querySelector('span').textContent = 'Chase the lights';
       rest();
       const start = { s: g.s, u: g.u, yaw: g.yaw };
       const fromSide = side;
@@ -57,7 +60,6 @@ export async function pounce(g, quest) {
         g.yaw = start.yaw * (1 - smooth(Math.min(1, k * 3)));
       });
       do {
-        hud.querySelector('span').textContent = 'Pounce on the light';
         hit = null;
         const s = g.s, u = g.u;
         const ds = o.s - s, du = o.u - u;
@@ -68,7 +70,7 @@ export async function pounce(g, quest) {
         wheel.start([0, .41, .63, .32][o.i], o.i - 1);
         await g.until(() => hit !== null);
         target = null;
-        if (!hit) misses++;
+        if (!hit) { misses++; H.say('Missed!', 'bad'); }
         g.yaw = angle;
         g.act({ rise: -.56, tilt: .055, dip: .34, yaw: 0, out: [.27, .27, .44, .44], response: 26 });
         await g.wait(.14);
@@ -94,7 +96,7 @@ export async function pounce(g, quest) {
             out: [reach, reach * .87, rear, rear * .85],
             up: [.41 * push - .23 * tuck, .28 * push - .2 * tuck, .48 * tuck, .39 * tuck]
           });
-          if (hit && k >= .79 && o.got === undefined) quest.catch(g, o);
+          if (hit && k >= .79 && o.got === undefined) { quest.catch(g, o); H.fly(ch.place(o.s, o.u, .9), true); const n = quest.count; g.wait(.5).then(() => H.count(n)); H.say(['Got it!', 'Got it!', 'And another!', 'All of them!'][Math.min(3, n - 1)], 'good'); }
           if (!hit) o.bounce = .45 * span;
         });
         g.activity.vy = g.fy = 0;
@@ -120,5 +122,5 @@ export async function pounce(g, quest) {
     }
     await g.wait(.6);
     return misses;
-  } finally { play.end(); }
+  } finally { H.end(); quiet.style.display = ''; play.end(); }
 }

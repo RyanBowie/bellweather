@@ -8,15 +8,15 @@ Every chapter has at least one game in it. They are part of the story now, and e
 | 1 | [The Rain Gate](https://ryanbow230.com/bellweather/play/?try=gate) | Find three clues, enter the numbers, then turn the linked dials. E asks Ember. | No slips |
 | 2 | [Market Run](https://ryanbow230.com/bellweather/play/?try=chase) | A/D change lanes, Space jumps, S slides. Two knocks close together and the cats have you. | Never caught |
 | 2 | [The Fish Bells](https://ryanbow230.com/bellweather/play/?try=bells) | Listen, then ring the three bells in the same order with 1, 2 and 3. | No wrong fish |
-| 3 | [Two Captains](https://ryanbow230.com/bellweather/play/?try=boat) | Lean with A/D to steer the boat through twelve lights and round the rocks. Hold C under the willows. | 10 lights, no bumps |
+| 3 | [Two Captains](https://ryanbow230.com/bellweather/play/?try=boat) | A/D lean the boat through 73 lights. S gets down for willows, washing, a low bridge and paper ropes. Lights fill Ember up; when he is full, Space lets him pull. | 85% of the lights and no more than one bump |
 | 4 | [Just Look at Me](https://ryanbow230.com/bellweather/play/?try=dark) | Keep looking at Ember. Look away and the dark closes in and you stop. Three times his light goes out: turn to the taps. | Looking at him 82% of the time |
 | 5 | [The Painted Wall](https://ryanbow230.com/bellweather/play/?try=steam) | Ember flies wherever you look and clears the steam. Find five things in the painting. | No nudges |
-| 6 | [Into the Wind](https://ryanbow230.com/bellweather/play/?try=wind) | Hold C through each gust so the wind goes over Ember. | All five gusts |
+| 6 | [Into the Wind](https://ryanbow230.com/bellweather/play/?try=wind) | Hold S (or C) through each gust so the wind goes over Ember. | All five gusts |
 | 7 | [Somebody's In](https://ryanbow230.com/bellweather/play/?try=knocks) | Knock back in the same rhythm. Any speed, but long gaps have to be long. | No slips |
 
 Smaller things, with no stars: the sleeping stone in the woods, the four lamps in the bathhouse, the buried gold and the lanterns up the ridge in the peaks, and the last lantern in the epilogue.
 
-On a gamepad B gets down. On a touch screen, letting go gets down during a gust or under a willow, and dragging left or right leans the boat. **Still camera** slows the timing wheel and keeps the gentler chase.
+On a gamepad B gets down. On a touch screen, letting go gets down during a gust. In the boat, drag left or right to lean and use the two buttons for Ember and Down. **Still camera** slows the timing wheel and keeps the gentler chase.
 
 ## Where they sit in the story
 
@@ -42,11 +42,23 @@ Follow the mint rails for the elevated path. A missed lip counts as a hit and Br
 
 The gate stays in a single courtyard. The two high tags and the buried tag each carry a symbol, number and arrow. The arrows appear when the number lock releases. The dials follow the lock’s symbol order. A correctly aligned dial glows mint. The hint recalculates after every turn so the player can experiment without losing clues.
 
+### Two Captains
+
+The boat sails out of the old canal and on for another 230 metres: a drowned lantern town, a quiet stretch of paper lamps that have gone out (touch them with the boat), an avenue of seven red gates that light as she goes through, and the lotus water. She goes about 4.3 m/s, 5 after the lamps and 7.6 while Ember pulls. S never slows her. The lamps are followed by the long talk, seen through Bramble's eyes as before.
+
+`course.js` holds the whole course and how the boat handles, with no graphics in it, and the tests sail it from end to end at three frame rates. `long-canal.js` builds the scenery. The engine only keeps lamplight and waves for an area about seventy metres long, so `stretch` changes the shaders to repeat both: lamps stand every 24 metres to match a strip of real lights placed far to the east. Put new lamps on that spacing (`LAMPS`) or they will not light anything. The scenery only shows while she is sailing, and it is drawn once behind the title card.
+
+## The view and the display
+
+Games are played from behind Bramble; conversations are seen through her eyes. `g.follow3({ back, up, ahead, side, fov })` in `first.js` steps out of her head without changing how she moves or looks, and `g.unfollow()` goes back in. Both glide. `play.js` is for games with a camera and controls of their own.
+
+`hud.js` draws the display that every game shares (the lantern that fills, the stars to reach for, the map, Ember's light, one-word calls and the ring that says get down) and `game-ui.css` styles it. `tally` in `score.js` is the small version for first person.
+
 ## Implementation
 
 - `game/src/quests/score.js` lists every game with its chapter, its checkpoint and its name. `main.js` starts a replay from that list when the address has `?try=`. A replay reads the player's preferences and never writes to the story save; the best stars are kept separately under `bellweather.best`.
 - `game/src/quests/play.js` switches the camera, shows the whole cat, takes input and releases control on exit. Each activity returns to the surrounding chapter. `timing.js` uses simulation time for both the indicator and the success test.
-- `two-captains.js` (canal), `look-at-me.js` (woods), `steam.js` (bathhouse), `into-the-wind.js` (the storm, and the ridge lanterns) and `knocks.js` (the summit) each keep their rules in small exported functions, tested in `tools/cat/games.test.mjs`.
+- `two-captains.js` with `course.js` (canal), `look-at-me.js` (woods), `steam.js` (bathhouse), `into-the-wind.js` (the storm, and the ridge lanterns) and `knocks.js` (the summit) each keep their rules in small exported functions, tested in `tools/cat/games.test.mjs`.
 - `pounce.js`, `gate.js`, `chase.js` and `bells.js` hold the playable sequences. `market-run.js` defines the cart spans and heights for the geometry, landing checks and Ember’s flight. `run-street.js` builds the road and recycles the stalls. `market-trim.js` adds planks, brass fittings, timber grain and a wave print to the props along the chase. The chase raises the first five overhead lantern strings for camera clearance. The bells use the existing chime sounds and the gate reuses Bramble’s spoken “Ember?”.
 - Run `node --test tools/cat/*.test.mjs` and `npm run build` from the repository root. Test missed timing, the wrong lock order, hints after extra turns, capture after each checkpoint, a repeated bell pattern and the transition back to first person. Open the unmodified story URL to check that its saved position is unchanged.
 

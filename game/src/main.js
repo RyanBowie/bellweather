@@ -1,4 +1,5 @@
 import './style.css';
+import './game-ui.css';
 import { FirstPerson } from './first.js';
 import { companion } from './companion.js';
 import { feelings } from './feelings.js';
@@ -198,7 +199,13 @@ class Game {
     if (this.cut) { this.eye = eye; this.aim = look; this.fov = fov; this.cut = false; } const q = 1 - Math.exp(-k * dt); for (const c of 'xyz') { this.eye[c] += (eye[c] - this.eye[c]) * q; this.aim[c] += (look[c] - this.aim[c]) * q; } this.fov += (fov - this.fov) * q;
     // Lens blur for staged shots: it pulls focus to whatever the shot is about.
     { const S = this.view.settings, f = this.shot && this.last_?.blur, d = Math.hypot(this.aim.x - this.eye.x, this.aim.y - this.eye.y, this.aim.z - this.eye.z); if (S) { const C = this.B.cat.root.position, e = this.eye, n = Math.hypot(C.x - e.x, C.y + .72 - e.y, C.z - e.z), seen = ((C.x - e.x) * (this.aim.x - e.x) + (C.z - e.z) * (this.aim.z - e.z)) / (d * n || 1) > .72, wide = this.shot ? Math.max(f || 0, seen && n < 4.5 ? 3.4 : 1.2) : .7; S.aperture.value = ease(S.aperture.value, (this.shot ? this.last_?.aperture : undefined) ?? wide, 2.4, dt); S.focal.value = ease(S.focal.value, this.shot ? this.last_?.focus ?? (seen && n < 6 ? n - .1 : d) : n + .4, 4, dt); } }
-    const c = this.cam, w = this.prefs.calm ? 0 : .006; c.position.set(this.eye.x + Math.sin(this.t * .63) * w, this.eye.y + Math.sin(this.t * .9) * w, this.eye.z); c.up.set(0, 1, 0); c.lookAt(this.aim.x, this.aim.y, this.aim.z); c.fov = this.fov; c.updateProjectionMatrix(); c.updateMatrixWorld();
+    const c = this.cam, w = this.prefs.calm ? 0 : .006; c.position.set(this.eye.x + Math.sin(this.t * .63) * w, this.eye.y + Math.sin(this.t * .9) * w, this.eye.z); c.up.set(0, 1, 0); c.lookAt(this.aim.x, this.aim.y, this.aim.z); c.fov = this.fov; this.glided(c); c.updateProjectionMatrix(); c.updateMatrixWorld();
+  }
+  // From behind her eyes to behind her back, or the other way, in one move. She is only drawn once the lens is clear of her.
+  glided(c) {
+    const G = this.glide; if (!G) return; const k = (this.t - G.t) / G.sec, root = this.B.cat.root, seen = k > 0 && (G.out ? k > .34 : k < .62); G.p.z -= this.ch.dD || 0;
+    if (seen !== G.seen) { G.seen = seen; root.traverse(o => seen ? o.layers.enable(1) : o.layers.disable(1)); }
+    if (k >= 1) { this.glide = null; return; } const e = k * k * (3 - 2 * k), p = c.position.clone(), q = c.quaternion.clone(); c.position.lerpVectors(G.p, p, e); c.quaternion.copy(G.q).slerp(q, e); c.fov = G.fov + (c.fov - G.fov) * e;
   }
   frame(now) {
     const raw = (now - (this.last || now)) / 1000; this.last = now; let dt = Math.min(.05, raw) * this.rate; if (!this.running || this.ui.open || document.hidden) return;

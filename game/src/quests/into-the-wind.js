@@ -1,6 +1,7 @@
 // The storm, before he falls. It comes in gusts, and you can hear each one on its way. Get down low in front of Ember
 // and the wind goes over the pair of you. Stay standing and it takes your feet, and carries him out to the end of the ribbon.
 import { tally, result } from './score.js';
+import { gameHud } from './hud.js';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const GUSTS = [16.9, 19.6, 22.9, 25.2, 27.5];
 const WARN = 1.9, BLOW = 2.3;
@@ -10,19 +11,23 @@ export const held = share => share > .72;
 export const shelter = kept => kept === GUSTS.length ? 3 : kept >= 3 ? 2 : 1;
 
 export function intoTheWind(g, ch) {
-  const Q = { busy: false, on: false, getDown: false, i: 0, kept: 0, force: 0, tuck: 0, lost: 0, glow: 0, phase: 'calm' }; let at = 0, safe = 0, howl = 0;
+  const Q = { busy: false, on: false, getDown: false, sDown: false, i: 0, kept: 0, force: 0, tuck: 0, lost: 0, glow: 0, phase: 'calm' }; let at = 0, safe = 0, howl = 0;
   const squall = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'squall' })); squall.innerHTML = '<i></i><i></i><i></i>';
   const low = () => !g.control || (g.crouch || 0) > .45;
-  Q.start = () => { Q.on = true; Q.hud = tally(g, 'Keep the wind off him', GUSTS.length); Q.hud.hush(true); };
+  Q.start = () => { Q.on = true; Q.ready = g.t + 4.4; const key = g.padConnected ? 'B' : 'S', H = Q.hud = gameHud(g, { name: 'Into the Wind', total: GUSTS.length, goals: [3, GUSTS.length], keys: [[['W'], 'Walk'], [[key], 'Get down']] }); H.intro('When it blows, get down and keep the wind off him.'); g.follow3({ back: 2.55, up: .50, ahead: 2.2, fov: 50, side: .35, sec: 2.2 }); };
   // Where he goes while it lasts: in under her chin, or away down the wind.
-  Q.pip = base => { const k = Math.max(Q.tuck, Q.lost); if (k < .02) return base; const t = g.t, y = ch.floor(g.s, g.u), side = { s: g.s + .86, u: g.u + .24, y: y + .27 + .012 * Math.sin(t * 23), look: 'ahead' }, gone = { s: g.s - .5 + .25 * Math.sin(t * 9), u: g.u - 1.75 + .2 * Math.sin(t * 7), y: y + 1.0 + .22 * Math.sin(t * 11), look: 'cat' }, to = Q.lost > Q.tuck ? gone : side, m = (a, b) => a + (b - a) * k; return { ...base, s: m(base.s, to.s), u: m(base.u, to.u), y: m(base.y, to.y), look: to.look, near: 2, soft: 0, still: false }; };
+  Q.pip = base => { if (g.behind && g.control && base.s < g.s + .45) base = { ...base, s: g.s + .30, u: g.u + .66, soft: 0, near: 2 }; /* beside her, never between her and the lens */ const k = Math.max(Q.tuck, Q.lost); if (k < .02) return base; const t = g.t, y = ch.floor(g.s, g.u), side = { s: g.s + .86, u: g.u + .24, y: y + .27 + .012 * Math.sin(t * 23), look: 'ahead' }, gone = { s: g.s - .5 + .25 * Math.sin(t * 9), u: g.u - 1.75 + .2 * Math.sin(t * 7), y: y + 1.0 + .22 * Math.sin(t * 11), look: 'cat' }, to = Q.lost > Q.tuck ? gone : side, m = (a, b) => a + (b - a) * k; return { ...base, s: m(base.s, to.s), u: m(base.u, to.u), y: m(base.y, to.y), look: to.look, near: 2, soft: 0, still: false }; };
   Q.update = (t, dt, fx) => {
-    if (!Q.on) return; Q.hud.update();
+    if (!Q.on) return; const key = g.padConnected ? 'B' : 'S', over = { x: g.hero.pos.x, y: g.hero.pos.y + 1.15, z: g.hero.pos.z };
     const ease = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r)), busy = Q.phase !== 'calm';
     Q.force = ease(Q.force, Q.phase === 'blow' ? 1 : Q.phase === 'warn' ? .22 : 0, Q.phase === 'blow' ? 5 : 2); ch.gust = .05 * Q.force; ch.blast = Q.force; squall.style.opacity = (Q.force * (low() ? .62 : 1)).toFixed(3); squall.hidden = Q.force < .01;
-    const sheltered = busy && low(); Q.tuck = ease(Q.tuck, sheltered ? 1 : 0, 7); Q.lost = ease(Q.lost, Q.phase === 'blow' && !low() ? 1 : 0, Q.phase === 'blow' ? 3.2 : 2); Q.glow = ease(Q.glow, sheltered ? .30 : Q.lost > .4 ? -.22 : 0, 2.5); Q.getDown = busy;
+    const sheltered = busy && low(); Q.tuck = ease(Q.tuck, sheltered ? 1 : 0, 7); Q.lost = ease(Q.lost, Q.phase === 'blow' && !low() ? 1 : 0, Q.phase === 'blow' ? 3.2 : 2); Q.glow = ease(Q.glow, sheltered ? .30 : Q.lost > .4 ? -.22 : 0, 2.5); Q.getDown = Q.sDown = busy; if (busy) Q.hud.cue(Q.phase === 'warn' ? 'Get down!' : low() ? 'Hold on...' : 'Get down!', key, Q.phase === 'warn' ? (t - at) / WARN : 1 - (t - at) / BLOW, over, low()); else Q.hud.cue(null);
+    // The lens comes round to the side while it blows, so you can see the two of them.
+    // When they stop to talk you are back behind her eyes, and out again when she walks on.
+    if (!g.control && g.behind && !busy) { g.unfollow(); Q.inside = true; } else if (Q.inside && g.control) { Q.inside = false; g.follow3({ back: 2.55, up: .50, ahead: 2.2, fov: 50, side: .35 }); }
+    Q.turn = ease(Q.turn || 0, busy ? 1 : 0, busy ? 2.6 : 1.5); { const k = Q.turn; const open = g.s > 21.5; if (g.behind) g.follow3({ back: 2.55 - (open ? .95 : .8) * k, side: .35 + (open ? 1.15 : .22) * k, up: .50 + (open ? -.10 : .22) * k, ahead: 2.2 - 1.7 * k, low: .10 - .14 * k }); }
     if (Q.phase === 'calm') {
-      if (Q.i < GUSTS.length && g.control && g.s > GUSTS[Q.i]) { Q.phase = 'warn'; at = t; safe = 0; Q.hud.hush(false); Q.hud.count(Q.kept); Q.hud.note(g.touch ? 'A gust! Let go and get down' : g.padConnected ? 'A gust! Hold B to get down' : 'A gust! Hold C to get down', WARN + BLOW); g.sound.tone(210, { a: 1.5, d: .8, g: .05, to: 520, wet: 1.4, pan: .5 }); g.sound.hiss({ d: 2.4, f: 900, q: 1.6, g: .05, wet: .6 }); }
+      if (Q.i < GUSTS.length && g.control && g.s > GUSTS[Q.i] && t > (Q.ready || 0)) { Q.phase = 'warn'; at = t; safe = 0;  g.sound.tone(210, { a: 1.5, d: .8, g: .05, to: 520, wet: 1.4, pan: .5 }); g.sound.hiss({ d: 2.4, f: 900, q: 1.6, g: .05, wet: .6 }); }
       return;
     }
     g.sound.level.wind = Math.max(g.sound.level.wind, .4 + .5 * Q.force);
@@ -33,11 +38,11 @@ export function intoTheWind(g, ch) {
     if (t - at > BLOW) {
       Q.phase = 'calm'; Q.i++; g.shiver = 0; const ok = held(safe / BLOW);
       if (ok) { Q.kept++; g.pip.sparkle = 2.5; g.sound.tone(587, { d: 1.2, g: .03, wet: 1.2 }); g.sound.tone(880, { t: .1, d: 1, g: .018, wet: 1.4 }); } else g.sound.tone(330, { d: .8, g: .02, to: 262, wet: 1 });
-      Q.hud.count(Q.kept); Q.hud.note(ok ? 'He’s all right' : 'It got to him', 1.8); const n = Q.i; g.wait(2.4).then(() => { if (Q.on && Q.i === n && Q.phase === 'calm') Q.hud.hush(true); });
+      if (ok) { Q.hud.fly(g.pip.pos, true); g.wait(.5).then(() => { if (Q.on) Q.hud.count(Q.kept); }); } Q.hud.say(ok ? 'He’s all right!' : 'It got to him', ok ? 'good' : 'bad');
     }
   };
   // Nothing is scored on a gust that never had time to come.
-  Q.end = () => { if (!Q.on) return; Q.on = false; Q.phase = 'calm'; Q.getDown = false; ch.gust = ch.blast = 0; squall.remove(); g.shiver = 0; Q.hud.end(); result(g, 'wind', shelter(Q.kept), 'Kept him safe through ' + Q.kept + ' of ' + GUSTS.length + ' gusts'); };
+  Q.end = () => { if (!Q.on) return; Q.on = false; Q.phase = 'calm'; Q.getDown = Q.sDown = false; g.unfollow(); ch.gust = ch.blast = 0; squall.remove(); g.shiver = 0; Q.hud.end(); result(g, 'wind', shelter(Q.kept), [[Q.kept + ' / ' + GUSTS.length, 'gusts kept off him']]); };
   return Q;
 }
 

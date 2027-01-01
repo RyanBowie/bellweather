@@ -45,7 +45,7 @@ async function script(meter) {
 }
 // Small props built with the original drawing tools, away from the baked street.
 export function props(E, view) {
-  const loose = () => new E.Shapes({ space: { add: () => ({}), perch() {} }, lights: [], glows: [], petals: [], steam: [], piles: [] });
+  const loose = () => new E.Shapes({ space: { add: () => ({}), perch() {}, floor: () => ({ y: 0, support: null }), nearby: () => [] }, lights: [], glows: [], petals: [], steam: [], piles: [], parts: {} });
   const add = pen => { const o = pen.finish(view.material); o.traverse(c => c.layers.set(1)); view.scene.add(o); return o; };
   return { pen: () => new E.Shapes(), loose, add, group: () => { const g = new E.Group(); view.scene.add(g); return g; } };
 }
