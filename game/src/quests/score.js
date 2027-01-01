@@ -10,7 +10,7 @@ export const GAMES = {
   chase: { chapter: 1, at: 3, name: 'Market Run', tag: 'Leap onto the turquoise carts and race across the market' },
   bells: { chapter: 1, at: 4, name: 'The Fish Bells', tag: 'Listen for three taps at the paper fish stall' },
   boat: { chapter: 2, at: 7, name: 'Two Captains', tag: 'Steer for the lights, duck under the washing, and let Ember pull' },
-  dark: { chapter: 3, at: 10, name: 'Just Look at Me', tag: 'Don’t look at the woods. Keep your eyes on Ember.' },
+  dark: { chapter: 3, at: 10, name: 'Don’t Wake the Dark', tag: 'Creep while the eyes are shut. Get down when they open.' },
   steam: { chapter: 4, at: 14, name: 'The Painted Wall', tag: 'Look where you want Ember to go, and he’ll clear the steam' },
   wind: { chapter: 5, at: 16, name: 'Into the Wind', tag: 'Get down low when it blows, and keep the wind off him' },
   knocks: { chapter: 6, at: 20, name: 'Somebody’s In', tag: 'Knock back in the same rhythm' }
@@ -18,6 +18,8 @@ export const GAMES = {
 
 let kept = {};
 try { kept = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private browsing */ }
+// The woods had a different game once. Its stars don't count for this one.
+if (/%/.test(kept.dark?.note || '')) delete kept.dark;
 export const best = id => kept[id] || null;
 
 export function starsFor(value, three, two) { return value >= three ? 3 : value >= two ? 2 : 1; }

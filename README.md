@@ -25,7 +25,7 @@ Ember has fallen out of the sky and landed in a street full of cats, and he is v
 
 ## The games
 
-Every chapter has a game or two in it, worth up to three stars, and each can be played again from the storybook: [Pounce](https://ryanbow230.com/bellweather/play/?try=pounce) · [Rain Gate](https://ryanbow230.com/bellweather/play/?try=gate) · [Market Run](https://ryanbow230.com/bellweather/play/?try=chase) · [Fish Bells](https://ryanbow230.com/bellweather/play/?try=bells) · [Two Captains](https://ryanbow230.com/bellweather/play/?try=boat) · [Just Look at Me](https://ryanbow230.com/bellweather/play/?try=dark) · [The Painted Wall](https://ryanbow230.com/bellweather/play/?try=steam) · [Into the Wind](https://ryanbow230.com/bellweather/play/?try=wind) · [Somebody's In](https://ryanbow230.com/bellweather/play/?try=knocks). See [how they work and where they sit in the story](docs/GAMES.md).
+Every chapter has a game or two in it, worth up to three stars, and each can be played again from the storybook: [Pounce](https://ryanbow230.com/bellweather/play/?try=pounce) · [Rain Gate](https://ryanbow230.com/bellweather/play/?try=gate) · [Market Run](https://ryanbow230.com/bellweather/play/?try=chase) · [Fish Bells](https://ryanbow230.com/bellweather/play/?try=bells) · [Two Captains](https://ryanbow230.com/bellweather/play/?try=boat) · [Don’t Wake the Dark](https://ryanbow230.com/bellweather/play/?try=dark) · [The Painted Wall](https://ryanbow230.com/bellweather/play/?try=steam) · [Into the Wind](https://ryanbow230.com/bellweather/play/?try=wind) · [Somebody's In](https://ryanbow230.com/bellweather/play/?try=knocks). See [how they work and where they sit in the story](docs/GAMES.md).
 
 ## Controls
 

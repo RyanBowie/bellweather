@@ -3,17 +3,20 @@ import { makeGrass, makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
 import { SIT } from '../pose.js';
 import { blockedTrail } from '../quests/blocked-trail.js';
-import { lookAtMe } from '../quests/look-at-me.js';
+import { makeHush } from '../quests/hush.js';
+import { FAR, buildCave, caveFloor, cavePlace } from '../quests/cave.js';
 import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
 // Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
 const pipJoy = g => { if (g.free) g.pip.sparkle = 2.4; }, smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
-export function place(s, u = 0, y = 0) { const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
+// Past FAR the distance is measured in the cave instead, which is on the same map but a long way east.
+let GLOW = [];
+export function place(s, u = 0, y = 0) { if (s > FAR - 20) return cavePlace(s - FAR, u, y); const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
 export const woods = {
-  title: 'Whispering Woods', slopes: true, first: SCENE, end: END, place, spawn: [0, STOP, END], weather: 'night', boats, song: 'woods', reflect: true, quiet: 'dark', pace: .9, map: E => buildWoods(E),
+  title: 'Whispering Woods', slopes: true, first: SCENE, end: END, place, spawn: [0, STOP, END], weather: 'night', boats, song: 'woods', reflect: true, quiet: 'dark', pace: .9, map: E => { const woods_ = buildWoods(E); return (pen, world) => { woods_(pen, world); GLOW = buildCave(E, pen); }; },
   // How far he may wander: wide in the wood, close at the pool's stones and the fallen tree, wide again in the clearing.
   roam: { solid: [], ground: (x, z, s, u) => s === undefined ? Math.max(height(x, z), WATER) : woods.floor(s, u), surface: (s, u) => Math.abs(u) < .55 ? (s > 16.6 && s < 26.6 ? 'wet' : 'stone') : 'grass', leaves: () => true, litter: [0xb8702c, 0x8a5a2e, 0xd0a040], stray: 2.0, width: s => { const w = .5 + 4.3 * smooth(s, -.5, 2.5) * (1 - smooth(s, 29.6, 31.8)) + 3.4 * smooth(s, 37, 40.5) * (1 - smooth(s, 44.4, 45.4)); return [-w, w]; }, wet: (s, u) => { const p = place(s, u); return Math.abs(u) > .55 && pond(p.x, p.z) > .45; } },
-  floor: (s, u = 0) => { const a = Math.abs(u); if (a < .45) return pathY(s); const p = place(s, u); return pathY(s) + (Math.max(height(p.x, p.z), WATER) - pathY(s)) * smooth(a, .45, .95); }, gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
+  floor: (s, u = 0) => { if (s > FAR - 20) return caveFloor(s - FAR, u); const a = Math.abs(u); if (a < .45) return pathY(s); const p = place(s, u); return pathY(s) + (Math.max(height(p.x, p.z), WATER) - pathY(s)) * smooth(a, .45, .95); }, gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; view.scene.traverse(o => { if (['Outer islands', 'The north ravine', 'Floating market', 'Outer shore'].includes(o.name)) o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view);
     // Hardly any of the gold got through the leaves.
@@ -28,13 +31,15 @@ export const woods = {
     makeShafts(E, view, [[-1.6, -.5, 27, 1.5, 8, .30, .16], [1.9, -.4, 23.2, 1.2, 8, .34, .15], [-2.6, -.3, 17, 1.8, 8.5, .28, .16], [3.2, -1.2, 11.4, 1.9, 9, .20, .22], [.6, -1.1, 13.6, 1.1, 8, .30, .13], [-1.5, -.6, 6.2, 1.3, 8, .32, .13], [-3.6, 0, -9.6, 2.6, 9, .22, .11], [1.5, -.3, -8, 1.8, 9, .22, .10]]);
     this.black = makeBlack(E, view, [0, -.75, .55], 5.2, 2.05); this.spores = [...Array(46)].map((_, i) => ({ p: i * 1.7, x: (i * 2.37 % 9) - 4.5, y: i * .61 % 2.6, z: i * 3.1 % 14, r: .012 + (i % 4) * .005 }));
     this.ring = (g, m, loud = 1) => { m.lit = 1; m.at = g.t; g.sound.tone(392 * 2 ** (m.n / 12), { a: .01, d: 2.4, g: .040 * loud, wet: 1.8 }); g.sound.tone(784 * 2 ** (m.n / 12), { t: .05, a: .01, d: 1.6, g: .014 * loud, wet: 1.8 }); };
+    this.hush = makeHush(E, view, kit, o => { o.traverse(c => c.layers.enable(5)); return o; }, fx, GLOW);
     this.leaves = [...Array(9)].map((_, i) => ({ i, t: i * 1.3 }));
   },
+  warm(g) { if (g.first) this.hush.warm(g); },
   update(t, dt, s, g) {
     if (g.first && !g.toys.length) for (const m of this.songs) g.toys.push({ x: m.x, y: m.y + .22, z: m.z, r: .30, bat: () => { this.ring(g, m, 1.3); this.ring(g, { ...m, n: m.n + 7 }, .8); } });
     if (!this.seen) { this.seen = true; g.pip.mesh.layers.enable(5); } const fx = this.fx, U = this.view.u, P = g.pip.pos, h = g.hero, k = 1 - Math.exp(-dt * 1.5);
-    this.dark += (this.darkTo - this.dark) * k; U.gloom.value.set(P.x, P.y, P.z, this.dark); { const a = Math.max(0, 1 - this.dark * 1.6); this.black.dark.value = a; this.black.visible = a > .01 && s < 36; } this.puff += ((this.puffTo || 0) - this.puff) * (1 - Math.exp(-dt * (this.puffTo ? 14 : .9))); U.puff.value = this.puff;
-    g.pip.ground = pathY(s) + .20; g.pip.pool = .05; for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null);
+    this.dark += (this.darkTo - this.dark) * k; if (!this.cave) U.gloom.value.set(P.x, P.y, P.z, this.dark); { const a = Math.max(0, 1 - this.dark * 1.6); this.black.dark.value = a; this.black.visible = a > .01 && s < 36; } this.puff += ((this.puffTo || 0) - this.puff) * (1 - Math.exp(-dt * (this.puffTo ? 14 : .9))); U.puff.value = this.puff;
+    if (!this.cave) { g.pip.ground = pathY(s) + .20; g.pip.pool = .05; } for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null);
     this.grass.update(g.eye);
     // Eyes, watching. They blink out as you come near enough to see what they are.
     const L = 1 - this.dark; for (const e of EYES) { const d = Math.hypot(e.x - g.eye.x, e.z - g.eye.z), b = Math.sin(t * .9 + e.x * 7) > .965 ? .1 : 1, a = smooth(d, 3, 9) * b * L; for (const q of [-.12, .12]) fx.dot(e.x + q * e.k, e.y, e.z + .04, .34 * e.k, 0x54ecd2, .16 * L + .22 * a, 0); }
@@ -46,7 +51,8 @@ export const woods = {
     for (const q of this.leaves) { q.t += dt; if (q.t > 11 || !q.y) { q.t = 0; q.x = pathX(s + 4) + (Math.random() - .5) * 6; q.z = Z0 - s - 2 - Math.random() * 7; q.y = 3.4; } const y = q.y - q.t * .5, x = q.x + .4 * Math.sin(t * 1.3 + q.i), G = Math.max(WATER, height(x, q.z)); if (y > G) fx.dot(x, y, q.z, .028, 0x9fc48a, .7 * L, 0); else if (!q.fell && G === WATER && q.t > 1) { this.water.ring(x, q.z, .8, .004); q.fell = true; } if (q.t < .1) q.fell = false; }
     // Wet stones: every step sends a ring out.
     if (s > 16.8 && s < 26.4 && g.speed > .2) { this.splash = (this.splash || 0) + dt; if (this.splash > .42) { this.splash = 0; const side = Math.random() < .5 ? -1 : 1; this.water.ring(h.pos.x + side * .62, h.pos.z, .75, .005); } }
-    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; if (g.first) g.leash(R); else { R.a = { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.low = pathY(s) + .03; R.update(t);
+    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw; if (g.first) g.leash(R); else { R.a = { x: h.pos.x + sn * .26, y: h.pos.y + .56, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.low = s > FAR - 20 ? caveFloor(s - FAR, g.u) + .03 : pathY(s) + .03; R.update(t);
+    this.hush.update(t, dt); if (this.cave) return;
     const near = 1 / (1 + Math.pow(Math.hypot(h.pos.x - this.foot[0], h.pos.z - this.foot[2]) / 6.5, 2)); g.sound.level.rain = 1.5 * near * (1 - .7 * this.dark); g.sound.level.wind = .30;
   },
   // A paw in the pool: rings, and drops.
@@ -70,9 +76,14 @@ g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t =>
       // As bright as he can.
       act({ yaw: .3, pitch: .1 }); pip.light = 1.0; g.pipAt = near(.98, .60, 0); await g.tween(1.6, k => { pip.light = 1 + 1.1 * Math.sin(k * 7) * (1 - k) + .7 * k; pip.sparkle = 1 + 2 * k; }); act({ yaw: 0, pitch: .02 }); this.darkTo = 1; await g.wait(1.5); await say('Don’t look at the woods. Just look at me.', 'pip'); await g.wait(.4);
       // Everything else goes. There is only him to walk to.
-      act(null); g.shot = null; g.low = S - .03; g.cap = END; g.control = true; this.pace = .66; g.free = false; const Q = g.first ? lookAtMe(g, this, { from: S + .2, to: 39.6, floor: Y }) : null; if (Q) { g.quest = Q; g.guided = true; g.look.x = 0; g.look.y = .02; } g.pipAt = t => Q?.busy ? Q.pip(t) : ({ s: Math.min(g.s + 1.28 + .10 * Math.sin(t * .9), END + 1), u: .40 + .06 * Math.sin(t * .7), y: Y(Math.min(g.s, 48)) + .90 + .04 * Math.sin(t * 1.4), look: 'cat' });
-      g.until(() => g.s > S + 1.3).then(async () => { await g.bark('Foot. Other foot. Other foot. You’ve got so many.', 4.6); await g.until(() => g.s > 37.2); await g.bark('Nearly there. I don’t know that. I’m just saying it.', 4.4); });
-      await g.until(() => g.s > 39.6); if (Q) { Q.end(); g.quest = null; g.guided = false; } this.darkTo = 0; this.puffTo = 0; await g.until(() => { this.pace = .66 + .26 * smooth(g.s, 40, 42); return g.s >= END - .04; }); pip.light = 1; g.save(11);
+      act(null); g.shot = null; g.low = S - .03; g.cap = END; this.pace = .66; g.free = false; const Q = g.first ? this.hush : null;
+      if (Q) {
+        // She shuts her eyes for a second, and when she opens them they are on their way through.
+        act({ blink: 1 }); await g.wait(.9); this.puffTo = 0; const run = Q.play(g, this); g.tween(.9, k => g.lids(1 - k * k)).then(() => g.lids(0));
+        g.until(() => Q.r.c > 1.3).then(() => g.bark('Foot. Other foot. Other foot. You’ve got so many.', 4.6)); g.until(() => Q.r.c > 47).then(() => g.bark('Nearly there. I don’t know that. I’m just saying it.', 4.4)); await run;
+        this.dark = this.darkTo = 0; this.puffTo = 0; sound.musicOn = true; sound.nextNote = 0; g.s = 40.2; g.u = 0; g.cut = true; g.look.x = 0; g.look.y = 0; pip.light = 1; pip.sparkle = 1; g.follow(); { const p = place(END + 1.5, -1.2, Y(END) + 3.0); Q.release(p, 7.5); } g.low = 39.6; g.control = true; g.fade(false);
+      } else { g.control = true; g.pipAt = t => ({ s: Math.min(g.s + 1.28 + .10 * Math.sin(t * .9), END + 1), u: .40 + .06 * Math.sin(t * .7), y: Y(Math.min(g.s, 48)) + .90 + .04 * Math.sin(t * 1.4), look: 'cat' }); await g.until(() => g.s > 39.6); this.darkTo = 0; this.puffTo = 0; }
+      await g.until(() => { this.pace = .66 + .26 * smooth(g.s, 40, 42); return g.s >= END - .04; }); pip.light = 1; g.save(11);
     }
     {
       const B = Y(END); g.s = g.first ? END - 2.3 : END; g.u = 0; if (g.first) g.gazeAt = () => ({ s: END + .1, u: -2.4, y: B + .62 }); this.darkTo = 0; this.puffTo = 0; g.control = false; g.free = false; g.pipAt = t => g.first ? ({ s: END - .25, u: -1.25 + .5 * Math.sin(t * .9), y: B + 1.12 + .05 * Math.sin(t * 2), look: 'side', side: -1 }) : ({ s: END + .60, u: -.80, y: B + 1.34 + .05 * Math.sin(t * 2), look: 'side', side: -1 }); act({ yaw: .7, pitch: .05 }); g.shot = () => ({ eye: [END + 2.5, 1.25, B + 1.05], look: [END - .1, -1.75, B + .48], fov: 46, blur: 1.5 }); g.cut = true; await g.wait(2.6); pip.sparkle = 3; await say('They look like us!', 'pip-happy');

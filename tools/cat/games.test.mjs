@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES, starsFor } from '../../game/src/quests/score.js';
 import { LIGHTS, REACH, TOTAL, LONG as HALF, LAMPS, AGAIN, FINISH, CRUISE, QUICK, GENTLE, DUCKS, GLIDE, REST, drifting, crossing, boat, helm, collide, clearHits, line, room } from '../../game/src/quests/course.js';
-import { wander, attention, nerve } from '../../game/src/quests/look-at-me.js';
+import * as hush from '../../game/src/quests/hush-rules.js';
 import { clearAt, patience, HIDDEN } from '../../game/src/quests/steam.js';
 import { GUSTS, shelter, held } from '../../game/src/quests/into-the-wind.js';
 import { sameRhythm, SHORT, LONG } from '../../game/src/quests/knocks.js';
@@ -39,15 +39,26 @@ test('the boat never stops for the talk, and has enough canal for all of it', ()
 });
 test('nothing comes over the boat while it is also turning through the lamps', () => { for (const d of DUCKS) assert.ok(d.z > LAMPS[0] || d.z < AGAIN); });
 
-test('Ember starts and ends in front of her, and never goes behind', () => {
-  for (let t = 0; t < 60; t += .1) {
-    assert.ok(Math.abs(wander(0, t).across) < 1e-9);
-    assert.ok(Math.abs(wander(1, t).across) < 1e-9);
-    for (const p of [.2, .5, .8]) assert.ok(Math.abs(wander(p, t).across) < 1.1);
-  }
-  assert.equal(attention(0), 1);
-  assert.equal(attention(1), 0);
-  assert.deepEqual([1, .7, .2].map(nerve), [3, 2, 1]);
+// Three people in the cave: one who is careful, one who never stops, and one who never gets down but does stand still.
+function cave(kind, dt = 1 / 60) {
+  const r = hush.newRun(), said = []; for (let t = 0; t < 400 && !r.done; t += dt) {
+    const next = kind === 'careful' ? hush.GOLD.findIndex((o, i) => !r.gold[i] && o.c > r.c - .1) : -1, go = next < 0 ? { c: r.c + 2, u: 0 } : hush.GOLD[next], block = hush.COVER.find(o => o.c - r.c > -.2 && o.c - r.c < 1.3 && o.c < go.c - .3 && Math.abs(o.u - r.u) < .95); let x = (go.u - r.u) * 2.5, y = Math.min(1, Math.max(.05, (go.c - r.c) * 2.5)); if (block) { x = r.u > block.u ? 1 : -1; if (Math.abs(block.u + x) > 2.6) x = -x; y = .35; }
+    const lamp = r.part === 2 && hush.LAMPS.some(o => Math.abs(o.c - r.c - .5) < 1.7 && Math.abs(hush.lampAt(o, r.t + .25) - r.u) < 1.7), look = r.phase !== 'shut' && r.part < 2 || lamp; if (r.mode === 'light') { x = -r.u; y = 1; }
+    const want = kind === 'careful' ? { x, y, low: look } : kind === 'still' ? { x: look ? 0 : x, y: look ? 0 : y, low: false } : { x, y, low: false }; hush.step(r, dt, { ...want, shine: kind === 'careful' }, (w, m) => said.push([w, m, +r.t.toFixed(1)]));
+  } return { r, said };
+}
+test('a careful player gets all the gold unseen, and it lasts about as long as the other games', () => {
+  for (const dt of [1 / 144, 1 / 60, 1 / 30]) { const { r, said } = cave('careful', dt); assert.ok(r.done); assert.equal(r.woke, 0, JSON.stringify(said.filter(s => s[0] === 'caught'))); assert.equal(r.count, hush.TOTAL); assert.ok(r.t > 50 && r.t < 100, 'took ' + r.t); }
+});
+test('never stopping wakes the dark, and nobody is ever stuck in it', () => {
+  const rush = cave('rush'); assert.ok(rush.r.woke >= 2 && rush.r.done && rush.r.t < 200); const still = cave('still'); assert.ok(still.r.done && still.r.woke > 0, 'standing still is not enough'); assert.ok(hush.quiet(rush.r.count, rush.r.woke) < 3); assert.deepEqual([hush.quiet(23, 0), hush.quiet(23, 3), hush.quiet(4, 0)], [3, 2, 1]);
+});
+test('nothing in the cave can hold her, however she walks into it', () => {
+  for (const o of hush.COVER) for (const off of [-.5, -.05, 0, .05, .5]) for (const x of [-1, 0, 1]) { const r = hush.newRun(); Object.assign(r, { c: o.c - 1.6, u: o.u + off, part: hush.STARTS.findLastIndex(s => o.c >= s), left: 99 }); for (let t = 0; t < 4; t += 1 / 60) { hush.step(r, 1 / 60, { x, y: 1, low: false }); r.left = 99; r.seen = 0; } assert.ok(r.c > o.c + .8, `boulder ${o.c}, ${off}, ${x}: ${r.c}`); }
+});
+test('every piece of gold can be reached, and each part starts somewhere safe', () => {
+  for (const o of hush.GOLD) { assert.ok(Math.abs(o.u) < hush.room(o.c)); for (const k of hush.COVER) assert.ok(Math.hypot(o.c - k.c, o.u - k.u) > k.r + .2); }
+  for (const c of hush.STARTS) for (const k of hush.COVER) assert.ok(Math.hypot(c - k.c, k.u) > 1.2);
 });
 
 test('steam clears where he has been and nowhere else', () => {

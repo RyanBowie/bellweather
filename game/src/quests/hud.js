@@ -31,7 +31,6 @@ export function gameHud(g, { name, total = 0, goals = null, keys = [], marks = n
       had = k; num.textContent = k; const f = total ? clamp(k / total) : clamp(k); level.setAttribute('y', 92 - 72 * f); lamp.style.setProperty('--k', f.toFixed(3)); pop(lamp, [{ transform: 'scale(1)' }, { transform: 'scale(1.16) rotate(-4deg)' }, { transform: 'scale(1)' }]); pop(num, [{ transform: 'translateY(0)' }, { transform: 'translateY(-.16em) scale(1.14)' }, { transform: 'none' }]);
       const won = goals ? (k > 0 ? 1 : 0) + goals.filter(q => k >= q).length : 0; if (won > shown) for (let i = shown; i < won; i++) { stars[i].classList.add('on'); if (i) { pop(stars[i], [{ transform: 'scale(3.4) rotate(50deg)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 620 }); g.sound.tone(784 * (i > 1 ? 1.5 : 1), { d: 1.4, g: .022, wet: 1.5 }); } } shown = Math.max(shown, won);
     },
-    gaze(share, now) { level.setAttribute('y', 92 - 72 * clamp(share)); lamp.style.setProperty('--k', now.toFixed(2)); num.textContent = Math.round(share * 100) + '%'; stars.forEach((s, i) => s.classList.toggle('on', !i || share >= goals[i - 1])); },
     // One light, off the water and into the lantern.
     fly(p, big) {
       if (calm()) return; const a = at(p), b = lamp.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height * .5, el = document.createElement('i'); el.className = 'g-fly' + (big ? ' big' : ''); el.innerHTML = STAR; root.append(el);
