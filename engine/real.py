@@ -65,16 +65,16 @@ vec3 skylight(vec3 N){
     return mix(d,mix(vec3(.290,.315,.360),vec3(.420,.455,.510),u),smoothstep(.01,.12,white)*(1.-.5*dawn));
   }
   vec3 lo=vec3(.019,.0165,.015),hi=mix(vec3(.052,.060,.076),vec3(.074,.098,.148),blueHour);
-  if(mist>0.){lo=vec3(.030,.036,.038);hi=vec3(.080,.098,.110);}
-  if(wild>0.){lo=vec3(.022,.026,.026);hi=vec3(.082,.101,.124);}
+  if(mist>0.){lo=vec3(.042,.050,.053);hi=vec3(.112,.136,.152);}
+  if(wild>0.){lo=vec3(.034,.040,.040);hi=vec3(.126,.153,.182);}
   if(warm>0.){lo=vec3(.022,.021,.023);hi=vec3(.042,.050,.070);}
   return mix(lo,hi,u);
 }
 vec3 sunlight(){
   if(festival<.5)return mix(vec3(2.05,1.90,1.64),vec3(2.20,1.28,.66),dawn)*(1.-.90*smoothstep(.02,.13,white))*mix(.16,1.,risen);
-  if(wild>0.)return vec3(.50,.585,.70);
+  if(wild>0.)return vec3(.74,.86,1.01);
   if(warm>0.)return vec3(.165,.200,.262);
-  if(mist>0.)return vec3(.200,.235,.270);
+  if(mist>0.)return vec3(.280,.328,.375);
   return mix(vec3(.030,.036,.050),vec3(.046,.062,.100),blueHour);
 }
 // Snow: bright where the light falls on it, blue where only the sky reaches, and light soaks a little way round each edge.
