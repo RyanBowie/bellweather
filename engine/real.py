@@ -52,7 +52,7 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.y
 vec3 bulbs(vec4 f){return (f.r*vec3(1.,.47,.19)+f.g*vec3(1.,.62,.32)+f.b*vec3(.44,.74,.92)*.55)*7.4;}
 // Rain in the air: it greys what is far off and takes a little of the light.
 vec3 air(vec3 c,vec3 p){
-  if(rain<=0.)return through(c*mix(1.,1.22,festival),p);
+  if(rain<=0.)return through(c*mix(1.,1.22,festival)*(1.+2.6*gloom.w),p); // in the cave, enough to make out the walls
   float d=distance(p,cameraPosition),x=1.-exp(-.017*max(0.,d-5.));
   vec3 a=mix(vec3(.0115,.0135,.0175),vec3(.018,.025,.040),blueHour);
   return mix(c*1.22,a,x*(1.-.6*smoothstep(.25,1.5,max(c.r,c.g))));
@@ -137,13 +137,20 @@ vec3 glassy(){
   float f=beer(eye,normalize(n)*sign(dot(eye,n)));c+=f*(bulbs(radiance(p+reflect(-eye,n)*1.4))*.5+vec3(.010,.013,.019));
   return air(c,p);
 }
+// The long street for the market's race runs off the end of the map's stored lamplight. Its stalls are lit by rule instead:
+// one bare bulb under each awning, either side, all the way along.
+vec3 stalls(vec3 w,vec3 N){
+  if(soak<=0.||w.z<38.)return vec3(0.);vec3 c=vec3(0.);float z0=floor(w.z/3.6);
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec3 v=vec3(j==0?-3.35:3.35,2.05,(z0+float(i)+step(.5,fract(w.z/3.6))-.5+.5)*3.6)-w;float d2=dot(v,v);c+=vec3(1.,.60,.30)*(.22+.78*max(0.,dot(N,v)*inversesqrt(d2+1e-4)))/(d2+.55)*exp(-d2*.075);}
+  return c*1.55*smoothstep(38.,42.,w.z);
+}
 #if !defined(SOLID) && !defined(BRUSH)
 // What the wet ground sees. Lamps are far brighter than anything they light, which is why they streak.
 vec3 mirrored(float id){
   if((id==-1.&&mist<=0.)||id==-2.||(id>=12.&&id<16.))discard;
   vec3 ink=albedo;if(id>=16.){vec4 art=printed(id);if(art.a<.43)discard;ink=tag.y<0.?art.rgb:ink*art.rgb;}
   ink*=ink;float l=dot(ink,vec3(.3,.5,.2));if(id>0.&&id<9.)ink=mix(vec3(l),ink,.45)*.42;
-  vec3 light=vec3(.010,.013,.018)+bulbs(radiance(p))*.55;if(mist>0.||festival<.5)light+=skylight(normalize(n))*.55+sunlight()*max(0.,dot(normalize(n),sun))*.60;
+  vec3 light=vec3(.010,.013,.018)+bulbs(radiance(p))*.55+stalls(p,normalize(n))*.55;if(mist>0.||festival<.5)light+=skylight(normalize(n))*.55+sunlight()*max(0.,dot(normalize(n),sun))*.60;
   float e=max(0.,tag.y);vec3 c=ink*light;
   if(id==-7.)c=vec3(1.,.58,.27)*1.7*smoothstep(.08,.5,tag.y);else if(e>0.)c=mix(c,mix(ink,vec3(1.,.60,.28),.55)*e*(1.+e*3.2)*2.2,min(1.,e*2.4));
   return air(c,p);
@@ -209,7 +216,7 @@ void main(){
     // Read from three sides, so that nothing is drawn out into streaks.
     vec3 tw=flatN*flatN;tw*=tw;tw/=tw.x+tw.y+tw.z;
     #define ROUND(k) (noiseMap(p.zy*(k))*tw.x+noiseMap(p.xz*(k))*tw.y+noiseMap(p.xy*(k))*tw.z)
-    vec3 g1=ROUND(1.15),g2=ROUND(3.7),g3=ROUND(10.3);N=normalize(N+(vec3(g1.r,g2.g,g1.g)+vec3(g3.r,g3.g,g3.b)*.6*near-.8)*.62*(1.-smoothstep(14.,40.,dist)));
+    vec3 g1=ROUND(1.15),g2=ROUND(3.7),g3=near>0.?ROUND(10.3):vec3(.5);N=normalize(N+(vec3(g1.r,g2.g,g1.g)+vec3(g3.r,g3.g,g3.b)*.6*near-.8)*.62*(1.-smoothstep(14.,40.,dist)));
     al*=(.42+1.05*g1.b)*(.72+.56*g2.r);al=mix(al,vec3(dot(al,vec3(.33)))*vec3(1.30,1.34,1.16),.75*smoothstep(.60,.74,g2.b*.6+g1.r*.4));
     float moss=(wild>0.?1.:warm>0.?.55:mist>0.?.8:0.)*smoothstep(.50,.66,.46*g1.r+.34*g2.g+.20*broad.r+.13*flatN.y)*smoothstep(-.35,.55,flatN.y);
     al=mix(al,mix(vec3(.020,.034,.009),vec3(.050,.070,.016),g3.g),moss*.92);rough=mix(rough,.97,moss);al*=mix(1.75,1.,festival);
@@ -258,6 +265,9 @@ void main(){
   lamp*=mix(.9,.14+1.5*max(0.,dot(N,toLamp)*.85+.15),aimed*(id==10.||id>=16.?.35:1.));
   #else
   lamp*=mix(1.,.55+.75*max(0.,dot(N,toLamp)),aimed*.7);
+  #endif
+  #if !defined(LANE) && !defined(JOINERY)
+  lamp+=stalls(p,N);
   #endif
   lamp/=1.+.16*dot(lamp,vec3(.3,.5,.2));
   float vis=visibility(p,flatN,1.-smoothstep(6.,12.,dist));
@@ -417,7 +427,7 @@ def patches(patch, get):
   #ifdef REAL
   {vec3 k=((fromView*vec4(P,1.)).xyz-catAt-vec3(0.,.36,0.))/vec3(.72,.60,.72);shade=mix(1.-(1.-shade)*.45,shade,smoothstep(.85,1.1,length(k)));}
   #endif''')
-    patch('int taps=anime>0.?36:20;', '#ifdef REAL\n  int taps=44;\n  #else\n  int taps=anime>0.?36:20;\n  #endif\n')
+    patch('int taps=anime>0.?36:20;', '#ifdef REAL\n  int taps=40;\n  #else\n  int taps=anime>0.?36:20;\n  #endif\n')
     patch('  vec2 q=(v-sunUV)*vec2(inv.y/inv.x,1.);', GRADE_IN + '  vec2 q=(v-sunUV)*vec2(inv.y/inv.x,1.);')
     patch('  // Preserve texture below the old black point without lifting the midtones.', '  #endif\n  // Preserve texture below the old black point without lifting the midtones.')
     patch('if(anime>0.){mapped=pow(max(mapped,vec3(0.)),vec3(.86));mapped=max(vec3(0.),mix(vec3(dot(mapped,vec3(.25,.657,.093))),mapped,1.22));}', """
@@ -458,13 +468,15 @@ def patches(patch, get):
     patch('light=fade*(vec3(.49,.68,.94)+vec3(3.,1.7,.6)*(lamps.r+lamps.g));', 'light=fade*(vec3(.49,.68,.94)+vec3(3.,1.7,.6)*(lamps.r+lamps.g));\n        #ifdef REAL\n        light=fade*(vec3(.020,.023,.028)+vec3(1.,.72,.44)*min(.16,(lamps.r+lamps.g)*.5));\n        #endif')
     # A lamp's glow in the air is faint now that the lamp itself lights things.
     patch('uniforms:i.u,transparent:!0,depthWrite:!1,vertexShader:`\n      uniform float height,clock;\n      attribute vec3 dye,params;', f'uniforms:i.u,defines:{real}?{{REAL:1}}:{{}},transparent:!0,depthWrite:!1,vertexShader:`\n      uniform float height,clock;\n      attribute vec3 dye,params;')
-    patch('c*=3.42; a*=exp(-4.936*d);', 'c*=3.42; a*=exp(-4.936*d);\n          #ifdef REAL\n          a*=.34*(1.-min(1.,d))*(1.-min(1.,d));\n          #endif')
+    patch('c*=3.42; a*=exp(-4.936*d);', 'c*=3.42; a*=exp(-4.936*d);\n          #ifdef REAL\n          a*=.42*exp(-5.*d)*(1.-min(1.,d));\n          #endif')
     patch('  gl_FragColor=vec4(misted(c,p),1.);\n}`;function i8', '  #ifdef REAL\n  if(festival>.5){float y=dot(paint*paint,vec3(.3,.5,.2)),far=smoothstep(20.,90.,d);c=mix(vec3(y)*vec3(.9,1.,1.12),paint*paint,.35)*mix(vec3(.020,.023,.029),vec3(.030,.042,.068),blueHour)*(.6+.8*nl);if(tag.y>0.)c=vec3(1.,.60,.28)*(.25+y)*tag.y*.42;c=mix(c,mix(vec3(.010,.012,.016),vec3(.015,.021,.034),blueHour),far*.8*(tag.y>0.?.3:1.));gl_FragColor=vec4(mist>0.?through(c,p):c,1.);return;}\n  #endif\n  gl_FragColor=vec4(misted(c,p),1.);\n}`;function i8')
     # The define goes on before anything is compiled. Cats are made later and never see it.
     patch('const hero = new Bo(world.space, (...z) => event(...z)); hero.reset(Zh);', '''if (this.real) { const done = new Set(), on = m => { if (!m || done.has(m) || !/#ifdef REAL/.test((m.fragmentShader || '') + (m.vertexShader || ''))) return; done.add(m); m.defines = { ...m.defines, REAL: 1 }; m.needsUpdate = true; }; view.scene.traverse(o => [].concat(o.material || []).forEach(on)); view.passes.forEach(on); }
     const hero = new Bo(world.space, (...z) => event(...z)); hero.reset(Zh);''')
     # Some maps keep their street at a height of their own. Without this the mirror lies where the old town had steps.
     patch('F=_i>18?_i>40&&_i<42.5&&Qn>-5.5&&Qn<1?Math.min($i,2.44):0:Qn>24?2.88:Qn>18?1.44:Qn<-22?5.28:Qn<-15&&_i>-4?2.72:Math.abs(_i)<2.1&&Math.abs(Qn)<5.1?Math.min(1.26,$i):0;', 'F=window.Bellweather.flat??(_i>18?_i>40&&_i<42.5&&Qn>-5.5&&Qn<1?Math.min($i,2.44):0:Qn>24?2.88:Qn>18?1.44:Qn<-22?5.28:Qn<-15&&_i>-4?2.72:Math.abs(_i)<2.1&&Math.abs(Qn)<5.1?Math.min(1.26,$i):0);')
+    # Leaves and petals on the wind are lit by the evening, not from inside.
+    patch('c*=(1.219+.349*sin(angle))*(1.-festival*.521);', 'c*=(1.219+.349*sin(angle))*(1.-festival*.521);\n          #ifdef REAL\n          c*=mix(.85,.20,festival);\n          #endif')
     patch('recast(){lt(rt)},weather:"dusk"', 'passes:[Ct,Et,Jt,Yt,Lt,V,U,W,k,K,st],recast(){lt(rt)},weather:"dusk"')
 
 def get_mip(code):

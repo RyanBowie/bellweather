@@ -105,10 +105,10 @@ function crowns_(lobes, { rnd, rr, balls, oaks, cherry, bush, from }) {
 function strands(E, view, loose, more) {
   const W = [], I = []; loose.forEach(([x, y, z, a, size, up, kind], i) => {
     const t = mix(.65, 1.3, hash(i)), ao = mix(.45, 1, up);
-    if (kind === 5) { if (i % 2 && TOUCH < 1) return; W.push({ p: [x, y, z], d: [.07 * Math.sin(a), -1, .07 * Math.cos(a)], r: a, k: size * 1.15, c: [.075, .118, .036].map(v => v * t), ao }); }
+    if (kind === 5) { if (i % 2 && TOUCH < 1) return; W.push({ p: [x, y, z], d: [.07 * Math.sin(a), -1, .07 * Math.cos(a)], r: a, k: size * 1.15, c: [.050, .082, .026].map(v => v * t), ao }); }
     else I.push({ p: [x + Math.cos(a) * .012, y, z + Math.sin(a) * .012], d: [Math.cos(a) * .36 + (hash(i + .3) - .5) * .5, -1, Math.sin(a) * .36 + (hash(i + .6) - .5) * .5], r: (hash(i + .9) - .5) * .9, k: size * .82, c: [.046, .088, .030].map(v => v * t), ao });
   });
-  return [...grow(E, view, 'willow', W, { sway: .9, thin: .9, gloss: .10, ...more }), ...grow(E, view, 'ivy', I, { sway: .15, thin: .3, gloss: .20, ...more })];
+  return [...grow(E, view, 'willow', W, { sway: .9, thin: .45, gloss: .06, ...more }), ...grow(E, view, 'ivy', I, { sway: .15, thin: .3, gloss: .20, ...more })];
 }
 // The same lists on their own, for maps that plant nothing with the building kit.
 export function crowns(E, view, lobes, loose = [], more = {}) { return greenery({ ...E, planted: [] }, view, null, { extra: lobes, loose, ...more }); }

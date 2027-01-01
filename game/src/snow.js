@@ -28,7 +28,7 @@ export function makeSnow(E, view, { height, place, end, z0, z1, wide = 34 }) {
     float dent(vec2 l){vec2 t=vec2(l.x/${US.toFixed(2)}+.5,(l.y+3.)/${(SS + 3).toFixed(2)});return t.x<0.||t.x>1.||t.y<0.||t.y>1.?0.:texture(trail,vec3(t,0.)).r;}
     #ifdef REAL
     // Wind-packed snow: long low drifts, finer ripples across them, and a grain you only see at your feet.
-    float pack(vec2 v){return fbm(v*vec2(.50,1.7))+.30*fbm(v*vec2(1.6,5.1)+4.);}
+    float pack(vec2 v){vec2 a=v*vec2(.50,1.7);return vn(a)*.52+vn(a*2.03+7.1)*.29+vn(a*4.1+3.7)*.15+.17*vn(v*vec2(1.6,5.1)+4.);}
     void main(){vec3 n=normalize(N);float d=length(P-cameraPosition),near=smoothstep(22.,4.,d),mid=smoothstep(48.,6.,d),steep=smoothstep(.80,.60,n.y);vec2 q=P.xz;
       float e=.016,h=dent(L),gx=dent(L+vec2(e,0.))-dent(L-vec2(e,0.)),gy=dent(L+vec2(0.,e*2.))-dent(L-vec2(0.,e*2.));vec2 g=vec2(gx,-gy*.5)*2.2*near;
       vec2 z=vec2(q.x*.85+q.y*.30,q.y-q.x*.34);float e2=.08,c0=pack(z),cx=pack(z+vec2(.85,-.34)*e2)-c0,cz=pack(z+vec2(.30,1.)*e2)-c0,amt=(.30+.95*smoothstep(.36,.66,fbm(q*.19)))*(1.-steep);

@@ -45,11 +45,11 @@ export function makeIce(E, view, parts) {
   const m = mesh(E, view, g, {}, 'attribute vec3 lie;varying vec3 P,N,L;void main(){P=position;N=normal;L=lie;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}', `varying vec3 P,N,L;${LIT}
     #ifdef REAL
     // Frozen water is milky, not blue glass: white where it is full of air, grey-green where it is thick, wet highlights only here and there.
-    void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N);if(dot(n,V)<0.)n=-n;vec2 w=vec2(L.x*19.+vn(P.xy*2.7)*1.8,P.y*1.2);float run=vn(w*vec2(1.,.8)),lump=vn(vec2(P.x*3.1+P.z*2.,P.y*4.3)),fine_=vn(vec2(w.x*3.7,P.y*6.1));
-      n=normalize(n+vec3(run-.5,(lump-.5)*.9,vn(w*vec2(1.3,2.1)+9.)-.5)*.95+vec3(fine_-.5,0.,0.)*.3);float vis=visibility(P,normalize(N)),air_=smoothstep(.34,.72,run*.45+lump*.35+fine_*.20);
-      vec3 al=mix(mix(vec3(.30,.39,.42),vec3(.13,.19,.20),L.z*(.5+.6*vn(P.xy*1.3))),vec3(.72,.77,.80),air_);al=mix(al,vec3(.30,.25,.19),.35*L.z*smoothstep(.60,.78,vn(vec2(P.x*.9+P.z,P.y*.25))));
-      vec3 c=al*(skylight(n)*1.05+sunlight()*(max(0.,dot(n,sun)*.7+.3)*vis+.10)+bulbs(radiance(P+n*.1))*.5);float f=pow(1.-max(0.,dot(n,V)),4.);c=mix(c,skylight(reflect(-V,n))*1.3,f*.45);
-      c+=sunlight()*vis*pow(max(0.,dot(normalize(V+sun),n)),180.)*.9*(1.-air_);c=mix(c,snowy(P,vec3(0.,1.,0.),vis,1.,0.),smoothstep(.55,.85,normalize(N).y)*.9);gl_FragColor=vec4(air(c,P),1.);}
+    void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N);if(dot(n,V)<0.)n=-n;vec2 w=vec2((P.x+P.z)*7.+vn(P.zy*2.7)*1.6,P.y*.9);float run=vn(w),lump=vn(vec2((P.x+P.z)*3.1,P.y*4.3)),fine_=vn(vec2(w.x*3.1,P.y*3.1)),grit=vn(vec2((P.x+P.z)*41.,P.y*27.));
+      vec3 j=vec3(run-.5,(lump-.5)*.8,vn(w*vec2(1.7,1.)+9.)-.5)*1.5+vec3(fine_-.5,grit*.5-.25,vn(vec2(w.x*3.1+5.,P.y*3.1))-.5)*.95+(grit-.5)*.35;n=normalize(n*.8+j);float vis=visibility(P,normalize(N)),air_=smoothstep(.30,.66,run*.40+lump*.26+fine_*.20+grit*.14);
+      vec3 al=mix(mix(vec3(.30,.39,.42),vec3(.13,.19,.20),L.z*(.5+.6*vn(P.xy*1.3))),vec3(.72,.77,.80),air_);al*=.72+.50*fine_;
+      vec3 c=al*(skylight(n)*1.05+sunlight()*(max(0.,dot(n,sun)*.7+.3)*vis+.10)+bulbs(radiance(P+n*.1))*.5);float f=pow(1.-max(0.,dot(n,V)),4.);c=mix(c,skylight(reflect(-V,n))*1.2,f*.20);
+      c+=sunlight()*vis*pow(max(0.,dot(normalize(V+sun),n)),140.)*.35*(1.-air_);c=mix(c,snowy(P,vec3(0.,1.,0.),vis,1.,0.),smoothstep(.55,.85,normalize(N).y)*.9);gl_FragColor=vec4(air(c,P),1.);}
     #else
     void main(){vec3 V=normalize(cameraPosition-P),n=normalize(N);if(dot(n,V)<0.)n=-n;vec2 w=vec2(L.x*22.+vn(P.xy*3.)*1.6,P.y*1.1);n=normalize(n+vec3(vn(w*vec2(1.,3.))-.5,0.,vn(w*vec2(1.,3.)+9.)-.5)*.55);
     float f=pow(1.-max(0.,dot(n,V)),1.7),thread=smoothstep(.62,.70,vn(vec2(w.x*1.5,P.y*.9))),bub=smoothstep(.80,.86,vn(P.xy*vec2(21.,13.)+P.z*7.));vec3 c=mix(vec3(.17,.46,.78),vec3(.055,.22,.52),L.z*(.6+.6*vn(P.xy*2.)));c=mix(c,vec3(.52,.82,.98),.55*thread);c=mix(c,vec3(.80,.94,1.03),f*.85);float s=max(0.,dot(reflect(-V,n),sun));c+=vec3(1.,.98,.92)*(smoothstep(.90,.95,s)*.55+smoothstep(.985,.993,s)*.8)*visibility(P,n);c+=.14*bub;c*=mix(.72,1.05,visibility(P,n));c=mix(c,snowlit(P,vec3(0.,1.,0.),0.),smoothstep(.55,.85,normalize(N).y)*.9);c*=mix(vec3(1.),vec3(1.10,.88,.98),dawn);gl_FragColor=vec4(haze(c,P),1.);}
