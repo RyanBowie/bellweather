@@ -25,7 +25,7 @@ vec3 bulbs(vec4 f){return (f.r*vec3(1.,.47,.19)+f.g*vec3(1.,.62,.32)+f.b*vec3(.4
 vec3 air(vec3 c,vec3 p){
   float d=distance(p,cameraPosition),x=1.-exp(-.017*max(0.,d-5.));
   vec3 a=mix(vec3(.0115,.0135,.0175),vec3(.018,.025,.040),blueHour);
-  return mix(c,a,x*(1.-.6*smoothstep(.25,1.5,max(c.r,c.g))));
+  return mix(c*1.22,a,x*(1.-.6*smoothstep(.25,1.5,max(c.r,c.g))));
 }
 /*<LIGHT*/
 #endif
@@ -119,7 +119,7 @@ void main(){
   if(wood){
     // Old cedar: soot-brown, silvered where the weather reaches it, black at the foot.
     float paint=smoothstep(.55,.85,(al.r-al.b)/(al.r+.01))*step(.11,al.r);
-    al=mix(mix(vec3(grey)*vec3(1.16,.92,.70),al,.34),al*vec3(.62,.50,.55),paint*.75)*.58;
+    al=mix(mix(vec3(grey)*vec3(1.12,.94,.76),al,.20),al*vec3(.62,.50,.55),paint*.62)*.60;
     al=mix(al,vec3(dot(al,vec3(.33)))*vec3(1.05,1.03,1.)*1.25,.55*side*smoothstep(.42,.72,drip.r*.6+broad.g*.4));
     al*=.30+1.15*tone*tone*1.9;
   }else if(stone)al=mix(vec3(grey)*vec3(1.02,1.,.96),al,.25)*.62*(.25+1.6*tone*tone);
@@ -141,7 +141,9 @@ void main(){
     al*=1.-.80*joint;al=mix(al,al*vec3(.62,.86,.44),joint*.6);
     lean=(q.yz*.115+(vec2(h21(vec2(q.w,1.3)),h21(vec2(q.w,7.9)))-.5)*.042)*seen+rg*.030*near+(mid.rg-.5)*.016;
     // Water lies in the joints first, and in the few stones that have sunk.
-    float sunk=smoothstep(.60,.80,.55*broad.g+.25*broad.r+.20*q.w+.05*mid.b);lean*=1.-.86*sunk;
+    float sunk=smoothstep(.60,.80,.55*broad.g+.25*broad.r+.20*q.w+.05*mid.b);
+    // A chapter can ask for one still pool. Its edge follows the stones and has no line round it.
+    sunk=max(sunk,smoothstep(pond.w,pond.z,length(p.xz-pond.xy)+.30*(broad.r-.5)+.16*(q.w-.5)+.10*(tone-.6)));lean*=1.-.90*sunk;al*=1.-.35*sunk;
     film=mix(mix(.030,.052,worn),.010,sunk)+.030*(1.-seen);wet=(1.-.70*joint)*mix(.80,1.,sunk);
     N=normalize(vec3(lean.x,1.,lean.y));
   }else if(up>0.&&(stone||id==3.||id==2.)){lean=(N-flatN*dot(N,flatN)).xz*.10+(mid.rg-.5)*.02;film=.075;wet=up*(stone?.62:.42);}
@@ -149,7 +151,7 @@ void main(){
   // ---- light
   #ifdef LANE
   vec4 bake=lit.x>.00005?texture(laneLight,vec3(lit.x,fract(lit.y*2.),floor(lit.y*2.))):shone;float ao=.06+.94*bake.a;open=bake.a;
-  vec3 lamp=bake.rgb*bake.rgb*laneScale*7.4;{float y=dot(lamp,vec3(.3,.5,.2));lamp=mix(vec3(y)*vec3(1.22,.97,.78),lamp,lamp.b>lamp.r?.45:.62);lamp*=mix(.40,1.25,smoothstep(.02,.5,y));}
+  vec3 lamp=bake.rgb*bake.rgb*laneScale*7.4;{float y=dot(lamp,vec3(.3,.5,.2));lamp=mix(vec3(y)*vec3(1.20,.98,.76),lamp,lamp.b>lamp.r?.45:.48);lamp*=mix(.40,1.25,smoothstep(.02,.5,y));}
   lamp*=.45+.55*clamp(dot(N,flatN),0.,1.);
   #else
   vec4 room=radiance(p+N*.163);float ao=1.-.72*room.a;vec3 lamp=bulbs(room);
@@ -182,7 +184,7 @@ void main(){
     float e=tag.y*(1.+.015*sin(3.18*clock+2.*p.x));vec3 dye=base*base,w=vec3(1.,.60,.28);float cool=step(dye.r*1.05,dye.b);
     bool paper=id==10.||id>=16.;float face=clamp(dot(eye,N),0.,1.),glow=1.;
     // Paper over a bulb: hottest at the belly, thin dark ribs, and the edge turning away into its own colour.
-    if(paper&&tag.y>.9){float rib=sin(141.*p.y),k=1.-smoothstep(.5,2.2,fwidth(141.*p.y));glow=(.34+.86*pow(max(0.,sin(3.1416*clamp(st.y,0.,1.))),1.3))*mix(.42,1.12,face)*(1.+.13*rib*k);dye=mix(dye,w*(.35+.9*dot(dye,vec3(.3,.5,.2))),.46);}
+    if(paper&&tag.y>.9){float rib=sin(141.*p.y),k=1.-smoothstep(.5,2.2,fwidth(141.*p.y));glow=(.34+.86*pow(max(0.,sin(3.1416*clamp(st.y,0.,1.))),1.3))*mix(.42,1.12,face)*(1.+.13*rib*k);dye=mix(dye*vec3(1.,1.12,.95),w*(.35+.9*dot(dye,vec3(.3,.5,.2))),.24);}
     vec3 lit_=mix(dye,mix(vec3(dot(dye,vec3(.3,.5,.2))),dye,.6)*.62,cool)*e*1.25*glow;c=mix(c,lit_,min(1.,e*2.4));
   }
   c*=contact(p,vis);float r=distance(ringAt,p);c+=bellPulse.rgb*exp(-18.*abs(r-bellPulse.a))*.84;
@@ -258,6 +260,11 @@ def patches(patch, get):
     # A reflection past the edge of the picture is dark, not sky blue.
     patch('  return mix(mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival)', '  #ifdef REAL\n  return mix(vec3(.010,.012,.016),texture(mirror,clamp(coord+noise,.001,.999)).rgb,k);\n  #endif\n  return mix(mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival)')
     # ---- the picture
+    # Corners darken as they should, but her fur keeps the gentler shading it was drawn under.
+    patch('  float shade=ao(v,P,grain);', '''  float shade=ao(v,P,grain);
+  #ifdef REAL
+  {vec3 k=((fromView*vec4(P,1.)).xyz-catAt-vec3(0.,.36,0.))/vec3(.72,.60,.72);shade=mix(1.-(1.-shade)*.45,shade,smoothstep(.85,1.1,length(k)));}
+  #endif''')
     patch('int taps=anime>0.?36:20;', '#ifdef REAL\n  int taps=44;\n  #else\n  int taps=anime>0.?36:20;\n  #endif\n')
     patch('  vec2 q=(v-sunUV)*vec2(inv.y/inv.x,1.);', GRADE_IN + '  vec2 q=(v-sunUV)*vec2(inv.y/inv.x,1.);')
     patch('  // Preserve texture below the old black point without lifting the midtones.', '  #endif\n  // Preserve texture below the old black point without lifting the midtones.')

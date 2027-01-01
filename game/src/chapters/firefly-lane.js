@@ -1,5 +1,5 @@
 import { regrow, seams, makeGrass } from '../foliage.js';
-import { greenery } from '../greenery.js';
+import { greenery, drift } from '../greenery.js';
 import { buildGate, openGate } from '../quests/gate.js';
 import { pounce } from '../quests/pounce.js';
 import { lostScales } from '../quests/scales.js';
@@ -15,7 +15,7 @@ export const lane = {
   title: 'Firefly Lane', first: 0, end: END, place, song: 'home', real: true, spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
   roam: { width: s => [-2.1, 2.1], solid: [], stray: 2.4, surface: () => 'stone', litter: [0xb8502c, 0xd0762e, 0x8a3a24], leaves: (s, u) => Math.abs(u) > 1, sights: [] },
   build(E, view, kit, fx) {
-    this.fx = fx; this.view = view; this.real_ = E.real; const wood = 0x7d3126, dark = 0x4a2a24, gold = 0xe0a94a, tile = 0x3f4a5c, T = E.kit.textures;
+    this.fx = fx; this.view = view; this.real_ = E.real; if (E.real) { const w = place(GATE + 2.15, .05); view.u.pond.value.set(w.x, w.z, .42, 1.15); } /* where Ember sees himself when he comes back down */ const wood = 0x7d3126, dark = 0x4a2a24, gold = 0xe0a94a, tile = 0x3f4a5c, T = E.kit.textures;
     // The lane is only this end of the old town: what nobody comes near is grown more coarsely.
     const S0 = [...Array(60)].map((_, i) => place(i / 59 * END)), away = p => Math.min(...S0.map(q => Math.hypot(q.x - p.x, q.z - p.z))); if (!E.real) regrow(E, view, { from: away }); const xs = S0.map(q => q.x), zs = S0.map(q => q.z); const box = [Math.min(...xs) - 4, Math.max(...xs) + 4, Math.min(...zs) - 4, Math.max(...zs) + 4], test = (x, z) => { const d = away({ x, z }); return d > .95 && d < 4.2; };
     if (E.real) this.grass = greenery(E, view, kit, { from: away, seams: seams(E.stage, box, { count: 1500, reach: .10, tall: .62, test }), fallen: this.windfall(E, away) });
@@ -139,6 +139,7 @@ export const lane = {
       T.amount.value = 1;
       g.shot = null; g.gazeAt = null; g.follow();
       const doors = g.first ? buildGate(g, GATE) : null;
+      if (doors && g.E.real) drift(g.E, this.view, doors.leaves);
       let lines;
       if (doors && g.preview === 'gate') {
         g.s = GATE - 3.18;

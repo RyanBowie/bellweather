@@ -53,7 +53,7 @@ void main(){
   vec3 al=TINT*(.72+.56*how.y)*(.78+.34*how.x);float face=dot(n,l);
   // Lit from the front it is its own colour. Lit from behind, a thin leaf glows a little.
   vec3 c=al*C*(.10+.95*max(0.,face))*ao+al*al.g*vec3(1.5,1.7,.5)*C*max(0.,-face)*THIN*ao;
-  c+=al*mix(vec3(.044,.052,.066),vec3(.060,.080,.120),blueHour)*(.35+.65*max(0.,n.y))*ao;
+  c+=al*mix(vec3(.062,.072,.088),vec3(.078,.102,.146),blueHour)*(.35+.65*max(0.,n.y))*ao;
   float wet=pow(max(0.,dot(n,normalize(eye+l))),26.);c+=C*wet*GLOSS*ao*(1.-smoothstep(3.,12.,d))*(.2+.8*pow(1.-max(0.,dot(eye,n)),2.));
   gl_FragColor=vec4(air(c,P),1.);}`;
 // list: { p: [x, y, z], d: [which way it grows], r: roll, k: size, c: [r, g, b] in light, ao }
@@ -81,7 +81,7 @@ function clearPots(E, view, pots) {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); for (let k = 0; k < pots.length; k++) { const q = pots[k], R = .315 * q.k; if (Math.abs(x - q.x) < R && Math.abs(z - q.z) < R && y > q.y - .012 && y < q.y + .415 * q.k && Math.hypot(x - q.x, z - q.z) < R) { inside[i] = k + 1; any = true; break; } } }
     if (!any) return; const I = ix.array; for (let i = 0; i < I.length; i += 3) { const k = inside[I[i]]; if (k && inside[I[i + 1]] === k && inside[I[i + 2]] === k) I[i + 1] = I[i + 2] = I[i]; } ix.needsUpdate = true; });
 }
-const GREENS = [[.052, .104, .028], [.040, .086, .032], [.070, .112, .026], [.046, .096, .042]];
+const GREENS = [[.088, .165, .046], [.070, .140, .052], [.112, .172, .042], [.078, .152, .066]];
 // Everything the building kit planted, grown again. from(p): how near anyone gets to it.
 export function greenery(E, view, kit, { from = () => 5, seams = [], fallen = [] } = {}) {
   let n = 1; const rnd = () => hash(n++), rr = (a, b) => mix(a, b, rnd()), twigs = [], maples = [], cherry = [], blades = [], ferns = [], balls = [], groups = [], pots = [];
@@ -118,4 +118,10 @@ export function greenery(E, view, kit, { from = () => 5, seams = [], fallen = []
   groups.push(...grow(E, view, 'fallen', fallen.map(([x, y, z]) => ({ p: [x, y + .006, z], d: [rr(-.10, .10), .05, 1].map((v, i) => i ? v : v), r: 0, k: rr(.035, .060), c: [[.085, .018, .009], [.070, .034, .010], [.040, .016, .010]][Math.floor(rnd() * 3)], ao: 1 })), { sway: 0, gloss: .30, low: true }));
   view.recast();
   return { counts: { twigs: twigs.length, maples: maples.length, cherry: cherry.length, pots: near.length, tufts: tufts.length }, update(eye, aim) { const fx = aim.x - eye.x, fz = aim.z - eye.z, l = Math.hypot(fx, fz) || 1; for (const g of groups) { const dx = g.x - eye.x, dz = g.z - eye.z, on = (dx * fx + dz * fz) / l > -g.r - 5 && Math.hypot(dx, dz) < 64 + g.r; if (g.m.visible !== on) g.m.visible = on; } } };
+}
+// A drift of fallen leaves, in place of a drawn heap. It comes and goes with the heap, which still belongs to its game.
+export function drift(E, view, heap) {
+  const L = [], { x, y, z } = heap.position; heap.traverse(o => { if (o.isMesh) o.layers.disableAll(); });
+  for (let i = 0; i < 420; i++) { const a = i * 2.39996, r = .50 * Math.pow((i + .5) / 420, .62) * (1 + .22 * Math.sin(a * 3)), h = .15 * Math.pow(Math.max(0, 1 - r / .50), .8), up = hash(i + 5); L.push({ p: [x + r * Math.cos(a), y + .008 + h * (.35 + .65 * up), z + r * Math.sin(a) * .85], d: [Math.cos(a + up) * .9, (hash(i) - .5) * .8, Math.sin(a + up) * .9], r: (hash(i + 2) - .5) * 1.7 + 1.5708, k: mix(.065, .105, hash(i + 3)), c: [[.24, .040, .018], [.30, .095, .022], [.12, .045, .020], [.34, .165, .035]][Math.floor(hash(i + 7) * 4)].map(v => v * mix(.6, 1.15, up)), ao: mix(.35, 1, up) }); }
+  for (const g of grow(E, view, 'fallen', L, { sway: 0, thin: .3, gloss: .25, chunk: 99 })) heap.add(g.m);
 }
