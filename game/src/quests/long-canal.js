@@ -1,6 +1,6 @@
 // The rest of the canal. The old map is a short stretch by the landing; this is where it goes: a drowned lantern town,
 // a quiet place under the blossom, an avenue of red gates and the lotus water. It is only there while you are sailing.
-import { GATES, HAZARDS, DUCKS, POST } from './course.js';
+import { GATES, HAZARDS, DUCKS, POST, QUIET } from './course.js';
 import { regrow, makeGrass } from '../foliage.js';
 import { stoneCat } from '../stone-cat.js';
 const PI = Math.PI, W = -1.19, FROM = -34, CELL = 24, TURN = -130, EAST = [34, 62], TIDE = 48;
@@ -23,7 +23,7 @@ export function stretch(E, view) {
   // The hills and the sheet of water are drawn where they stand, so they have to be told to come along.
   const hills = { value: 0 }, sea = { value: 0 }, move = (o, slide) => { const m = o.material.clone(); m.uniforms = { ...o.material.uniforms, slide }; m.vertexShader = 'uniform float slide;\n#define placed (position+vec3(0.,0.,slide))\n' + m.vertexShader.replace(/\bposition\b/g, 'placed'); o.material = m; o.frustumCulled = false; };
   view.scene.getObjectByName('Outer islands')?.traverse(o => { if (o.material?.vertexShader) move(o, hills); }); view.scene.traverse(o => { if (o.material?.fragmentShader?.includes('sea(normalize(')) move(o, sea); });
-  all(); return z => { hills.value = Math.min(0, z - 4); sea.value = z < -150 ? -120 : 0; };
+  all(); return z => { hills.value = Math.min(0, z - 4); sea.value = z < -270 ? -240 : z < -150 ? -120 : 0; };
 }
 
 export function longCanal(E, view, kit, see) {
@@ -37,7 +37,7 @@ export function longCanal(E, view, kit, see) {
   const wall = n => part(p => { for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { const w = 1.0, off = j % 2 ? .5 : 0; p.box(0, W + .12 + j * .30, -2.5 + i + off - .25, .5 + r(-.03, .03), .29, w - .02, K.shade(STONE, r(.72, 1.08)), T.stone); } p.box(.05, .02, 0, .72, .14, 6, 0x98a09c, T.stone); p.box(2.6, -.60, 0, 5, 1.1, 6, 0x6d6558, T.paving);
     for (let i = 0; i < 26; i++) p.ball(-.24, W + r(-.02, .14), r(-3, 3), .07, r(.05, .12), r(.08, .2), K.shade(0x4d6b4a, r(.8, 1.3)), T.moss, 8, 5); if (n === 1) for (let i = 0; i < 4; i++) p.box(-.45, -.15 - i * .27, -.6 - i * .28, .8, .27, .9, K.shade(STONE, 1.1), T.stone); if (n === 2) { p.at(-.30, -.35, .4, PI / 2).ring(0, 0, 0, .12, .02, 0x4a4440, T.metal, 18); p.path(10, u => [-.30 - .5 * u, -.42 - .6 * Math.sin(u * 1.5), .4 + .8 * u], .018, 0xc9ab78, 0, 5); } });
   const walls = [wall(0), wall(1), wall(2)];
-  for (let i = 0; i < 47; i++) { const z = -23 - i * 6; for (const s of [-1, 1]) put(walls[(i * 2 + (s > 0 ? 1 : 0)) % 3], s * 6.55, 0, z, s > 0 ? 0 : PI, 1, 10); }
+  for (let i = 0; i < 72; i++) { const z = -23 - i * 6; for (const s of [-1, 1]) put(walls[(i * 2 + (s > 0 ? 1 : 0)) % 3], s * 6.55, 0, z, s > 0 ? 0 : PI, 1, 10); }
 
   // ---- The town.
   const house = n => part(p => K.house(p, 4.6, 4.2, 60 + n * 5, false)), houses = [0, 1, 2, 3].map(house);
@@ -70,22 +70,25 @@ export function longCanal(E, view, kit, see) {
   for (const h of HAZARDS) { if (h.kind === 'barrels') h.mesh = put(barrels, h.x, W + .02, h.z, h.z, 1, 4); if (h.kind === 'lotus') { h.mesh = put(lotus, h.x, W, h.z, h.z, 1.25, 4); glow(h.x, W + .55, h.z, 1.5, 0xff9ac0); } }
 
   // ---- The quiet place: one enormous blossom tree either side, leaning together over the water.
-  const plant = kit.loose(); for (const [x, z, s] of [[-7.6, -110, 7.4], [7.8, -115.5, 7.8], [-7.9, -122, 7.0], [7.7, -128, 6.6]]) K.tree(plant, x, .05, z, s, K.blossom); for (const [x, z, s] of [[-9.5, -24, 5.6], [9.6, -28, 6], [-9.4, -139, 6.6], [9.8, -147, 6.2], [-9.9, -157, 6], [9.5, -166, 6.6], [-9.6, -176, 6.4], [9.8, -186, 6], [-9.6, -198, 6.6]]) K.tree(plant, x, .05, z, s, [0x5f8a6a, 0x4b7560, 0x7a9c74]); for (const [x, z, s] of [[-9, -209, 6.5], [9.4, -218, 7], [-9.6, -230, 6.6], [9.2, -241, 6.6], [-9, -252, 6.8], [9.3, -264, 7], [-9.2, -276, 7.2]]) K.tree(plant, x, .05, z, s, K.blossom);
-  for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, z = i < 6 ? -22 - i * 2 : -106 - (i - 6) * 3.7; K.bush(plant, s * r(7.0, 7.8), .02, z + r(-1, 1), r(.8, 1.15)); }
+  const plant = kit.loose(); for (const [x, z, s] of [[-7.6, -110, 7.4], [7.8, -115.5, 7.8], [-7.9, -122, 7.0], [7.7, -128, 6.6]]) K.tree(plant, x, .05, z, s, K.blossom); for (const [x, z, s] of [[-9.5, -24, 5.6], [9.6, -28, 6], [-9.4, -139 - QUIET, 6.6], [9.8, -147 - QUIET, 6.2], [-9.9, -157 - QUIET, 6], [9.5, -166 - QUIET, 6.6], [-9.6, -176 - QUIET, 6.4], [9.8, -186 - QUIET, 6], [-9.6, -198 - QUIET, 6.6]]) K.tree(plant, x, .05, z, s, [0x5f8a6a, 0x4b7560, 0x7a9c74]); for (const [x, z, s] of [[-9, -209 - QUIET, 6.5], [9.4, -218 - QUIET, 7], [-9.6, -230 - QUIET, 6.6], [9.2, -241 - QUIET, 6.6], [-9, -252 - QUIET, 6.8], [9.3, -264 - QUIET, 7], [-9.2, -276 - QUIET, 7.2]]) K.tree(plant, x, .05, z, s, K.blossom);
+  for (let i = 0; i < 85; i++) { const s = i % 2 ? 1 : -1, z = i < 6 ? -22 - i * 2 : -106 - (i - 6) * 3.7; K.bush(plant, s * r(7.0, 7.8), .02, z + r(-1, 1), r(.8, 1.15)); }
+  // All along the quiet water: blossom on one side and then the other, with a green tree between.
+  for (let i = 0; i < 16; i++) K.tree(plant, (i % 2 ? 1 : -1) * r(7.7, 9.4), .05, -137 - i * 9.2, r(6.2, 7.4), i % 3 === 1 ? [0x5f8a6a, 0x4b7560, 0x7a9c74] : K.blossom);
   const trunks = see(kit.add(plant)); trunks.visible = false;
 
   // ---- The avenue. Each gate has two lanterns and they are out until the boat goes through.
   const gate = part(p => { K.shrineGate(p); for (const x of [-POST, POST]) p.box(x, .42, 0, .62, .26, .62, STONE, T.stone); }); const cold = part(p => { for (const s of [-1, 1]) p.rod([s * 1.55, 2.95, 0], [s * 1.55, 2.58, 0], .008, DARK, 0), K.lantern(p, s * 1.55, 2.02, 0, .72, false, 0, D.fish); });
   const gates = GATES.map(g => { put(gate, g.x, -1.55, g.z, 0, 1, 5); put(cold, g.x, -1.15, g.z, 0, 1, 5); return { ...g, lit: 0 }; });
   // Stone cats, sitting along the edge to watch you go by.
-  const cats = [0, 1].map(i => part(p => stoneCat(E, p, { x: 0, y: 0, z: 0, yaw: 0, k: 1.5, i, r }))); for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1; put(cats[i % 2], s * 6.75, .08, -138 - i * 5.4, -s * PI / 2, 1, 4); }
+  const cats = [0, 1].map(i => part(p => stoneCat(E, p, { x: 0, y: 0, z: 0, yaw: 0, k: 1.5, i, r }))); for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1; put(cats[i % 2], s * 6.75, .08, -138 - QUIET - i * 5.4, -s * PI / 2, 1, 4); if (i < 8) put(cats[i % 2], -s * 6.75, .08, -143 - i * 16, s * PI / 2, 1, 4); }
+  for (const z of [-172, -220, -262]) { put(high, 0, 0, z, 0, 1, 5); for (const x of [-4.2, 0, 4.2]) glow(x, x ? .85 : 1.75, z + .62, .9); }
   const lampStone = part(p => { p.box(0, .02, 0, .8, .3, .7, 0x59666a, T.stone); p.post(0, .5, 0, .11, .9, STONE, T.stone, .13, 8); p.post(0, .98, 0, .24, .1, STONE, T.stone, .18, 6); for (let i = 0; i < 6; i++) { const a = i * PI / 3; p.box(Math.cos(a) * .17, 1.18, Math.sin(a) * .17, .05, .3, .05, STONE, T.stone); } p.ball(0, 1.17, 0, .09, .12, .09, 0xffc56a, 0, 10, 8, 2.6); p.lathe(0, 1.33, 0, [[0, .4], [.05, .39], [.16, .2], [.24, .08], [.3, .09], [.36, .05], [.42, .001]], STONE, T.stone, 6); });
-  for (let c = 4; c < 11; c++) for (const [x, y, z, , , k] of LAMPS[1]) { const at = FROM - 12 - c * CELL + z; if (at > TURN - 3 || at < -288) continue; if (k === 2) { put(lotus, x * 1.02, W, at, c + z, .9, 4); put(big, x + Math.sign(x) * .9, W, at - 1.2, z, 1, 4); glow(x, W + .4, at, 1.1, 0x62e0ff); } else { put(lampStone, Math.sign(x) * 4.5, W + .05, at, z, 1, 4); glow(Math.sign(x) * 4.5, W + 1.2, at, 1.1); } void y; }
-  for (let i = 0; i < 28; i++) { const s = i % 2 ? 1 : -1; put(big, s * r(3.6, 5.4), W, -206 - i * 2.9, r(0, 6), r(.7, 1.1), 4); if (i % 3 === 0) put(lotus, s * r(4.0, 5.5), W, -207 - i * 2.9, r(0, 6), r(.5, .8), 4); }
+  for (let c = 4; c < 17; c++) for (const [x, y, z, , , k] of LAMPS[1]) { const at = FROM - 12 - c * CELL + z; if (at > TURN - 3 || at < -288 - QUIET) continue; if (k === 2) { put(lotus, x * 1.02, W, at, c + z, .9, 4); put(big, x + Math.sign(x) * .9, W, at - 1.2, z, 1, 4); glow(x, W + .4, at, 1.1, 0x62e0ff); } else { put(lampStone, Math.sign(x) * 4.5, W + .05, at, z, 1, 4); glow(Math.sign(x) * 4.5, W + 1.2, at, 1.1); } void y; }
+  for (let i = 0; i < 28; i++) { const s = i % 2 ? 1 : -1; put(big, s * r(3.6, 5.4), W, -206 - QUIET - i * 2.9, r(0, 6), r(.7, 1.1), 4); if (i % 3 === 0) put(lotus, s * r(4.0, 5.5), W, -207 - QUIET - i * 2.9, r(0, 6), r(.5, .8), 4); }
 
   // Grass on the banks, and leaves for everything that was planted.
-  const mine = E.planted.splice(planted), blades = []; for (let i = 0; i < 17000; i++) { const s = i % 2 ? 1 : -1, z = i % 9 === 0 ? -20 - r(0, 16) : -106 - r(0, 186); blades.push([s * (6.95 + Math.pow(r(0, 1), 1.5) * 4.2), .03, z, r(.14, .34), r(0, 1) < .03 ? 1 + Math.floor(r(0, 3)) : 0]); }
-  const grass = makeGrass(E, view, blades), leaves = [[20, -60], [-60, -134], [-134, -204], [-204, -300]].map(([a, b]) => { const some = mine.filter(q => q.p.z <= a && q.p.z > b); if (!some.length) return null; const m = regrow({ ...E, planted: some }, view, { from: p => Math.abs(p.x) + 3, willow: q => q.kind === 0 && q.p.z < -135 }); return { a, b, m }; }).filter(Boolean);
+  const mine = E.planted.splice(planted), blades = []; for (let i = 0; i < 26000; i++) { const s = i % 2 ? 1 : -1, z = i % 9 === 0 ? -20 - r(0, 16) : -106 - r(0, 186 + QUIET); blades.push([s * (6.95 + Math.pow(r(0, 1), 1.5) * 4.2), .03, z, r(.14, .34), r(0, 1) < .03 ? 1 + Math.floor(r(0, 3)) : 0]); }
+  const grass = makeGrass(E, view, blades), leaves = [[20, -60], [-60, -134], [-134, -196], [-196, -258], [-258, -326], [-326, -394], [-394, -470]].map(([a, b]) => { const some = mine.filter(q => q.p.z <= a && q.p.z > b); if (!some.length) return null; const m = regrow({ ...E, planted: some }, view, { from: p => Math.abs(p.x) + 3, willow: q => q.kind === 0 && q.p.z < -135 }); return { a, b, m }; }).filter(Boolean);
 
   const C = { on: null, gates, lamps, petals: [] };
   C.show = on => { if (C.on === on) return; C.on = on; if (on) return; for (const o of all) o.m.visible = false; trunks.visible = false; for (const l of leaves) l.m.mesh.visible = l.m.core.visible = false; grass.update({ z: 999 }); };
@@ -96,7 +99,7 @@ export function longCanal(E, view, kit, see) {
     for (const l of lamps) if (l.z > far && l.z < back) { const f = l.k * (.86 + .14 * Math.sin(t * 6 + l.w)); fx.dot(l.x, l.y, l.z, .95 * f, l.c, .30, 0); fx.dot(l.x, l.y, l.z, .30 * f, 0xffe6b8, .5, 0); }
     for (const g of gates) if (g.lit) { const k = clamp((t - g.lit) * 3), pop = Math.max(0, 1 - (t - g.lit) * .8); for (const s of [-1, 1]) { fx.dot(g.x + s * 1.55, 1.05, g.z, (.5 + pop) * k, 0xffe0a0, .9, 0); fx.dot(g.x + s * 1.55, 1.05, g.z, (1.9 + 2 * pop) * k, 0xff9a38, .42, 0); } if (pop > 0) for (let i = 0; i < 22; i++) { const a = i / 22 * PI, R = 2.3 * (1 + .25 * (1 - pop)); fx.dot(g.x + Math.cos(a) * R, -.6 + Math.sin(a) * 3.0, g.z, .09, 0xffe2a0, pop, 0); } }
     // Blossom coming down, all through the quiet part.
-    const near_ = smooth(-z, 92, 106) * (1 - smooth(-z, 136, 146)); if (near_ > 0 && C.petals.length < 90 && Math.random() < dt * 34 * near_) C.petals.push({ x: eye.x + r(-5, 5), y: 2.6 + Math.random(), z: eye.z + 1 - Math.random() * 11, w: Math.random() * 9, s: .25 + Math.random() * .25 });
+    const near_ = smooth(-z, 92, 106) * (1 - smooth(-z, 136 + QUIET, 146 + QUIET)); if (near_ > 0 && C.petals.length < 90 && Math.random() < dt * 34 * near_) C.petals.push({ x: eye.x + r(-5, 5), y: 2.6 + Math.random(), z: eye.z + 1 - Math.random() * 11, w: Math.random() * 9, s: .25 + Math.random() * .25 });
     for (const q of C.petals) { q.y -= q.s * dt; q.x += .35 * Math.sin(t * 1.3 + q.w) * dt; q.z += .2 * Math.cos(t * .9 + q.w) * dt; fx.dot(q.x, q.y, q.z, .035, 0xffc4d8, .9, 0); } C.petals = C.petals.filter(q => q.y > W);
   };
   C.warm = on => { trunks.visible = on; for (const l of leaves) l.m.mesh.visible = l.m.core.visible = on; for (const o of all) { o.m.visible = on; o.m.traverse(c => { if (on) { c.was = c.frustumCulled; c.frustumCulled = false; } else if (c.was !== undefined) c.frustumCulled = c.was; }); } };

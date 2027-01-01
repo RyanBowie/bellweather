@@ -5,7 +5,7 @@ import { result } from './score.js';
 import { gameHud } from './hud.js';
 import { playShot } from './play.js';
 import { makeRaft } from './lilies.js';
-import { clamp, smooth, SET_OFF, LAMPS, REST, FINISH, LONG, CRUISE, QUICK, GENTLE, HAZARDS, GATES, DUCKS, LIGHTS, TOTAL, REACH, line, boat, middle, swing, helm, collide, clearHits, crossing } from './course.js';
+import { clamp, smooth, SET_OFF, LAMPS, REST, AGAIN, QUIET, FINISH, drifting, LONG, CRUISE, QUICK, GENTLE, HAZARDS, GATES, DUCKS, LIGHTS, TOTAL, REACH, line, boat, middle, swing, helm, collide, clearHits, crossing } from './course.js';
 export { crossing, LIGHTS };
 export const BOUGHS = DUCKS.filter(d => d.kind === 'willow').map(d => d.z);
 const SEAT = -1.75, FULL = 9, SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
@@ -33,7 +33,7 @@ export function twoCaptains(E, view, kit, see, water) {
   const spots = []; for (let i = 0; i < 16; i++) { const z = LAMPS[0] - 2.5 - i * .98; spots.push([1.75 * Math.sin(i * .92) + (i % 2 ? .35 : -.35), z]); }
   const raft = Q.raft = makeRaft(E, view, kit, see, { z: LAMPS[0], kind: 'lamps', water, seed: 1, spots });
   Q.show = on => { for (const b of boughs) b.visible = on; for (const o of raft.bits) o.g.visible = on; if (!on) for (const m of pool) m.visible = false; };
-  Q.start = () => { clearHits(); Object.assign(Q, { on: true, mode: 'sail', got: 0, bumps: 0, run: 0, ducked: 0, lit: 0, power: 0, ring: 0, b: boat(SET_OFF), all: LIGHTS.map(l => ({ ...l })), ducks: DUCKS.map(d => ({ ...d })), gates: GATES.map(d => ({ ...d })) }); };
+  Q.start = () => { clearHits(); Object.assign(Q, { on: true, mode: 'sail', got: 0, bumps: 0, run: 0, ducked: 0, lit: 0, power: 0, said: 0, ring: 0, b: boat(SET_OFF), all: LIGHTS.map(l => ({ ...l })), ducks: DUCKS.map(d => ({ ...d })), gates: GATES.map(d => ({ ...d })) }); };
 
   const tone = (g, hz, o) => g.sound.tone(hz, o);
   const dash = g => { if (Q.power < 1 || Q.b.dash > 0 || Q.mode !== 'sail' || Q.b.knock > 0) return; Q.b.dash = 2.1; Q.pulling = true; g.pip.sparkle = 5; g.joy = 1; H.say('Go, Ember!', 'good'); g.sound.whoosh(.09, .5); for (let i = 0; i < 5; i++) tone(g, 440 * 2 ** (SCALE[i] / 12), { t: i * .06, d: .9, g: .022, wet: 1.3 }); };
@@ -56,7 +56,7 @@ export function twoCaptains(E, view, kit, see, water) {
       play = playShot(g, () => shot(g), (code, down) => { if (down) held.add(code); else held.delete(code); if (down && !steer[code]) dash(g); }, ['KeyS', 'KeyW', 'KeyC'], () => held.clear());
       play.panel.className = 'sailing'; g.activity.course = { vy: 0 }; g.activity.update = () => {}; if (intro === undefined) g.glide = { p: before, q: turn, fov, t: g.t, sec: 1.9, out: true };
       g.pipAt = t => lead(g, t); if (g.touch) touch(g);
-      if (!H) { H = Q.hud = gameHud(g, { name: 'Two Captains', total: TOTAL, goals: [Math.ceil(TOTAL * .55), Math.ceil(TOTAL * .85)], marks: [.01, LAMPS[0], GATES[0].z, -207].map(z => z < 0 ? (SET_OFF - z) / (SET_OFF - FINISH) : z), power: { key: g.padConnected ? 'A' : 'Space', name: 'Go, Ember!' }, keys: g.padConnected ? [[['◄', '►'], 'Lean'], [['B'], 'Get down'], [['A'], 'Ember pulls']] : [[['A', 'D'], 'Lean'], [['S'], 'Get down'], [['Space'], 'Ember pulls']] }); if (intro) g.wait(.7).then(() => H?.intro(intro)); }
+      if (!H) { H = Q.hud = gameHud(g, { name: 'Two Captains', total: TOTAL, goals: [Math.ceil(TOTAL * .55), Math.ceil(TOTAL * .85)], marks: [.01, LAMPS[0], GATES[0].z, -207 - QUIET].map(z => z < 0 ? (SET_OFF - z) / (SET_OFF - FINISH) : z), power: { key: g.padConnected ? 'A' : 'Space', name: 'Go, Ember!' }, keys: g.padConnected ? [[['◄', '►'], 'Lean'], [['B'], 'Get down'], [['A'], 'Ember pulls']] : [[['A', 'D'], 'Lean'], [['S'], 'Get down'], [['Space'], 'Ember pulls']] }); if (intro) g.wait(.7).then(() => H?.intro(intro)); }
       else H.hush(false);
     }
     void from; await g.until(() => Q.b.z <= to);
@@ -88,7 +88,7 @@ export function twoCaptains(E, view, kit, see, water) {
     if (sailing) { me = (held.has('KeyD') || held.has('ArrowRight') ? 1 : 0) - (held.has('KeyA') || held.has('ArrowLeft') ? 1 : 0) + drag; const pad = [...(navigator.getGamepads?.() || [])].find(p => p?.connected); if (pad && Math.abs(pad.axes[0]) > .18) me = pad.axes[0]; me = clamp(me, -1, 1); }
     // Odin leans the right way first. What you add is nearly all of it.
     const plan = clamp((line(b.z - LONG - 2.4) - b.bow) * 1.5, -1, 1), want = Q.mode === 'rest' ? clamp(-b.bow * .9, -1, 1) : me ? me : plan * .16; Q.plan = plan; Q.me = me;
-    helm(b, want, Q.mode === 'rest' ? .05 : Q.mode === 'lamps' ? GENTLE * .84 : Q.mode === 'home' ? 1.5 : b.z < REST ? QUICK : CRUISE, dt); if (Q.mode !== 'rest') collide(b, dt, (o, s) => Q.bump(g, o, s));
+    helm(b, want, Q.mode === 'rest' ? drifting(b.z, Q.said || 0) : Q.mode === 'lamps' ? GENTLE * .84 : Q.mode === 'home' ? 1.5 : b.z < REST ? (b.z > AGAIN + 6 ? 7 : QUICK) : CRUISE, dt); if (Q.mode !== 'rest') collide(b, dt, (o, s) => Q.bump(g, o, s));
     if (b.dash > 0) Q.power = clamp(b.dash / 2.1); else if (Q.pulling) { Q.pulling = false; Q.power = 0; }
     Q.lean += ((me || plan * .3) - Q.lean) * (1 - Math.exp(-dt * 7)); Q.low = sailing && (held.has('KeyS') || held.has('ArrowDown') || held.has('KeyC') || held.has('B')); Q.duck += ((Q.low ? 1 : 0) - Q.duck) * (1 - Math.exp(-dt * 16));
     if (sailing) { const k = 1 - Math.exp(-dt * 3.2), lens = b.z + 2.05, under = smooth(lens, 10.4, 12.0) * (1 - smooth(lens, 14.5, 18.5)) * .72, over = Math.max(0, ...Q.ducks.map(o => o.kind === 'willow' ? 0 : smooth(lens, o.z - 1.8, o.z - .6) * (1 - smooth(lens, o.z + 1.6, o.z + 7)))), pull = b.dash > 0 ? 1 : 0; cam.x += (middle(b) * .8 - cam.x) * k; cam.lx += (b.bow * .72 + .25 * Q.lean - cam.lx) * k; cam.y += (1.2 - under + .62 * over - .18 * Q.duck * (1 - over) - cam.y) * (1 - Math.exp(-dt * 5)); cam.fov += (54 + (g.prefs.calm ? 0 : 11 * pull + 3 * clamp(b.v / 5)) - cam.fov) * k; cam.shake *= -Math.exp(-dt * 13); }

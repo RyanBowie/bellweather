@@ -3,7 +3,8 @@
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const smooth = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
-export const SET_OFF = 21, LAMPS = [-104, -122], REST = -125, AGAIN = -130, FINISH = -256;
+// QUIET: the long calm stretch they talk on. The talk takes about two and a half minutes, and the boat never stops for it.
+export const QUIET = 144, SET_OFF = 21, LAMPS = [-104, -122], REST = -125, AGAIN = -130 - QUIET, FINISH = -256 - QUIET, GLIDE = .9;
 export const LONG = 4.6, CRUISE = 4.3, QUICK = 5.0, DASH = 7.6, GENTLE = 2.1;
 
 // Things to steer round. r is how wide they are at the waterline.
@@ -15,22 +16,22 @@ export const HAZARDS = [
   { z: -60, x: 1.55, r: .60, kind: 'lantern' },
   { z: -68, x: -2.1, r: .55, kind: 'barrels' },
   { z: -86, x: .75, r: .60, kind: 'rock' },
-  { z: -214, x: 1.6, r: .72, kind: 'lotus' },
-  { z: -224, x: -1.6, r: .72, kind: 'lotus' },
-  { z: -235, x: 1.5, r: .72, kind: 'lotus', call: 'Last one. Lean!' },
-  { z: -246, x: -1.7, r: .72, kind: 'lotus' }
+  { z: -214 - QUIET, x: 1.6, r: .72, kind: 'lotus' },
+  { z: -224 - QUIET, x: -1.6, r: .72, kind: 'lotus' },
+  { z: -235 - QUIET, x: 1.5, r: .72, kind: 'lotus', call: 'Last one. Lean!' },
+  { z: -246 - QUIET, x: -1.7, r: .72, kind: 'lotus' }
 ];
 // The avenue of gates: each one a little further over than the last. Go through cleanly and its lanterns light.
-export const GATES = [[-143, 0], [-152, .9], [-161, 1.5], [-170, .3], [-179, -1.2], [-188, -1.5], [-197, -.1]].map(([z, x]) => ({ z, x }));
+export const GATES = [[-143, 0], [-152, .9], [-161, 1.5], [-170, .3], [-179, -1.2], [-188, -1.5], [-197, -.1]].map(([z, x]) => ({ z: z - QUIET, x }));
 export const POST = 2.32;
 // Things to get down for.
-export const DUCKS = [{ z: -1.2, kind: 'willow' }, { z: -32, kind: 'willow' }, { z: -52, kind: 'washing' }, { z: -77, kind: 'bridge' }, { z: -96, kind: 'washing' }, { z: -165.5, kind: 'rope' }, { z: -205, kind: 'rope' }];
+export const DUCKS = [{ z: -1.2, kind: 'willow' }, { z: -32, kind: 'willow' }, { z: -52, kind: 'washing' }, { z: -77, kind: 'bridge' }, { z: -96, kind: 'washing' }, { z: -165.5 - QUIET, kind: 'rope' }, { z: -205 - QUIET, kind: 'rope' }];
 
 // How far over she can go. The old canal is narrow; the new one opens out.
 export const room = z => 1.45 + 1.0 * smooth(-z, 12, 24);
 
 // Where a good captain would take the bow.
-const MARKS = [[SET_OFF, 0], [13, 0], ...HAZARDS.map(h => { const side = h.x > 0 ? -1 : 1, R = room(h.z); return [h.z, clamp(h.x + side * (h.r + 1.62), -R, R), h]; }), ...GATES.map(g => [g.z, g.x]), [-99, 0], [-136, 0], [-205, .1], [FINISH, 0]].sort((a, b) => b[0] - a[0]);
+const MARKS = [[SET_OFF, 0], [13, 0], ...HAZARDS.map(h => { const side = h.x > 0 ? -1 : 1, R = room(h.z); return [h.z, clamp(h.x + side * (h.r + 1.62), -R, R), h]; }), ...GATES.map(g => [g.z, g.x]), [-99, 0], [AGAIN - 6, 0], [-205 - QUIET, .1], [FINISH, 0]].sort((a, b) => b[0] - a[0]);
 export function line(z) { for (let i = 1; i < MARKS.length; i++) if (z >= MARKS[i][0]) { const [z0, x0] = MARKS[i - 1], [z1, x1] = MARKS[i]; return x0 + (x1 - x0) * smooth(z0 - z, 0, z0 - z1); } return 0; }
 
 // Lights, strung along that line in runs of five or six, with a breath between. The bright ones are right beside something hard.
@@ -43,6 +44,8 @@ export const LIGHTS = (() => {
 })();
 export const REACH = .62;
 
+// How fast she drifts while they talk. said: how much of it there has been, 0 to 1. Skip ahead and she picks up a little.
+export const drifting = (z, said) => z < AGAIN - 8 ? .6 : GLIDE + clamp((z - (REST + (AGAIN - REST) * said) - 8) * .12, 0, 1.7);
 // The boat. Her bow answers the helm, and her stern follows it round.
 export const boat = (z = SET_OFF) => ({ z, bow: 0, stern: 0, steer: 0, v: 0, knock: 0, dash: 0 });
 export const middle = b => (b.bow + b.stern) / 2, swing = b => -(b.bow - b.stern) / (2 * LONG);

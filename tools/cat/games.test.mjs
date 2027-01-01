@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES, starsFor } from '../../game/src/quests/score.js';
-import { LIGHTS, REACH, TOTAL, LONG as HALF, LAMPS, AGAIN, FINISH, CRUISE, QUICK, GENTLE, DUCKS, crossing, boat, helm, collide, clearHits, line, room } from '../../game/src/quests/course.js';
+import { LIGHTS, REACH, TOTAL, LONG as HALF, LAMPS, AGAIN, FINISH, CRUISE, QUICK, GENTLE, DUCKS, GLIDE, REST, drifting, crossing, boat, helm, collide, clearHits, line, room } from '../../game/src/quests/course.js';
 import { wander, attention, nerve } from '../../game/src/quests/look-at-me.js';
 import { clearAt, patience, HIDDEN } from '../../game/src/quests/steam.js';
 import { GUSTS, shelter, held } from '../../game/src/quests/into-the-wind.js';
@@ -20,7 +20,7 @@ test('every game belongs to a chapter and can be replayed from a checkpoint in i
 function crossTheCanal(steer, dt = 1 / 60) {
   clearHits(); const b = boat(), left = LIGHTS.map(l => ({ ...l })); let t = 0, lights = 0, bumps = 0;
   for (; b.z > FINISH && t < 400; t += dt) {
-    const tip = b.z - HALF + .15; helm(b, steer(b, tip), b.z < AGAIN ? QUICK : b.z < LAMPS[0] ? GENTLE : CRUISE, dt); collide(b, dt, () => bumps++);
+    const tip = b.z - HALF + .15; helm(b, steer(b, tip), b.z < AGAIN ? QUICK : b.z < LAMPS[1] ? 7 : b.z < LAMPS[0] ? GENTLE : CRUISE, dt); collide(b, dt, () => bumps++);
     for (const l of left) if (!l.done && tip - l.z < .15) { l.done = true; if (Math.abs(b.bow - l.x) < REACH) lights++; }
     assert.ok(Math.abs(b.bow) <= room(b.z - HALF) + 1e-6);
   } return { t, lights, bumps, done: b.z <= FINISH };
@@ -29,8 +29,13 @@ test('every light on the canal can be had without touching anything, at any fram
   for (const dt of [1 / 144, 1 / 60, 1 / 30]) assert.deepEqual((({ lights, bumps }) => ({ lights, bumps }))(crossTheCanal((b, tip) => (line(tip - 1.6) - b.bow) * 2.2, dt)), { lights: TOTAL, bumps: 0 });
 });
 test('the boat always gets there, and leaving the helm alone is not worth three stars', () => {
-  const r = crossTheCanal(() => 0); assert.ok(r.done && r.t < 90); assert.ok(crossing(r.lights, r.bumps) < 3);
+  const r = crossTheCanal(() => 0); assert.ok(r.done && r.t < 100); assert.ok(crossing(r.lights, r.bumps) < 3);
   assert.deepEqual([crossing(TOTAL, 0), crossing(TOTAL, 3), crossing(0, 0)], [3, 2, 1]);
+});
+test('the boat never stops for the talk, and has enough canal for all of it', () => {
+  let z = REST, slowest = 9; const TALK = 148; for (let t = 0; t < TALK; t += .1) { const v = drifting(z, t / TALK); slowest = Math.min(slowest, v); z -= v * .1; }
+  assert.ok(slowest >= GLIDE - 1e-9); assert.ok(z < AGAIN + 24 && z > AGAIN - 9);
+  z = REST; for (let t = 0; t < 20; t += .1) z -= drifting(z, 1) * .1; assert.ok(REST - z > 40);
 });
 test('nothing comes over the boat while it is also turning through the lamps', () => { for (const d of DUCKS) assert.ok(d.z > LAMPS[0] || d.z < AGAIN); });
 

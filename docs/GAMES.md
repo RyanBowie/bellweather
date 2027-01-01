@@ -44,7 +44,7 @@ The gate stays in a single courtyard. The two high tags and the buried tag each 
 
 ### Two Captains
 
-The boat sails out of the old canal and on for another 230 metres: a drowned lantern town, a quiet stretch of paper lamps that have gone out (touch them with the boat), an avenue of seven red gates that light as she goes through, and the lotus water. She goes about 4.3 m/s, 5 after the lamps and 7.6 while Ember pulls. S never slows her. The lamps are followed by the long talk, seen through Bramble's eyes as before.
+The boat sails out of the old canal and on for another 370 metres: a drowned lantern town, a quiet stretch of paper lamps that have gone out (touch them with the boat), an avenue of seven red gates that light as she goes through, and the lotus water. She goes about 4.3 m/s, 5 after the lamps and 7.6 while Ember pulls. S never slows her. The lamps are followed by the long talk, seen through Bramble's eyes as before. She keeps gliding for all of it: `QUIET` in `course.js` is the length of canal set aside (the talk takes about two and a half minutes), and skipping lines makes her pick up speed.
 
 `course.js` holds the whole course and how the boat handles, with no graphics in it, and the tests sail it from end to end at three frame rates. `long-canal.js` builds the scenery. The engine only keeps lamplight and waves for an area about seventy metres long, so `stretch` changes the shaders to repeat both: lamps stand every 24 metres to match a strip of real lights placed far to the east. Put new lamps on that spacing (`LAMPS`) or they will not light anything. The scenery only shows while she is sailing, and it is drawn once behind the title card.
 

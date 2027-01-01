@@ -1,7 +1,7 @@
 import { buildCanal, buildBoat, hatch, boats, DECK, WATER, LOOSE } from './sleeping-canal-map.js';
 import { makeIsles } from '../quests/isles.js';
 import { longCanal, farLamps, stretch } from '../quests/long-canal.js';
-import { HAZARDS, LAMPS, REST, AGAIN, FINISH, SET_OFF } from '../quests/course.js';
+import { HAZARDS, LAMPS, REST, QUIET, FINISH, SET_OFF } from '../quests/course.js';
 import { twoCaptains, willowLeaves } from '../quests/two-captains.js';
 import { regrow, seams, makeGrass } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
@@ -109,8 +109,8 @@ export const canal = {
         const walk = (l, u, sec) => { const l0 = W.l, u0 = W.u, O = this.odin.actor; let last = l0; return g.tween(sec, k => { const e = k * k * (3 - 2 * k); W.l = l0 + (l - l0) * e; W.u = u0 + (u - u0) * e; O.speed = k < 1 ? 1 : 0; O.stride += Math.abs(W.l - last) / .92; last = W.l; }); }; if (from < 7) await g.fade(true); C.start(g); BX = SW = 0; BZ = SET_OFF; this.D = ZB - BZ; g.s = this.on(-1.75); g.u = 0; g.look.x = 0; g.look.y = .1; g.cut = true; this.sail = true; g.lead_(this.odin, { yaw: 0, pitch: 0 }); g.follow(); if (from < 7) g.fade(false);
         // The boat drifts by herself for a while, and he tells you how skyfish live.
         const aloft = async () => {
-          g.control = false; g.free = false; const was = g.pipAt, me = (t, face = 'bramble-warm') => ui.say(t, { who: 'Bramble', face }), him = (t, face = 'pip', move) => { const p = say(t, face); if (move) g.wait(.12).then(() => g.feel?.start(move)); return p; }, at = { s: 1.25, u: .35, y: .72 }, to = (s, u, y) => { const a = { ...at }; return g.tween(1.4, k => { const e = k * k * (3 - 2 * k); at.s = a.s + (s - a.s) * e; at.u = a.u + (u - a.u) * e; at.y = a.y + (y - a.y) * e; }); };
-          g.pipAt = t => ({ s: g.s + at.s, u: g.u + at.u, y: Y + at.y + .03 * Math.sin(t * 1.1), look: 'cat', near: 1 }); await g.wait(1.4); await me('We’ll find them.'); await g.wait(2.2);
+          g.control = false; g.free = false; const was = g.pipAt, C = this.course, line = () => { C.said = Math.min(1, C.said + 1 / 32); }, me = (t, face = 'bramble-warm') => { line(); return ui.say(t, { who: 'Bramble', face }); }, him = (t, face = 'pip', move) => { line(); const p = say(t, face); if (move) g.wait(.12).then(() => g.feel?.start(move)); return p; }, at = { s: 1.25, u: .35, y: .72 }, to = (s, u, y) => { const a = { ...at }; return g.tween(1.4, k => { const e = k * k * (3 - 2 * k); at.s = a.s + (s - a.s) * e; at.u = a.u + (u - a.u) * e; at.y = a.y + (y - a.y) * e; }); };
+          g.pipAt = t => ({ s: g.s + at.s, u: g.u + at.u, y: Y + at.y + .03 * Math.sin(t * 1.1), look: 'cat', near: 1, aside: .85 }); await g.wait(1.4); await me('We’ll find them.'); await g.wait(2.2);
           await me('What’s it like? Up there.', 'bramble-far'); await him('Loud. Everybody talks at once and nobody ever lands.', 'pip-happy', 'darts'); await me('Where do you sleep?'); await him('In clouds. You find a thick one and you all squash in. The little ones go in the middle.', 'pip', 'peer'); await me('Are you one of the little ones?'); to(1.1, .15, .60); await g.wait(.7); await him('...I’m sometimes in the middle.', 'pip', 'shrink'); await g.wait(.5);
           to(1.25, -.35, .78); await me('What do you eat?'); await him('Weather, mostly. Fog’s like porridge. Rain’s more of a soup.', 'pip', 'drift'); await me('And the gold?'); await him('It comes from the sun. We soak it up, and a little bit falls off when we fly.', 'pip-happy', 'loop'); pip.sparkle = 3; sound.sparkle(); await g.wait(.7);
           await me('Is that why you go to the mountain?', 'bramble-far'); to(1.2, .1, .76); await him('In the winter, that’s where the sun comes up brightest. We all get warm there, so we’re glowing enough to get home.', 'pip', 'round'); await g.wait(.5);
@@ -129,7 +129,7 @@ export const canal = {
         await C.sail(g, { to: LAMPS[0] + LONG + 3, intro: 'Gather the lights. Mind the rocks.' });
         // Somebody's lanterns have gone out, all across the water.
         g.bark(hits ? 'We only hit a few.' : 'We didn’t hit anything! Not even once!', 2.4).then(() => g.bark('Somebody’s lights have gone out.', 2.6)); g.until(() => C.lit >= 5).then(() => g.bark('They come back on when you touch them! Do the rest!', 3)); await C.sail(g, { to: REST + .6, mode: 'lamps' }); g.joy = 1; sound.sparkle(); await g.bark('It looks like my family, when they’re all asleep.', 3.2); C.rest(g); g.control = false; g.free = false; walk(-3.55, -.44, 2); await g.wait(1.6); await aloft(); walk(-1.98, -.32, 1.6);
-        past(-148).then(() => g.bark('You can live with us. You’ll have to learn to float.', 3.6)); past(-200).then(() => speak('That’s it. Straighten her up. We’re not bad, are we?', 'Odin', 2.8)); void AGAIN;
+        past(-148 - QUIET).then(() => g.bark('You can live with us. You’ll have to learn to float.', 3.6)); past(-200 - QUIET).then(() => speak('That’s it. Straighten her up. We’re not bad, are we?', 'Odin', 2.8));
         await C.sail(g, { to: FINISH + 7 }); C.finish(g); await C.home(g); g.control = false; g.free = false; act(null); await g.fade(true); C.end(); g.control = false; g.free = false; g.glide = null; this.sail = false; g.s = END; g.u = 0; g.cut = true; g.fade(false); await g.film(film); g.save(8);
       } else {
       g.until(() => g.s > 12).then(() => g.bark('When we find my family, you can meet everyone. There’s Mum, and Dad, and about two hundred cousins.', 6.2)); g.until(() => g.s > 25).then(async () => { await g.bark('You can live with us. You’ll have to learn to float.', 4.4); act({ pitch: .8, dip: .2 }); await g.wait(2.1); act(null); });
