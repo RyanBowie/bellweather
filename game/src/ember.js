@@ -126,7 +126,7 @@ export function makeEmber(E, view, fx) {
     P.tail.set(-.47, .11, 0); root.localToWorld(P.tail);
     if (!P.visible) return; const { x, z } = p, L = P.light, wet = view.u.rain.value || view.u.soak.value;
     // His light: a tight warm heart, a wide soft halo, and a pool on the ground beneath him.
-    fx.dot(x, p.y, z, 1.5, 0xff7a18, .030 * L, 0); fx.dot(x, P.ground ?? .03, z, 1.25, 0xff8f2e, (P.pool ?? (wet ? .035 : .12)) * 1.25 * L * Math.max(0, 1 - Math.max(0, p.y - (P.ground ?? 0)) * .55), 0);
+    fx.dot(x, p.y, z, E.real ? .9 : 1.5, 0xff7a18, .030 * L, 0); if (!E.real) fx.dot(x, P.ground ?? .03, z, 1.25, 0xff8f2e, (P.pool ?? (wet ? .035 : .12)) * 1.25 * L * Math.max(0, 1 - Math.max(0, p.y - (P.ground ?? 0)) * .55), 0);
     P.carry += dt * P.sparkle * (3.5 + Math.min(46, s * 22)); while (P.carry > 1) { P.carry--; const a = Math.random() * TAU, r = .05 + Math.random() * .07; P.dust.push({ x: P.tail.x + Math.cos(a) * r, y: P.tail.y + (Math.random() - .6) * .12, z: P.tail.z + Math.sin(a) * r, a: 1, d: .35 + Math.random() * .6, w: Math.random() * 6, k: .55 + Math.random() * .9 }); }
     P.dust = P.dust.filter(q => { q.a -= dt * q.d; q.y -= dt * (.05 + .05 * q.k); q.x += dt * .05 * Math.sin(t * 2 + q.w); if (q.a > 0) fx.dot(q.x, q.y, q.z, (.014 + .018 * q.a) * q.k, q.w > 3 ? 0xffd27a : 0xffb545, q.a * (.7 + .5 * Math.sin(t * 9 + q.w * 3)), 1); return q.a > 0; });
   }; return P;

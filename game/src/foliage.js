@@ -1,4 +1,6 @@
+import { greenery, crowns, lawn } from './greenery.js';
 // Anime greenery: grass blade by blade, and crowns and bushes built from leaves lit as if each clump were a ball.
+// In the realistic look each of these hands over to greenery.js.
 const PLENTY = matchMedia('(pointer: coarse)').matches ? .45 : .95; const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 const LIGHT = `
   // One light for all of it: white sun and blue shade by day, moonlight and teal shade by night, plus any lamp close by.
@@ -8,6 +10,7 @@ const many = (E, corners, index, sets) => { const g = new E.Many(); g.setAttribu
 
 // spots: [x, y, z, height, kind]. kind 0 grass, 1 white flower, 2 yellow flower, 3 violet flower.
 export function makeGrass(E, view, spots, slice = 7) {
+  if (E.real) return lawn(E, view, spots, slice);
   const rows = new Map(); spots.forEach((s, i) => { const k = Math.floor(s[2] / slice); (rows.get(k) || rows.set(k, []).get(k)).push([...s, i]); });
   const out = []; for (const [k, L] of rows) {
     const at = [], how = [], blades = L.filter(s => !s[4]), heads = L.filter(s => s[4]);
@@ -28,6 +31,7 @@ export function makeGrass(E, view, spots, slice = 7) {
 }
 // lobes: { x, y, z, r, flat, crown: [height of crown foot, height of crown top], kind, leaf, n }. kind 0 broadleaf, 1 bush, 2 lilac blossom, 3 pink blossom.
 export function makeLeaves(E, view, lobes, loose = []) {
+  if (E.real) return crowns(E, view, lobes, loose);
   const at = [], nor = [], how = [], P = [], N = [], H = [], ix = []; let seed = 1;
   for (const L of lobes) {
     const { x, y, z, r, flat = .78, crown, kind = 0, leaf = .15, n = Math.round(PLENTY * 8.8 * r * r * Math.max(.7, flat) / (leaf * leaf * .52)) } = L, [lo, hi] = crown || [y - r * flat, y + r * flat];
@@ -52,7 +56,8 @@ export function makeLeaves(E, view, lobes, loose = []) {
 }
 
 // New greenery wherever the building kit planted a tree or a bush. from(p): how close anyone gets to it.
-export function regrow(E, view, { from = () => 5, willow = () => false, loose = [], extra = [] } = {}) {
+export function regrow(E, view, { from = () => 5, willow = () => false, loose = [], extra = [], below = false } = {}) {
+  if (E.real) return greenery(E, view, null, { from, willow, loose, extra, below });
   const lobes = [...extra]; for (const q of E.planted) {
     const d = from(q.p), far = d > 16 ? 2.1 : d > 9 ? 1.4 : 1;
     if (q.tree) {

@@ -12,7 +12,7 @@ import { SIT, STAND } from '../pose.js';
 const X = 56.5, Z = 22.5, TURNZ = -12.9, R = 1.8, BEND = Z - TURNZ - R, ARC = R * Math.PI / 2, END = BEND + ARC + X - R - 53.2, GATE = 30.4, LAMP = [3.1, -.86];
 export function place(s, u = 0, y = 0) { const a = Math.max(0, Math.min(Math.PI / 2, (s - BEND) / R)), past = Math.max(0, s - BEND - ARC); return { x: X - R * (1 - Math.cos(a)) - past + Math.cos(a) * u, y, z: Z - Math.min(s, BEND) - R * Math.sin(a) - Math.sin(a) * u, a }; }
 export const lane = {
-  title: 'Firefly Lane', first: 0, end: END, place, song: 'home', real: true, spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
+  title: 'Firefly Lane', first: 0, end: END, place, song: 'home', spawn: [0, 2.45, GATE + 2.1, END], weather: 'dusk',
   roam: { width: s => [-2.1, 2.1], solid: [], stray: 2.4, surface: () => 'stone', litter: [0xb8502c, 0xd0762e, 0x8a3a24], leaves: (s, u) => Math.abs(u) > 1, sights: [] },
   build(E, view, kit, fx) {
     this.fx = fx; this.view = view; this.real_ = E.real; if (E.real) { const w = place(GATE + 2.15, .05); view.u.pond.value.set(w.x, w.z, .42, 1.15); } /* where Ember sees himself when he comes back down */ const wood = 0x7d3126, dark = 0x4a2a24, gold = 0xe0a94a, tile = 0x3f4a5c, T = E.kit.textures;

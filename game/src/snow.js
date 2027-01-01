@@ -1,14 +1,20 @@
+// Everything here has a second, realistic version, chosen by the REAL define (engine/real.py has the light both of them stand in).
 // Deep snow that keeps pawprints, flakes on the wind, a drift with a light in it, and clouds seen from above.
 const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 export const NOISE = 'float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.28+vn(p*4.1+3.7)*.15+vn(p*8.3)*.07;}';
 export const LIT = `
+  #ifdef REAL
+  vec3 snowlit(vec3 P,vec3 N,float hollow){return snowy(P,N,visibility(P,N),1.,hollow);}
+  #else
   // Snow in two tones: warm where the sun is, sky-blue where it isn't, and a fold of violet between.
   vec3 snowlit(vec3 P,vec3 N,float hollow){
     float s=dot(N,sun),k=smoothstep(-.02,.16,s)*visibility(P,N);vec3 shade=mix(vec3(.36,.50,.84),vec3(.44,.40,.72),dawn),light=mix(vec3(.90,.93,1.0),vec3(1.10,.84,.74),dawn);
     vec3 c=mix(shade*(.80+.30*N.y),light,k);c=mix(c,vec3(.72,.66,.98),(1.-abs(k*2.-1.))*.35);c*=1.-hollow*mix(.42,.30,k);
     vec2 g=floor(P.xz*42.);float t=h2(g);c+=vec3(1.,.98,.92)*step(.9965,t)*pow(max(0.,sin(t*900.+dot(normalize(cameraPosition-P),vec3(37.,21.,29.)))),8.)*k*.9*smoothstep(9.,2.,length(cameraPosition-P));
-    return c+lamps(radiance(P+N*.1))*.5;}`;
-export const mesh = (E, view, g, uniforms, vertexShader, fragmentShader, more = {}) => { const m = new E.Mesh(g, new E.Shader({ uniforms: { ...view.u, ...uniforms }, side: E.bothSides, vertexShader, fragmentShader: E.common + NOISE + fragmentShader, ...more })); m.frustumCulled = false; m.layers.set(1); view.scene.add(m); return m; };
+    return c+lamps(radiance(P+N*.1))*.5;}
+  #endif
+`;
+export const mesh = (E, view, g, uniforms, vertexShader, fragmentShader, more = {}) => { const m = new E.Mesh(g, new E.Shader({ uniforms: { ...view.u, ...uniforms }, side: E.bothSides, defines: E.real ? { REAL: 1 } : {}, vertexShader, fragmentShader: E.common + NOISE + fragmentShader, ...more })); m.frustumCulled = false; m.layers.set(1); view.scene.add(m); return m; };
 const geo = (E, sets, ix) => { const g = new E.Geometry(); for (const [k, a, n] of sets) g.setAttribute(k, new E.Attribute(new Float32Array(a), n)); if (ix) g.setIndex(ix); return g; };
 // height(x, z) is the top of the snow. The trail runs along the path: to(x, z) gives [u, s].
 export function makeSnow(E, view, { height, place, end, z0, z1, wide = 34 }) {
@@ -20,6 +26,25 @@ export function makeSnow(E, view, { height, place, end, z0, z1, wide = 34 }) {
   const n = xs.length; zs.forEach((z, j) => { let k = 0, b = 1e9; for (let i = 0; i <= 700; i++) { const d = Math.abs(line[i][1] - z); if (d < b) { b = d; k = i; } } near = k; xs.forEach((x, i) => { const y = height(x, z), e = .11, a = height(x - e, z) - height(x + e, z), c = height(x, z - e) - height(x, z + e), l = Math.hypot(a, 2 * e, c); P.push(x, y, z); N.push(a / l, 2 * e / l, c / l); const [u, s] = along(x, z); U.push(u, s); if (i && j) { const o = j * n + i; ix.push(o - n - 1, o - 1, o - n, o - n, o - 1, o); } }); });
   const depth = { value: 1 }, m = mesh(E, view, geo(E, [['position', P, 3], ['normal', N, 3], ['lie', U, 2]], ix), { trail: { value: trail }, depth }, 'attribute vec2 lie;varying vec3 P,N;varying vec2 L;void main(){P=position;N=normal;L=lie;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}', `precision highp sampler2DArray;uniform sampler2DArray trail;uniform float depth,catAngle;uniform vec3 catAt;varying vec3 P,N;varying vec2 L;${LIT}
     float dent(vec2 l){vec2 t=vec2(l.x/${US.toFixed(2)}+.5,(l.y+3.)/${(SS + 3).toFixed(2)});return t.x<0.||t.x>1.||t.y<0.||t.y>1.?0.:texture(trail,vec3(t,0.)).r;}
+    #ifdef REAL
+    // Wind-packed snow: long low drifts, finer ripples across them, and a grain you only see at your feet.
+    float pack(vec2 v){return fbm(v*vec2(.50,1.7))+.30*fbm(v*vec2(1.6,5.1)+4.);}
+    void main(){vec3 n=normalize(N);float d=length(P-cameraPosition),near=smoothstep(22.,4.,d),mid=smoothstep(48.,6.,d),steep=smoothstep(.80,.60,n.y);vec2 q=P.xz;
+      float e=.016,h=dent(L),gx=dent(L+vec2(e,0.))-dent(L-vec2(e,0.)),gy=dent(L+vec2(0.,e*2.))-dent(L-vec2(0.,e*2.));vec2 g=vec2(gx,-gy*.5)*2.2*near;
+      vec2 z=vec2(q.x*.85+q.y*.30,q.y-q.x*.34);float e2=.08,c0=pack(z),cx=pack(z+vec2(.85,-.34)*e2)-c0,cz=pack(z+vec2(.30,1.)*e2)-c0,amt=(.30+.95*smoothstep(.36,.66,fbm(q*.19)))*(1.-steep);
+      vec2 gr=(vec2(vn(q*52.),vn(q*52.+31.))-.5)*.13*smoothstep(4.,.8,d)+(vec2(vn(q*5.),vn(q*5.+17.))-.5)*.045*near;
+      n=normalize(n+vec3(gr.x+g.x-cx*1.7*amt*mid,0.,gr.y+g.y-cz*1.7*amt*mid));float vis=visibility(P,normalize(N));
+      vec3 c=snowy(P,n,vis,1.,h*.8*near)*(1.-.06*smoothstep(.55,.35,c0)*mid);
+      if(steep>.01){
+        // Rock where it is too steep to lie: tilted beds, cracks across them, snow on every ledge.
+        float tilt=P.y*.85+.25*q.x+1.9*fbm(q*.17+P.y*.06),band=fract(tilt),b0=floor(tilt),w=vn(vec2(b0*3.1,(q.x-q.y)*.7)),side=q.x*.8+q.y*.6;
+        float crack=smoothstep(.07,.0,abs(vn(vec2(side*1.3+b0*5.,P.y*.5))-.5)),grit=fbm(vec2(side*3.1,P.y*3.7));
+        float ledge=smoothstep(.46,.72,fbm(vec2(side*.55,P.y*1.3))*.75+.45*smoothstep(.55,.95,band)-.30*steep+.10);
+        vec3 al=mix(vec3(.070,.066,.064),vec3(.185,.172,.160),w*.55+grit*.45)*(1.-.55*crack),m=normalize(normalize(N)+vec3(vn(vec2(side*2.3,P.y*2.9))-.5,.5*(vn(vec2(side*3.7,tilt*4.))-.5),vn(vec2(side*2.9+7.,P.y*2.1))-.5)*1.3);
+        vec3 rk=al*(skylight(m)*(.45+.55*grit)+sunlight()*max(0.,dot(m,sun))*vis);c=mix(c,mix(rk,snowy(P,normalize(m+vec3(0.,1.4,0.)),vis,.9,0.),ledge),steep);}
+      vec2 b=P.xz-catAt.xz,f=vec2(sin(catAngle),cos(catAngle));float a=dot(b,f),s=dot(b,vec2(f.y,-f.x));c*=1.-.46*exp(-(a*a*7.+s*s*26.))*smoothstep(.9,.0,abs(P.y-catAt.y));
+      gl_FragColor=vec4(air(c,P),1.);}
+    #else
     void main(){vec3 n=normalize(N);float d=length(P-cameraPosition),near=smoothstep(26.,5.,d);
       // Ripples the wind leaves, then the prints pressed through them.
       vec2 q=P.xz;float w=.5+.5*sin(q.x*2.1+q.y*5.2+fbm(q*.6)*7.);vec2 r=vec2(vn(q*9.)-.5,vn(q*9.+31.)-.5)*.10+vec2(.22,.48)*(w-.5)*.20*smoothstep(.35,.7,fbm(q*.23));
@@ -31,7 +56,9 @@ export function makeSnow(E, view, { height, place, end, z0, z1, wide = 34 }) {
       // Where it is too steep for snow to lie, the mountain shows, with snow on its ledges.
       if(steep>.01){float b=P.y*.62+2.4*fbm(q*.21+P.y*.05)+.8*vn(q*.9),band=fract(b),ledge=smoothstep(.50,.80,fbm(vec2(q.x*.55-q.y*.4,P.y*1.1+q.y*.3))+.35*smoothstep(.62,.86,band)+.18*(1.-steep)),crack=smoothstep(.10,.02,abs(vn(vec2(q.x+q.y,P.y*.6)*1.7)-.5));vec3 rk=mix(vec3(.13,.17,.29),vec3(.27,.32,.47),vn(vec2(b*.7,(q.x-q.y)*.8)));rk*=mix(.66,1.25,smoothstep(-.1,.25,dot(n,sun))*visibility(P,n));rk*=mix(vec3(1.),vec3(1.22,.96,1.02),dawn)*(1.-.45*crack);c=mix(c,mix(rk,c,ledge),steep);}
       vec2 b=P.xz-catAt.xz,f=vec2(sin(catAngle),cos(catAngle));float a=dot(b,f),s=dot(b,vec2(f.y,-f.x));c*=1.-.40*exp(-(a*a*7.+s*s*26.))*smoothstep(.9,.0,abs(P.y-catAt.y))*vec3(1.,.86,.55);
-      gl_FragColor=vec4(haze(c,P),1.);}`); m.layers.enable(3);
+      gl_FragColor=vec4(haze(c,P),1.);}
+    #endif
+`); m.layers.enable(3);
   let dirty = false, last = [[9, 9], [9, 9], [9, 9], [9, 9]]; const press = (x, z, R, k) => { near = Math.max(0, line.findIndex(l => l[1] <= z)); const [u, s] = along(x, z), cx = (u / US + .5) * TW, cy = (s + 3) / (SS + 3) * TH, rx = R / US * TW, ry = R * 1.25 / (SS + 3) * TH, X = Math.ceil(rx * 1.7), Q = Math.ceil(ry * 1.7); for (let j = -Q; j <= Q; j++) for (let i = -X; i <= X; i++) { const px = Math.round(cx + i), py = Math.round(cy + j); if (px < 0 || py < 0 || px >= TW || py >= TH) continue; const d = Math.hypot((px - cx) / rx, (py - cy) / ry), v = d < 1 ? k * (1 - d * d * .35) : k * .65 * Math.max(0, 1 - (d - 1) * 2.4), o = (py * TW + px) * 4; if (v * 255 > data[o]) { data[o] = v * 255; dirty = true; } } };
   return { mesh: m, press, depth,
     // Every paw that comes down leaves its mark; heal lets falling snow fill them in again.
@@ -44,7 +71,7 @@ export function makeFlakes(E, view, n = 5200) {
   const amount = { value: .2 }, blown = { value: view.camera.position.clone().set(0, 0, 0) }, wind = { value: view.camera.position.clone().set(0, 0, 0) }; let slow = 0;
   const m = mesh(E, view, g, { amount, blown, wind }, `attribute vec4 at;uniform vec3 blown,wind;uniform float clock,amount;varying vec2 q;varying float A;varying vec3 P;void main(){q=position.xy;vec3 box=vec3(13.,8.,13.),p=at.xyz*box+blown*(.75+.5*at.w)+vec3(.5*sin(clock*1.1+at.w*40.),0.,.5*cos(clock*.9+at.w*31.));P=cameraPosition+mod(p-cameraPosition,box)-box*.5;
     vec4 v=viewMatrix*vec4(P,1.);float d=-v.z,s=(.010+.020*at.w*at.w)*mix(1.,1.35,amount);vec3 w=(viewMatrix*vec4(wind,0.)).xyz;vec2 along=normalize(w.xy+vec2(1e-4));float speed=min(5.5,length(w.xy)*.42);vec2 o=position.xy*s;o+=along*dot(position.xy,along)*s*speed;v.xy+=o*(1.+.05*d);A=step(at.w*.999,amount)*smoothstep(.35,1.1,d)*smoothstep(6.5,4.6,length(P-cameraPosition))/(1.+speed*.16);gl_Position=projectionMatrix*v;}`,
-    'varying vec2 q;varying float A;varying vec3 P;void main(){float a=A*smoothstep(1.,.2,length(q));if(a<.01)discard;gl_FragColor=vec4(mix(vec3(.96,.98,1.06),vec3(1.2,.96,.86),dawn),a*.92);}', { transparent: true, depthWrite: false }); m.renderOrder = 44;
+    'varying vec2 q;varying float A;varying vec3 P;void main(){float a=A*smoothstep(1.,.2,length(q));if(a<.01)discard;\n#ifdef REAL\ngl_FragColor=vec4(through(skylight(vec3(0.,.4,0.))*1.25+sunlight()*.22,P),a*.72);return;\n#endif\ngl_FragColor=vec4(mix(vec3(.96,.98,1.06),vec3(1.2,.96,.86),dawn),a*.92);}', { transparent: true, depthWrite: false }); m.renderOrder = 44;
   return { mesh: m, amount, wind: wind.value, update(dt) { slow += dt; blown.value.addScaledVector(wind.value, dt); } };
 }
 // A drift. grow 0 to 1 is how much has settled; ember is the light inside it.
@@ -58,9 +85,19 @@ export function makeDrift(E, view, x, y, z, r, height, yaw = 0) {
 // The clouds from above, all the way out.
 export function makeCloudSea(E, view, y, cz) {
   const P = [], ix = [], U = 150, W = 130; for (let j = 0; j <= W; j++) for (let i = 0; i <= U; i++) { const a = i / U * 2 - 1, b = j / W; P.push(Math.sign(a) * Math.pow(Math.abs(a), 1.7) * 150, 0, cz + 30 - 190 * Math.pow(b, 1.6)); if (i < U && j < W) { const o = j * (U + 1) + i; ix.push(o, o + 1, o + U + 1, o + 1, o + U + 2, o + U + 1); } }
-  const show = { value: 0 }, m = mesh(E, view, geo(E, [['position', P, 3]], ix), { show, level: { value: y } }, `uniform float level,clock;varying vec3 P;varying float H;${NOISE}float roll(vec2 p){float a=0.,k=1.;p=p*.055+vec2(clock*.006,0.);for(int i=0;i<4;i++){a+=k*abs(2.*vn(p)-1.);k*=.50;p=p*2.1+4.3;}return a*1.45+.28;}void main(){P=position;H=roll(P.xz);P.y=level+(H-1.15)*2.6;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+  const show = { value: 0 }, m = mesh(E, view, geo(E, [['position', P, 3]], ix), { show, level: { value: y } }, `uniform float level,clock;varying vec3 P;varying float H;${NOISE}float roll(vec2 p){float a=0.,k=1.;p=p*.055+vec2(clock*.006,0.);for(int i=0;i<4;i++){a+=k*abs(2.*vn(p)-1.);k*=.50;p=p*2.1+4.3;}return a*1.45+.28;}void main(){P=position;H=roll(P.xz);P.y=level+(H-1.15)*${E.real ? '2.3' : '2.6'};gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
     `uniform float show;varying vec3 P;varying float H;float roll(vec2 p){float a=0.,k=1.;p=p*.055+vec2(clock*.006,0.);for(int i=0;i<6;i++){a+=k*abs(2.*vn(p)-1.);k*=.50;p=p*2.1+4.3;}return a*1.45+.28;}
-    void main(){float e=.5,h=roll(P.xz),gx=roll(P.xz+vec2(e,0.))-h,gz=roll(P.xz+vec2(0.,e))-h;vec3 n=normalize(vec3(-gx*3.2,1.,-gz*3.2));float k=smoothstep(.12,.40,dot(n,sun)+.10*(h-1.1)),d=length(P-cameraPosition);vec3 lo=mix(vec3(.42,.54,.90),vec3(.40,.31,.66),dawn),hi=mix(vec3(1.05,1.06,1.12),vec3(1.34,.92,.74),dawn);vec3 c=mix(lo,hi,k)*(.86+.16*smoothstep(.6,1.6,h));float a=show*smoothstep(1.2,7.,d);if(a<.01)discard;gl_FragColor=vec4(haze(c,P),a);}`, { transparent: true, depthWrite: true }); m.renderOrder = 20; return { mesh: m, show };
+    #ifdef REAL
+    // The tops of low cloud: soft heaps, barely shaded, blue in the hollows, and lost in the light far out.
+    float soft(vec2 p){float a=0.,k=1.;p=p*.042+vec2(clock*.005,0.);for(int i=0;i<5;i++){float v=2.*vn(p)-1.;a+=k*(1.-v*v);k*=.47;p=p*2.07+4.3;}return a;}
+    void main(){float d=length(P-cameraPosition),e=.9+d*.02,h=soft(P.xz),gx=soft(P.xz+vec2(e,0.))-h,gz=soft(P.xz+vec2(0.,e))-h;vec3 n=normalize(vec3(-gx*8.5/e,1.,-gz*8.5/e));
+      float k=smoothstep(-.10,.85,dot(n,sun)+.34*(h-1.25)),s=max(0.,dot(normalize(P-cameraPosition),sun));
+      vec3 lo=mix(vec3(.44,.52,.64),vec3(.245,.265,.385),dawn),hi=mix(vec3(.98,.99,1.),vec3(1.02,.66,.50),dawn),c=mix(lo,hi,k)*(.80+.20*smoothstep(.8,1.7,h));c+=mix(vec3(.10,.09,.07),vec3(.62,.28,.10),dawn)*pow(s,10.);
+      float a=show*smoothstep(1.2,9.,d);if(a<.01)discard;gl_FragColor=vec4(through(c,P),a);return;}
+    #else
+    void main(){float e=.5,h=roll(P.xz),gx=roll(P.xz+vec2(e,0.))-h,gz=roll(P.xz+vec2(0.,e))-h;vec3 n=normalize(vec3(-gx*3.2,1.,-gz*3.2));float k=smoothstep(.12,.40,dot(n,sun)+.10*(h-1.1)),d=length(P-cameraPosition);vec3 lo=mix(vec3(.42,.54,.90),vec3(.40,.31,.66),dawn),hi=mix(vec3(1.05,1.06,1.12),vec3(1.34,.92,.74),dawn);vec3 c=mix(lo,hi,k)*(.86+.16*smoothstep(.6,1.6,h));float a=show*smoothstep(1.2,7.,d);if(a<.01)discard;gl_FragColor=vec4(haze(c,P),a);}
+    #endif
+`, { transparent: true, depthWrite: true }); m.renderOrder = 20; return { mesh: m, show };
 }
 // A heap of the same snow, any shape. f(u, v) gives [x, y, z, land]: where the top is, and the ground under it.
 // gap is a hole in it: x, z, how wide, and how far gone. side is which way a channel runs across, or nothing for a bowl.

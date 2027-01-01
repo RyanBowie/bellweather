@@ -2,7 +2,7 @@
 // They stir when somebody walks through them. show(s) says how much is there, from 0 to 1.
 const hash = n => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); };
 // For the realistic look: a thin flake of gold that shines when it tilts, with a little of its own warmth.
-const REAL = `{float e=smoothstep(.80,.62,d),edge=smoothstep(.35,.75,d)*e,warm=exp(-l*l*1.1)*.20;vec3 gold=mix(vec3(.62,.34,.075),vec3(1.5,1.02,.42),edge*.55+G*.8);float k=max(e*.92,warm)*A;if(k<.012)discard;gl_FragColor=vec4(mix(vec3(.95,.50,.13),gold,e),k);return;}`;
+const REAL = `{float e=smoothstep(.80,.62,d),edge=smoothstep(.35,.75,d)*e,warm=exp(-l*l*1.1)*.20;vec3 gold=mix(mix(vec3(.66,.235,.008),vec3(.62,.34,.075),festival),mix(vec3(1.15,.52,.040),vec3(1.5,1.02,.42),festival),edge*.55+G*.8);e=mix(min(1.,e*1.35),e,festival);float k=max(e*.92,warm)*A;if(k<.012)discard;gl_FragColor=vec4(mix(vec3(.95,.50,.13),gold,e),k);return;}`;
 export function makeTrail(E, view, { place, from, to, ground = () => 0, per = 40, wide = .50, wander = .34, show = () => 1, side = () => 0, layers = [] }) {
   // Keep clear stone between flakes. Chapter scripts still control when the trail appears.
   const at = [], way = [], n = Math.round((to - from) * per * .23); for (let i = 0; i < n; i++) {

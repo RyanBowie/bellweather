@@ -55,7 +55,7 @@ export const market = {
     g.view.render(.016, false, null, .016, false); for (const [o, was] of all) o.frustumCulled = was; S.hide();
   },
   update(t, dt, s, g) {
-    this.barrel.update(t, dt);
+    this.barrel.update(t, dt); if (g.E.real) g.E.flat = this.floor(s);
     if (g.first) {
       if (g.quest?.update && g.quest !== this.stall) g.quest.update(t, dt, this.fx, g);
       if (!g.quest && this.guide) {
