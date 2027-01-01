@@ -72,7 +72,7 @@ test('Rain Gate hints solve the paired dials even after extra twists', () => {
   }
 });
 
-function follow(run, limit, dt, event) {
+function follow(run, limit, dt, event, lead = .4) {
   const { r, action, step } = run;
   let issued = -1;
   for (let t=0; t<80 && r.distance<limit; t+=dt) {
@@ -80,7 +80,7 @@ function follow(run, limit, dt, event) {
     if (row && r.phase === 'running') {
       const gap = row.at - r.distance;
       if (gap < 6.4 && r.lane !== row.guide) action(r.lane < row.guide ? 'right' : 'left');
-      if (gap < .4*r.speed+.23 && issued !== r.index) {
+      if (gap < lead*r.speed+.23 && issued !== r.index) {
         issued = r.index;
         const obstacle = row.lanes[r.lane+1];
         assert.notEqual(obstacle, 'X');
@@ -102,6 +102,25 @@ test('Ember’s lane, jump and slide cues can clear the whole market at both spe
     assert.equal(events.filter(e => e === 'checkpoint').length, 2);
     assert.equal(events.filter(e => e === 'finish').length, 1);
     assert.ok(!events.includes('hit') && !events.includes('caught'));
+  }
+});
+
+test('the sprint accelerates through the last basket and leaves room to land a late jump', () => {
+  for (const calm of [false, true]) {
+    const run = makeRun(calm), speeds = [];
+    follow(run, LENGTH, 1/20, event => {
+      if (event === 'clear') speeds.push(run.r.speed);
+    }, .18);
+    assert.equal(speeds.length, route.length);
+    assert.ok(speeds.every((v, i) => !i || v > speeds[i-1]));
+    if (calm) {
+      assert.ok(speeds.at(-1) < 6);
+    } else {
+      assert.ok(speeds[0] >= 5 && speeds[0] < 6);
+      assert.ok(speeds.at(-1) > 2 * speeds[0]);
+    }
+    assert.equal(run.r.air, 0);
+    assert.equal(run.r.y, 0);
   }
 });
 

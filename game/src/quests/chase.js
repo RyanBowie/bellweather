@@ -54,7 +54,7 @@ function dashboard(g, panel, r) {
     if (r.phase === 'caught') line = 'Caught! Try again';
     else if (r.phase === 'finished') line = 'Safe in the crowd';
     else if (r.phase === 'ready') line = r.checkpoint ? 'Ready…' : 'Follow Ember';
-    else if (g.t < until) line = notice;
+    else if (g.t < until && gap > r.speed * .6) line = notice;
     else if (r.index < 2) line = side;
     else if (gap < 10 && next) {
       const lane = next.lanes[r.lane+1];
@@ -94,13 +94,23 @@ export async function marketRun(g) {
   pip.visible = true;
   pip.light = 1;
   pip.sparkle = 2;
+  // Ember reaches each row before Bramble. Lead the next lane change by
+  // that distance at sprint speed so there is still time to follow her.
+  function guideRow() {
+    const row = route[r.index];
+    const lead = clamp((r.speed - 5) * .5, 0, 2.7);
+    return row && row.at - r.distance < lead ? route[r.index + 1] : row;
+  }
   g.pipAt = t => {
-    const next = route[r.index], gap = next?.at - r.distance;
+    const next = guideRow();
     const obstacle = next?.lanes[next.guide+1];
-    const near = next ? Math.exp(-((gap-4.55)**2)/3) : 0;
+    // Account for Ember's spring motion and keep each swoop visible at speed.
+    const reach = 3.1 + r.speed * .34;
+    const gap = next ? next.at - r.distance - reach : Infinity;
+    const width = Math.max(1.7, r.speed * .24);
+    const near = Math.exp(-((gap / width) ** 2));
     const y = !next ? .96 : obstacle === '^' ? 1.05+.67*near : obstacle === 'v' ? 1.05-.65*near : 1.02;
-    // Account for the lead lost to Ember's spring motion as Bramble speeds up.
-    const s = g.s + 3.1 + r.speed * .34;
+    const s = g.s + reach;
     return { s,u:guide,y:ch.floor(s)+y+.07*Math.sin(t*5),
       look:r.phase==='ready' || r.phase==='caught' ? 'cat' : 'ahead',soft:0,near:2 };
   };
@@ -137,7 +147,7 @@ export async function marketRun(g) {
       const u = i===0 ? g.u*.64 : (i===1 ? -1 : 1)*(1.32-.42*slip) + .17*g.u;
       const p = ch.place(s,u,ch.floor(s));
       a.speed=r.speed;
-      a.stride+=r.speed*dt/.97;
+      a.stride+=g.activity.strideDelta*.95;
       a.yaw=Math.PI-Math.atan2(g.u-u,back)*.32;
       a.pos.set(p.x,p.y,p.z);
       a.v.set(0,0,-r.speed);
@@ -153,9 +163,9 @@ export async function marketRun(g) {
     g.air=r.y>0;
     g.fy=ch.floor(g.s)+r.y;
     g.yaw=clamp((oldX-r.x)/dt*.045,-.32,.32);
-    const next=route[r.index];
+    const next=guideRow();
     const goal=next && next.at-r.distance < 12 ? next.guide*WIDTH : 0;
-    guide+=(goal-guide)*(1-Math.exp(-dt*6));
+    guide+=(goal-guide)*(1-Math.exp(-dt*Math.max(6, r.speed)));
     camX+=(r.x*.30-camX)*(1-Math.exp(-dt*6));
     camY+=(ch.floor(g.s)+.135*r.y-camY)*(1-Math.exp(-dt*9));
     shake*=-Math.exp(-dt*14);
@@ -166,7 +176,11 @@ export async function marketRun(g) {
     g.act({ response:20, pitch:.1*crouch, rise:-.67*crouch, tilt:.08*crouch-.045*r.vy,
       dip:.36*crouch+.22*r.stumble, up:[stretch*.24,stretch*.24],
       out:[thrust,thrust,-.3*stretch,-.3*stretch] });
-    if (Math.floor(oldDistance/.71) !== Math.floor(r.distance/.71) && !g.air && !sliding) sound.step_(.38);
+    // Lengthen the running stride so the sprint doesn't double the paw cadence.
+    const stride = .92 + .14 * Math.max(0, r.speed - 5);
+    g.activity.strideDelta = Math.max(0, r.distance - oldDistance) / stride;
+    const beat = g.hero.stride + g.activity.strideDelta;
+    if (Math.floor(beat) !== Math.floor(g.hero.stride) && !g.air && !sliding) sound.step_(.38);
     pursuit(dt);
     hud.update();
   };

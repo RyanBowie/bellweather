@@ -23,7 +23,7 @@ export function makeRun(calm = false) {
   };
   let buffered = 0;
   function action(move) {
-    if (r.phase !== 'running' && r.phase !== 'ready') return;
+    if (r.index === route.length || (r.phase !== 'running' && r.phase !== 'ready')) return;
     if (move === 'left' || move === 'right') {
       r.lane = clamp(r.lane + (move === 'left' ? -1 : 1), -1, 1);
     } else if (r.phase === 'running' && move === 'jump') {
@@ -55,8 +55,13 @@ export function makeRun(calm = false) {
     }
     r.stumble = Math.max(0, r.stumble - dt);
     r.danger = Math.max(0, r.danger - dt);
-    const speed = (4.4 + 2.4 * r.distance / LENGTH) * (calm ? .82 : 1);
+    // Build speed most steeply in the final third. Retries resume at the
+    // pace of that checkpoint. Still camera keeps the gentler original ramp.
+    const progress = r.distance / LENGTH;
+    const speed = calm ? (4.4 + 2.4 * progress) * .82 : 5 + 3.4 * progress + 2.4 * progress ** 2;
     r.speed += (speed * (r.stumble ? .58 : 1) - r.speed) * (1 - Math.exp(-dt * 7));
+    // Brake only after the last basket, leaving time for a late jump to land.
+    if (r.index === route.length) r.speed = Math.min(r.speed, Math.sqrt(22 * (LENGTH - r.distance)));
     r.distance = Math.min(LENGTH, r.distance + r.speed * dt);
     // Crossing the middle lane takes two deliberate inputs, even in midair.
     const dx = r.lane * WIDTH - r.x;
@@ -100,6 +105,7 @@ export function makeRun(calm = false) {
         event('hit', lane);
       }
       r.index++;
+      if (r.index === route.length) buffered = 0;
     }
     if (r.distance >= LENGTH) {
       r.phase = 'finished';
