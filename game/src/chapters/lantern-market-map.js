@@ -1,5 +1,6 @@
 // Lantern Market: one long street of stalls running down to the harbour.
 // The street runs north along -z from z = 26 to the quay at z = -15. x is metres right of centre.
+import { extendStreet } from '../quests/run-street.js';
 const H = Math.PI;
 export const FISH = [];                  // where each paper fish hangs, for the story to use
 export const boats = [[-9.5, -27, .5, 1, 1.25, 2.4], [8.5, -31, -.35, 1, 1.45, 2.6], [1.5, -47, .1, 1, 1.2, 4], [-3.4, -18.4, 1.5, 0, 1, .4], [5.4, -18.2, 1.7, 0, .95, .4], [-23, -40, .8, 1, 1.5, 4], [25, -44, -.7, 1, 1.5, 4]]; // the fourth must be a rowing boat
@@ -8,6 +9,7 @@ export function buildMarket(E, chase = false) {
   return (pen, world) => {
     const K = E.kit, T = K.textures, D = K.prints, r = (a, b) => K.rand(a, b), WOOD = 0x7a4a2f, DARK = 0x4a2f28, BEAM = 0x5b3a2c, GOLD = 0xe0a94a, CREAM = 0xfbe9c8, RED = 0xc63a32, TEAL = 0x2c7d80, OCHRE = 0xe0912f, INDIGO = 0x2f4470, PLUM = 0x7a3a5e, GREEN = 0x4c7a52;
     K.seed(20261229);
+    if (chase) extendStreet(pen,K);
     // ---- ground: wide paving, a raised step at the way in, the quay and its edge
     K.ground(pen, -15, 15, -15.5, 24.4, 0, 5); K.ground(pen, -15, 15, 24.4, 36, .2, 5); for (let x = -3.6; x < 3.7; x += 1.2) pen.box(x + .6, .15, 24.42, 1.17, .14, .34, 0x9a8f92, T.stone);
     for (let x = -14.4; x < 15; x += 1.6) pen.box(x, .05, -15.35, 1.56, .2, .5, 0x8d8790, T.stone); for (let x = -13; x < 14; x += 2.6) { pen.post(x, .38, -15.1, .13, .8, DARK, T.bark, .15, 10); for (let i = 0; i < 3; i++) pen.post(x, .5 + i * .05, -15.1, .165, .045, 0xc9a76a, T.silk, .165, 10); if (x < 11) K.rope(pen, [x, .52, -15.1], [x + 2.6, .52, -15.1], .07, .022, 0xc9a76a); }

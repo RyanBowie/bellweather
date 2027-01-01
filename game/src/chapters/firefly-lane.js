@@ -197,13 +197,31 @@ export const lane = {
       g.control = false; g.free = false; this.pace = 1;
       T.reach.value = 1e3;
       g.shot = () => ({ straight: 1, eye: [GATE - .9, .95, .5], look: [GATE + 3.4, -.1, 1.75], fov: 58 });
-      g.pipAt = t => ({ s: GATE + 1, u: .2 * Math.sin(t * 2.3), y: .92 + .12 * Math.sin(t * 3), look: 'cat' });
+      // Keep the returning fish and her image in the paving in the same shot.
+      const watchPool = () => place(GATE + 2.6, .05, .13);
+      if (g.first) g.gazeAt = watchPool;
+      g.pipAt = t => ({ s: GATE + 2.76, u: .18 * Math.sin(t * 2.3), y: .67 + .055 * Math.sin(t * 3), look: 'cat', soft: .1, near: 2 });
       await Promise.all([lines, g.wait(1.2)]);
       g.quest = null;
       await say('I’ll just catch them up.', 'pip-happy');
       // As high as the gutter, and no higher.
-      sound.whoosh(.06, 1.2); g.pipAt = () => ({ s: GATE + 2.8, u: .05, y: 3.3, look: 'up' }); await g.wait(1.9); g.pipAt = t => ({ s: GATE + 2.75, u: .05 + .18 * Math.sin(t * 9), y: 3.0 + .12 * Math.sin(t * 13), look: 'up' }); await g.wait(1.2); g.pipAt = () => ({ s: GATE + 1.7, u: .05, y: .85, look: 'cat', slow: 1 }); g.shot = () => ({ straight: 1, eye: [GATE - 1.0, .95, .85], look: [GATE + 2.2, -.05, .92], fov: 48 }); await g.wait(2.2); await say('My fin’s gone wrong. I can only do low.', 'pip-lost');
-      g.pipAt = () => ({ s: GATE + 1.75, u: .25, y: .72, look: 'ahead' }); g.shot = () => ({ straight: 1, eye: [GATE + .35, .62, .62], look: [GATE + 6.5, -.40, .42], fov: 44 }); await g.wait(2.8); await say('It’s quite dark, that way.', 'pip-lost');
+      g.gazeAt = null;
+      sound.whoosh(.06, 1.2);
+      g.pipAt = () => ({ s: GATE + 2.8, u: .05, y: 3.3, look: 'up' });
+      await g.wait(1.9);
+      g.pipAt = t => ({ s: GATE + 2.75, u: .05 + .18 * Math.sin(t * 9), y: 3.0 + .12 * Math.sin(t * 13), look: 'up' });
+      await g.wait(1.2);
+      g.pipAt = () => ({ s: GATE + 2.62, u: -.13, y: .61, look: 'cat', slow: 1, soft: .1, near: 2 });
+      g.shot = () => ({ straight: 1, eye: [GATE - 1.0, .95, .85], look: [GATE + 2.2, -.05, .24], fov: 48 });
+      await g.wait(1.35);
+      if (g.first) g.gazeAt = watchPool;
+      await g.wait(.85);
+      await say('My fin’s gone wrong. I can only do low.', 'pip-lost');
+      g.pipAt = () => ({ s: GATE + 2.52, u: .22, y: .65, look: 'ahead', soft: .1, near: 2 });
+      g.shot = () => ({ straight: 1, eye: [GATE + .35, .62, .62], look: [GATE + 6.5, -.40, -.28], fov: 44 });
+      await g.wait(2.8);
+      await say('It’s quite dark, that way.', 'pip-lost');
+      g.gazeAt = null;
       g.pipAt = near(1.0, .3, .16); g.shot = () => ({ eye: [GATE + 1.35, 1.5, .55], look: [GATE + .1, 0, .40], fov: 42 }); act({ pitch: .3 }); await g.wait(1.7); await say('You could come. If you wanted. I’m not scared.', 'pip');
       // He looks back at his dry doorway, then at Ember. Then he steps out, onto the first piece of gold.
       g.shot = () => ({ eye: [GATE + 2.0, -.75, .95], look: [GATE - 3, .15, .8], fov: 44 }); g.pipAt = near(1.0, .7, .45); if (g.first) { const d = place(2.2, -1.5); g.gazeAt = () => ({ x: d.x, y: .5, z: d.z }); } act({ pitch: .05, yaw: 0 }); await g.moveCat(g.s, 0, .9, .7); act({ pitch: .02, yaw: .8 }); await g.wait(2.2); g.gazeAt = null; act({ yaw: 0 }); await g.moveCat(g.s, 0, 0, .8); act({ yaw: -.4 }); await g.wait(1.2); act({ yaw: 0 });

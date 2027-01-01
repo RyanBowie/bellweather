@@ -7,27 +7,33 @@ const smooth = k => k * k * (3 - 2 * k);
 export async function pounce(g, quest) {
   const { ch, fx, sound, pip } = g;
   const hud = document.getElementById('hud');
-  let cameraS = g.s, cameraU = 0, side = 1, target, hit;
-  const shot = () => ({
-    eye: [cameraS - 2.14, 1.32 * side + cameraU, 2.03],
-    look: [cameraS + 1.1, cameraU, .37],
-    fov: 47, focus: 3.4
-  });
+  let cameraS = g.s, cameraU = 0, side = 1, lift = 0, target, hit;
+  const shot = () => {
+    const portrait = g.cam.aspect < .85;
+    const back = portrait ? 2.65 : 1.66;
+    return {
+      eye: [cameraS - back, (portrait ? 1.28 : 2.04) * side + cameraU, 1.23 + lift],
+      look: [cameraS + .64, cameraU, (portrait ? .25 : .56) + lift],
+      fov: 48, focus: portrait ? 3.4 : 2.89, tracking: true, aperture: .9
+    };
+  };
   const play = playShot(g, shot, (code, down) => {
     if (down && (code === 'Space' || code === 'A')) wheel.strike();
   });
+  play.panel.className = 'pouncing';
   const wheel = timingWheel(g, play.panel, 'pounce', success => { hit = success; });
   wheel.hide();
-  const rest = () => g.act({ pitch: .06, yaw: 0, tilt: 0, rise: 0, dip: 0, out: [0, 0], up: [0, 0] });
-  g.pipAt = t => ({ s: g.s + 2.9, u: -side * .86 + .16 * Math.sin(3 * t), y: 1.12 + .11 * Math.sin(4 * t), look: 'cat', soft: .18, near: 2 });
+  const rest = () => g.act({ pitch: .06, yaw: 0, tilt: 0, rise: 0, dip: 0, blink: 0, out: [], up: [], response: 12 });
+  g.pipAt = t => ({ s: g.s + 3.34, u: -side * .46 + .16 * Math.sin(3 * t), y: 1.39 + .11 * Math.sin(4 * t), look: 'cat', soft: .18, near: 2 });
   g.activity.update = dt => {
     const blend = 1 - Math.exp(-dt * 7);
     cameraS += (g.s - cameraS) * blend;
     cameraU += (g.u * .4 - cameraU) * blend;
+    lift += (g.fy * (g.prefs.calm ? .18 : .4) - lift) * blend;
     if (!target) return;
     wheel.update();
-    const wiggle = g.prefs.calm ? 0 : Math.sin(g.t * 19);
-    g.act({ pitch: -.06, dip: .33, tilt: .13, rise: -.075, yaw: .075 * wiggle });
+    const wiggle = g.prefs.calm ? 0 : Math.sin(g.t * 14);
+    g.act({ pitch: -.12, dip: .26, tilt: .12, rise: -.29, yaw: .055 * wiggle, out: [.16, .16, .29, .29] });
     g.yaw = Math.atan2(g.u - target.u, target.s - g.s) + .045 * wiggle;
     const p = ch.place(target.s, target.u);
     for (let i = 0; i < 36; i++) {
@@ -51,34 +57,62 @@ export async function pounce(g, quest) {
       });
       do {
         hud.querySelector('span').textContent = 'Pounce on the light';
-        target = o;
         hit = null;
+        const s = g.s, u = g.u;
+        const ds = o.s - s, du = o.u - u;
+        const angle = Math.atan2(-du, ds);
+        const yaw = g.yaw;
+        await g.tween(.28, k => { g.yaw = mix(yaw, angle, smooth(k)); });
+        target = o;
         wheel.start([0, .41, .63, .32][o.i], o.i - 1);
         await g.until(() => hit !== null);
         target = null;
-        const s = g.s, u = g.u;
+        g.yaw = angle;
+        g.act({ rise: -.56, tilt: .055, dip: .34, yaw: 0, out: [.27, .27, .44, .44], response: 26 });
+        await g.wait(.14);
+        // Launch from the haunches, reach with both forepaws, then bring the
+        // back feet underneath. The leading paw meets the light on descent.
+        const height = hit ? .49 + .09 * ds : .28;
+        const duration = Math.sqrt(8 * height / 10.8);
+        const travel = hit ? 1 - .21 / Math.hypot(ds, du) : .34;
         g.air = true;
         sound.whoosh(.08, .24);
-        g.act({ dip: 0, tilt: -.1, rise: 0, pitch: .1, out: [1, 1], up: [.45, .45] });
-        const height = hit ? .24 + (o.s - s) * .14 : .19;
-        await g.tween(Math.sqrt(8 * height / 14), k => {
-          const stretch = hit ? k : .2 * Math.sin(k * Math.PI);
-          g.s = mix(s, o.s, stretch);
-          g.u = mix(u, o.u, stretch);
+        await g.tween(duration, k => {
+          const span = Math.sin(k * Math.PI);
+          const push = Math.max(0, 1 - 2 * k);
+          const tuck = smooth(Math.max(0, (k - .54) / .46));
+          const reach = .58 * span + .19 * push;
+          const rear = -.44 * span + .48 * tuck;
+          g.s = s + ds * k * travel;
+          g.u = u + du * k * travel;
           g.fy = 4 * height * k * (1 - k);
-          if (k > .65) rest();
-          if (k > .72 && hit && o.got === undefined) quest.catch(g, o);
+          g.activity.vy = 4 * height * (1 - 2 * k) / duration;
+          g.act({
+            tilt: -.38 * push + .32 * tuck, rise: 0, dip: 0, pitch: .24 * span - .08 * tuck,
+            out: [reach, reach * .87, rear, rear * .85],
+            up: [.41 * push - .23 * tuck, .28 * push - .2 * tuck, .48 * tuck, .39 * tuck]
+          });
+          if (hit && k >= .79 && o.got === undefined) quest.catch(g, o);
+          if (!hit) o.bounce = .45 * span;
         });
-        g.fy = 0;
+        g.activity.vy = g.fy = 0;
         g.air = false;
         sound.step_(.85);
-        g.kick(ch.place(g.s, g.u), 7);
+        g.kick(ch.place(g.s + .22, g.u), 7);
+        g.act({ tilt: .14, rise: -.45, dip: .31, pitch: .16, blink: 1,
+          out: [.34,.24,.46,.36], up: [0,0,.1,.09] });
+        await g.wait(.13);
+        rest();
         if (hit) {
           pip.sparkle = 4;
-          await g.wait(.48);
           wheel.hide();
+          await g.wait(.42);
         } else {
-          await g.tween(.62, k => { o.bounce = .45 * Math.sin(k * Math.PI); });
+          await g.wait(.19);
+          await g.tween(.43, k => {
+            g.s = s + ds * travel * (1 - smooth(k));
+            g.u = u + du * travel * (1 - smooth(k));
+          });
         }
       } while (!hit);
     }

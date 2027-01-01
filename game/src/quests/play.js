@@ -29,6 +29,7 @@ export function playShot(g, shot, input) {
   const bind = new AbortController();
   const listen = (el, type, cb) => el.addEventListener(type, cb, { capture: true, signal: bind.signal });
   const keys = new Set(['Space', 'KeyR', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyE', 'KeyF', 'Enter', 'ArrowUp', 'ArrowDown']);
+  if (g.preview === 'chase') { keys.add('KeyS'); keys.add('KeyW'); }
   function key(e) {
     if (g.ui.open || e.ctrlKey || e.metaKey || e.altKey || (!/^Digit[0-9]$/.test(e.code) && !keys.has(e.code))) return;
     e.preventDefault();
@@ -50,9 +51,15 @@ export function playShot(g, shot, input) {
       }
       const pad = [...(navigator.getGamepads?.() || [])].find(p => p?.connected);
       if (pad) {
+        g.padConnected = true;
         const buttons = [[0, 'A'], [14, 'ArrowLeft'], [15, 'ArrowRight'], [3, 'KeyR']];
+        if (this.course) buttons.push([1,'B'], [12,'ArrowUp'], [13,'ArrowDown']);
         if (!padReady) padReady = buttons.every(([i]) => !pad.buttons[i]?.pressed);
-        if (padReady) for (const [i, code] of buttons) press(code, !!pad.buttons[i]?.pressed);
+        if (padReady) for (const [i, code] of buttons) {
+          const stick = this.course && ((i===14 && pad.axes[0]<-.55) || (i===15 && pad.axes[0]>.55) ||
+            (i===12 && pad.axes[1]<-.55) || (i===13 && pad.axes[1]>.55));
+          press(code, !!(pad.buttons[i]?.pressed || stick));
+        }
       }
       this.update?.(dt);
     }
