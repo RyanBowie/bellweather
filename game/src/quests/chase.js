@@ -1,5 +1,5 @@
 import { playShot } from './play.js';
-import { makeRun, route, WIDTH, LENGTH, START } from './market-run.js';
+import { makeRun, route, decks, deckAt, WIDTH, LENGTH, START } from './market-run.js';
 import { runStreet } from './run-street.js';
 
 const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
@@ -55,10 +55,17 @@ function dashboard(g, panel, r) {
     else if (r.phase === 'finished') line = 'Safe in the crowd';
     else if (r.phase === 'ready') line = r.checkpoint ? 'Ready…' : 'Follow Ember';
     else if (g.t < until && gap > r.speed * .6) line = notice;
-    else if (r.index < 2) line = side;
+    else if (!r.index) line = side;
     else if (gap < 10 && next) {
       const lane = next.lanes[r.lane+1];
-      if (lane === '^' && !r.air) line = jump + ' to jump';
+      if (next.deck?.lane === r.lane && !r.air) {
+        const cue = lane === 'H' ? ' to climb higher' : r.deck ? ' to jump the gap' : ' to jump onto the cart';
+        if (gap < r.speed*.57+.23) line = 'Jump now!';
+        else if (gap < r.speed*1.35) line = jump + cue;
+      } else if (next.deck && r.index === 1 && r.lane !== next.guide) {
+        line = 'Follow Ember onto the turquoise cart';
+      } else if (lane === '^' && !r.air) line = jump + ' to jump';
+      else if (r.deck && lane === 'X' && !r.air) line = side;
       else if (lane === 'v' && !r.duck) line = duck + ' to slide';
       else if (lane === 'X' && r.index < 6) line = side;
     }
@@ -79,9 +86,10 @@ export async function marketRun(g) {
     c.actor.rest = false;
     c.actor.support = null;
   }
+  let level=0, ledge=0, rim=0, rimAt=0;
   let sliding=false, camX=0, camY=.2, guide=0, slip=0, crouch=0, shake=0;
   const shot = () => ({
-    eye: [g.s-3.55, camX, camY+2.04+shake],
+    eye: [g.s-3.55, camX, camY+2.12+ledge+shake],
     look: [g.s+3.4,camX*.68,camY+.42],
     fov: 53+(g.prefs.calm ? 0 : r.speed*.66), focus:6, aperture:.32, tracking:true
   });
@@ -109,14 +117,22 @@ export async function marketRun(g) {
     const gap = next ? next.at - r.distance - reach : Infinity;
     const width = Math.max(1.7, r.speed * .24);
     const near = Math.exp(-((gap / width) ** 2));
-    const y = !next ? .96 : obstacle === '^' ? 1.05+.67*near : obstacle === 'v' ? 1.05-.65*near : 1.02;
+    const y = !next ? .96 : obstacle === '^' ? 1.05+.67*near : obstacle === 'v' ? 1.05-.65*near
+      : next.deck?.lane === next.guide ? 1.02+.38*near : 1.02;
     const s = g.s + reach;
-    return { s,u:guide,y:ch.floor(s)+y+.07*Math.sin(t*5),
+    const above = deckAt(r.distance + reach, Math.round(guide / WIDTH))?.height ?? 0;
+    return { s,u:guide,y:ch.floor(s)+above+y+.07*Math.sin(t*5),
       look:r.phase==='ready' || r.phase==='caught' ? 'cat' : 'ahead',soft:0,near:2 };
   };
   function event(kind, value) {
     if (kind==='jump') sound.whoosh(.061,.25);
-    if (kind==='land') sound.step_(1.17);
+    if (kind==='land') {
+      sound.step_(1.17);
+      if (value) {
+        sound.tap(0,.32);
+        pip.sparkle=1.7;
+      }
+    }
     if (kind==='checkpoint') { sound.sparkle(); hud.message('Checkpoint',.86); }
     if (kind==='clear' && value!=='.') { pip.sparkle=1.84; sound.tap(0,.17); }
     if (kind==='hit' || kind==='caught') {
@@ -128,7 +144,8 @@ export async function marketRun(g) {
     }
     if (kind==='restart') {
       street.reset();
-      camX=guide=slip=crouch=0;
+      level=ledge=rim=rimAt=camX=guide=slip=crouch=0;
+      camY=ch.floor(START+r.distance);
       const p=ch.place(START+r.distance+3.34,0,1.18);
       pip.pos.set(p.x,p.y,p.z);
       g.pv.x=g.pv.y=g.pv.z=0;
@@ -145,7 +162,14 @@ export async function marketRun(g) {
       const back = (i===0 ? 2.52 : 2.14+.26*(i-1)) - slip*1.12;
       const s = g.s - back;
       const u = i===0 ? g.u*.64 : (i===1 ? -1 : 1)*(1.32-.42*slip) + .17*g.u;
-      const p = ch.place(s,u,ch.floor(s));
+      // The pursuers bound up and down the same stacks, a few steps behind.
+      let lift = 0;
+      for (const d of decks) {
+        if (d.lane !== Math.round(u / WIDTH)) continue;
+        const over = clamp(Math.min(r.distance-back-d.start+1.7,d.end-r.distance+back+1.7)/1.7,0,1);
+        lift = Math.max(lift, d.height*over*(2-over));
+      }
+      const p = ch.place(s,u,ch.floor(s)+lift);
       a.speed=r.speed;
       a.stride+=g.activity.strideDelta*.95;
       a.yaw=Math.PI-Math.atan2(g.u-u,back)*.32;
@@ -160,18 +184,29 @@ export async function marketRun(g) {
     street.update(r.distance);
     g.s=START+r.distance;
     g.u=r.x;
-    g.air=r.y>0;
+    g.air=!!r.air;
     g.fy=ch.floor(g.s)+r.y;
     g.yaw=clamp((oldX-r.x)/dt*.045,-.32,.32);
     const next=guideRow();
     const goal=next && next.at-r.distance < 12 ? next.guide*WIDTH : 0;
     guide+=(goal-guide)*(1-Math.exp(-dt*Math.max(6, r.speed)));
     camX+=(r.x*.30-camX)*(1-Math.exp(-dt*6));
-    camY+=(ch.floor(g.s)+.135*r.y-camY)*(1-Math.exp(-dt*9));
+    // Hold the horizon through a leap, then track the new running height.
+    const below = deckAt(r.distance, Math.round(r.x / WIDTH))?.height ?? 0;
+    level = g.air ? Math.min(Math.max(level,below),r.y) : r.y;
+    camY+=(ch.floor(g.s)+level+.19*(r.y-level)-camY)*(1-Math.exp(-dt*9));
+    // The lens passes the edge after Bramble does. Keep it high enough to
+    // see his landing over the cats still on top, with the aim following him.
+    if (level >= rim || r.distance > rimAt + 4.15) {
+      rim = level;
+      rimAt = r.distance;
+    }
+    const drop = rim - level;
+    ledge += (drop * 1.38 - ledge) * (1 - Math.exp(-dt * (drop > 0 ? 12 : 7)));
     shake*=-Math.exp(-dt*14);
     sliding = r.duck>0;
     crouch+=((sliding ? 1 : 0)-crouch)*(1-Math.exp(-dt*22));
-    const stretch = Math.min(1,r.y*1.6);
+    const stretch = g.air ? Math.min(1, r.air*8, r.y*1.6) : 0;
     const thrust = .39*stretch + .6*crouch;
     g.act({ response:20, pitch:.1*crouch, rise:-.67*crouch, tilt:.08*crouch-.045*r.vy,
       dip:.36*crouch+.22*r.stumble, up:[stretch*.24,stretch*.24],

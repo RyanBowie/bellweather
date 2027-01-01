@@ -24,7 +24,7 @@ const previews = {
   pounce: [1, 'Firefly Lane', 'Follow Ember, then spring for the lights', 'Pounce'],
   gate: [1, 'The Rain Gate', 'Two clues overhead. One buried in the leaves.', 'Rain Gate'],
   bells: [4, 'The Fish Bells', 'Listen for three taps at the paper fish stall', 'Fish Bells'],
-  chase: [3, 'Market Run', 'Dodge carts, jump baskets and slide under banners', 'Market Run']
+  chase: [3, 'Market Run', 'Leap onto the turquoise carts and race across the market', 'Market Run']
 };
 const preview = Object.hasOwn(previews, sample) ? sample : null;
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private browsing */ }
