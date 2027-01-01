@@ -181,3 +181,34 @@ body:has(.pouncing) #bark{top:auto;bottom:7vh;left:40%;max-width:62vw;transform:
 .gate-dials .ask-ember:hover{background:#684557}
 @media(max-height:475px){.gate-dials{font-size:14px;bottom:1.5vh;padding:.5em .85em;gap:.25em .95em}.gate-dials i{font-size:1.55em}.gate-pick.found{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.gate-dials i{transition:none}}
+
+/* The games: a line of progress, the stars at the end, and the page in the storybook. */
+#hud.tally{flex-wrap:wrap;width:fit-content;max-width:min(330px,calc(100vw - 88px));border-radius:18px;gap:0 .4em}
+#hud.tally small{flex-basis:100%;font-size:.9em;color:#a8fff0}
+#hud.tally small.beats{font-size:1.5em;line-height:1.25;white-space:pre;color:#ffdc87}
+#result{position:fixed;left:50%;top:max(5vh,env(safe-area-inset-top));transform:translateX(-50%);z-index:13;display:grid;justify-items:center;padding:.5em 1.6em .7em;border-radius:26px;background:#11182dd9;box-shadow:0 4px 22px #0a0c2070;font-size:clamp(16px,1.6vw,23px);line-height:1.3;pointer-events:none;text-align:center;animation:rise .5s;transition:opacity .8s}
+#result.leave{opacity:0}
+#result div{font-size:1.9em;line-height:1.15;letter-spacing:.08em}
+#result i,#games i{font-style:normal;color:#5b6480}
+#result i.on{color:#ffdc87;text-shadow:0 0 .5em #ffac39;animation:star .5s backwards}
+#result i.on:nth-child(1){animation-delay:.25s}#result i.on:nth-child(2){animation-delay:.47s}#result i.on:nth-child(3){animation-delay:.69s}
+@keyframes star{from{opacity:0;scale:2.2}}
+#result span{font-size:.9em;color:#ffe8be}
+#games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#games a{display:grid;grid-template-columns:auto 1fr;gap:0 .6em;align-items:baseline;padding:8px 12px 9px;color:var(--ink);text-decoration:none;background:#ecd7ab;border-radius:7px 11px 8px 12px;font-size:17px;line-height:1.25}
+#games a:hover{background:#f8e8c4}#games a:focus-visible{outline:3px solid var(--red)}
+#games .stars{grid-row:span 2;align-self:center;white-space:nowrap}#games i{color:#c4a878}#games i.on{color:#c2571d}
+#games small{color:#775c44;font-size:.86em}
+/* The dark coming in from the edges when you look away. */
+#dread{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#03060d00 8%,#03060db8 46%,#02040af7 78%)}
+/* Leaves across your face. */
+#leaves{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#leaves i{position:absolute;border-radius:2% 88% 6% 88%;background:linear-gradient(125deg,#6f9a68,#35563f);filter:blur(2.5px);animation:brush linear forwards}
+@keyframes brush{from{translate:0 -46vh;opacity:0}18%{opacity:.95}70%{opacity:.9}to{translate:-12vw 78vh;rotate:95deg;opacity:0}}
+/* A gust: snow driven flat across the picture, near flakes over far ones. */
+#squall{position:fixed;inset:-20%;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(200deg,#c9d6ee70,#dfe8f8a0 60%,#c3d0ea80);rotate:14deg}
+#squall i{position:absolute;inset:0;background-repeat:repeat;animation:squall linear infinite}
+#squall i:nth-child(1){background-image:radial-gradient(90px 3px at 120px 40px,#fff,#fff0),radial-gradient(60px 2px at 320px 150px,#fff,#fff0),radial-gradient(110px 3px at 480px 250px,#ffffffd0,#fff0);background-size:560px 300px;--x:-560px;animation-duration:.42s}
+#squall i:nth-child(2){background-image:radial-gradient(170px 7px at 200px 120px,#ffffffd8,#fff0),radial-gradient(130px 5px at 620px 380px,#ffffffc0,#fff0);background-size:820px 520px;--x:-820px;animation-duration:.33s}
+#squall i:nth-child(3){background-image:radial-gradient(420px 26px at 500px 300px,#ffffff90,#fff0);background-size:1500px 900px;--x:-1500px;animation-duration:.52s;filter:blur(5px)}
+@keyframes squall{to{background-position-x:var(--x)}}

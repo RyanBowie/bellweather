@@ -25,6 +25,7 @@ export function buriedGold(E, view, kit, ch, { place, height, wall, spots }) {
       const L = Math.hypot(mid.x - G.x, mid.z - G.z), r = clamp((a - .6) / 1.5); for (let i = 0; i < 26; i++) { const k = i / 26 * r, x = mix(G.x, mid.x, k) + .10 * Math.sin(i * 3), z = mix(G.z, mid.z, k) + .10 * Math.cos(i * 5); fx.dot(x, height(x, z) + .04, z, .10, 0xffb040, .7 * (.6 + .4 * Math.sin(t * 5 + i)), 0); } void L;
       if (a > 1.9) { Q.melt = Math.min(1, Q.melt + dt / 2.6); bank.gap.w = smooth(Q.melt, 0, 1); if (Q.melt < 1) { fx.dot(mid.x, low + .4, mid.z, 1.6, 0xffa838, .5 * Math.sin(Math.PI * Q.melt), 0); if (Math.random() < dt * 22) fx.dot(mid.x + (Math.random() - .5) * 1.1, low + Math.random() * .8, mid.z + (Math.random() - .5), .30, 0xffffff, .20, 0); } } }
   };
+  Q.skip = g => { for (const o of Q.all) { o.done = true; o.dug = 3; o.k = 1; o.at = g.t - 30; } Q.melt = 1; bank.gap.w = 1; };
   Q.play = async (g, says) => {
     Q.busy = true; g.quest = Q; g.toys.push(...Q.toys()); const told = new Set(), once = (k, s) => { if (told.has(k) || !says[k]) return; told.add(k); g.bark(says[k], s); }; let last = g.t, led = null, seen = 0, hum = 0; const base = g.pipAt;
     await g.bark(says.start, 4.4);

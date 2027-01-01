@@ -147,7 +147,7 @@ export async function openGate(g, gate, props) {
   const hint = document.createElement('div');
   hint.className = 'gate-hint';
   hint.setAttribute('role', 'status');
-  let dials;
+  let dials, slips = 0;
   let phase = 'choose', pick = null, focus = 0, dug = null, entry = [], carry = null;
   const shot = () => ({
     eye: [gate - 6.02 - Math.max(0, 1 / g.cam.aspect - 1.3), 0, 1.58],
@@ -264,6 +264,7 @@ export async function openGate(g, gate, props) {
           hint.textContent = 'Uncover the buried tag';
           wheel.start(.53, 1);
           await g.until(() => dug !== null);
+          if (!dug) slips++;
           phase = 'busy';
           g.act({ dip: .35, pitch: .39, out: [1.3, 0], up: [1.36, 0] });
           await g.wait(.21);
@@ -313,6 +314,7 @@ export async function openGate(g, gate, props) {
     while (true) {
       await g.until(() => phase === 'check');
       if (code.matches(entry)) break;
+      slips++;
       sound.thump();
       hint.textContent = 'Still locked. Match each symbol above';
       lock.classList.add('wrong');
@@ -343,5 +345,6 @@ export async function openGate(g, gate, props) {
       for (const d of doors) d.mesh.position.x = d.x + d.sign * 1.78 * k*k*(3-2*k);
     });
     await g.wait(.52);
+    return slips;
   } finally { play.end(); }
 }

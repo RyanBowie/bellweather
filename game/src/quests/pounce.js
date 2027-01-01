@@ -7,6 +7,7 @@ const smooth = k => k * k * (3 - 2 * k);
 export async function pounce(g, quest) {
   const { ch, fx, sound, pip } = g;
   const hud = document.getElementById('hud');
+  let misses = 0;
   let cameraS = g.s, cameraU = 0, side = 1, lift = 0, target, hit;
   const shot = () => {
     const portrait = g.cam.aspect < .85;
@@ -67,6 +68,7 @@ export async function pounce(g, quest) {
         wheel.start([0, .41, .63, .32][o.i], o.i - 1);
         await g.until(() => hit !== null);
         target = null;
+        if (!hit) misses++;
         g.yaw = angle;
         g.act({ rise: -.56, tilt: .055, dip: .34, yaw: 0, out: [.27, .27, .44, .44], response: 26 });
         await g.wait(.14);
@@ -117,5 +119,6 @@ export async function pounce(g, quest) {
       } while (!hit);
     }
     await g.wait(.6);
+    return misses;
   } finally { play.end(); }
 }

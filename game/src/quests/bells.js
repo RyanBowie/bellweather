@@ -213,6 +213,7 @@ export async function echoBells(g, flutter) {
     flutter(1.4);
     await g.wait(.65);
     await g.moveCat(start.s, start.u, start.yaw, .57);
+    return misses;
   } finally {
     for (const b of bells) b.mesh.rotation.set(0, 0, 0);
     play.end();

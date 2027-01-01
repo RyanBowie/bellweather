@@ -78,7 +78,7 @@ function dashboard(g, panel, r) {
 export async function marketRun(g) {
   const { ch, sound, pip } = g;
   const { r, step, action } = makeRun(g.prefs.calm);
-  const street = runStreet(g);
+  const street = ch.street || runStreet(g);
   const cats = ['x','y','z'].map(n=>ch.cast[n]);
   for (const c of cats) {
     c.visible = true;
@@ -86,6 +86,7 @@ export async function marketRun(g) {
     c.actor.rest = false;
     c.actor.support = null;
   }
+  const score = { hits: 0, caught: 0 };
   let level=0, ledge=0, rim=0, rimAt=0;
   let sliding=false, camX=0, camY=.2, guide=0, slip=0, crouch=0, shake=0;
   const shot = () => ({
@@ -93,7 +94,7 @@ export async function marketRun(g) {
     look: [g.s+3.4,camX*.68,camY+.42],
     fov: 53+(g.prefs.calm ? 0 : r.speed*.66), focus:6, aperture:.32, tracking:true
   });
-  const play = playShot(g,shot,(key,down) => { if (down) action(bindings[key]); });
+  const play = playShot(g,shot,(key,down) => { if (down) action(bindings[key]); },['KeyS','KeyW']);
   swipes(play.panel,action);
   const hud = dashboard(g,play.panel,r);
   g.activity.course = r;
@@ -136,6 +137,7 @@ export async function marketRun(g) {
     if (kind==='checkpoint') { sound.sparkle(); hud.message('Checkpoint',.86); }
     if (kind==='clear' && value!=='.') { pip.sparkle=1.84; sound.tap(0,.17); }
     if (kind==='hit' || kind==='caught') {
+      score[kind==='hit' ? 'hits' : 'caught']++;
       street.breakThrough(r.index,value);
       sound.thump();
       shake=g.prefs.calm ? 0 : .12;
@@ -222,6 +224,7 @@ export async function marketRun(g) {
   try {
     await g.until(()=>r.phase==='finished');
     await g.wait(.65);
+    return score;
   } finally {
     for (const c of cats) c.visible=false;
     street.hide();

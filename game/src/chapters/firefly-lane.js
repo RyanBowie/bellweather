@@ -2,6 +2,7 @@ import { regrow, seams, makeGrass } from '../foliage.js';
 import { buildGate, openGate } from '../quests/gate.js';
 import { pounce } from '../quests/pounce.js';
 import { lostScales } from '../quests/scales.js';
+import { result, starsFor } from '../quests/score.js';
 import { showFilm, readyReel } from '../film.js';
 import { makeTrail } from '../trail.js';
 import { SIT, STAND } from '../pose.js';
@@ -131,7 +132,7 @@ export const lane = {
       const T = this.trail, Q = this.shine;
       T.amount.value = 1;
       g.shot = null; g.gazeAt = null; g.follow();
-      const doors = g.first && g.preview ? buildGate(g, GATE) : null;
+      const doors = g.first ? buildGate(g, GATE) : null;
       let lines;
       if (doors && g.preview === 'gate') {
         g.s = GATE - 3.18;
@@ -173,9 +174,10 @@ export const lane = {
           await g.bark('You’re good at this. You should be a fish.', 3);
         };
         lines = talk();
-        if (g.first && g.preview) {
+        if (g.first) {
           await g.until(() => Q.count === 1 && !g.air);
-          await pounce(g, Q);
+          const missed = await pounce(g, Q);
+          result(g, 'pounce', starsFor(-missed, 0, -2), missed ? missed + (missed === 1 ? ' miss' : ' misses') : 'Every light, first time');
           ui.hint(walk);
           await g.until(() => g.s > GATE - 5);
           ui.hint(null);
@@ -185,7 +187,8 @@ export const lane = {
       if (doors) {
         g.control = false;
         await lines;
-        await openGate(g, GATE, doors);
+        const slips = await openGate(g, GATE, doors);
+        result(g, 'gate', starsFor(-slips, 0, -3), slips ? slips + (slips === 1 ? ' slip' : ' slips') : 'Solved without a slip');
         g.control = true;
         g.low = g.s - .25;
         ui.hint(walk);

@@ -1,6 +1,6 @@
 // A short, directed shot with its own controls. Keep the chapter in first-person
 // mode so that the companion, story and checkpoint logic continue as usual.
-export function playShot(g, shot, input) {
+export function playShot(g, shot, input, more = []) {
   const { shot: previous, pipAt, free, control } = g;
   const panel = document.createElement('div');
   panel.id = 'play-shot';
@@ -29,7 +29,7 @@ export function playShot(g, shot, input) {
   const bind = new AbortController();
   const listen = (el, type, cb) => el.addEventListener(type, cb, { capture: true, signal: bind.signal });
   const keys = new Set(['Space', 'KeyR', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyE', 'KeyF', 'Enter', 'ArrowUp', 'ArrowDown']);
-  if (g.preview === 'chase') { keys.add('KeyS'); keys.add('KeyW'); }
+  for (const k of more) keys.add(k);
   function key(e) {
     if (g.ui.open || e.ctrlKey || e.metaKey || e.altKey || (!/^Digit[0-9]$/.test(e.code) && !keys.has(e.code))) return;
     e.preventDefault();

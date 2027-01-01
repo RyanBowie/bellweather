@@ -2,6 +2,7 @@ import { buildBath, capybara, wet as pool, boats, pathX, height, WATER, Y, Z0, E
 import { regrow, makeGrass } from '../foliage.js';
 import { makePines } from '../winter.js';
 import { darkLamps } from '../quests/dark-lamps.js';
+import { steamWall } from '../quests/steam.js';
 import { makeRibbon } from '../engine.js';
 import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray } from '../water.js';
@@ -44,21 +45,21 @@ export const bathhouse = {
     // The painted wall. at() finds a spot on it from the picture's own pixels.
     const pics = new E.Pictures(), hang = (file, z0, z1, y0, y1, x) => { const pic = { value: null }, g = new E.Geometry(), n = 24, p = [], uv = [], ix = []; for (let j = 0; j <= 1; j++) for (let i = 0; i <= n; i++) { p.push(x, y0 + (y1 - y0) * j, z0 + (z1 - z0) * i / n); uv.push(i / n, j); if (i < n && !j) ix.push(i, i + 1, i + n + 2, i, i + n + 2, i + n + 1); } g.setAttribute('position', new E.Attribute(new Float32Array(p), 3)); g.setAttribute('uv', new E.Attribute(new Float32Array(uv), 2)); g.setIndex(ix);
       const m = new E.Mesh(g, new E.Shader({ uniforms: { ...view.u, pic, edge: { value: x < 3.499 ? 1 : 0 } }, side: E.bothSides, transparent: x < 3.499, vertexShader: 'varying vec2 q;varying vec3 P;void main(){q=uv;P=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: `${E.common}uniform sampler2D pic;uniform float edge;varying vec2 q;varying vec3 P;void main(){vec3 c=texture2D(pic,q).rgb;c*=c;vec3 L=lamps(radiance(P-vec3(.35,0.,0.)));float gold=smoothstep(.10,.30,c.r-c.b)*smoothstep(.16,.40,c.g);vec3 o=c*(vec3(.16,.17,.22)+L*.62)+c*gold*L*.35;vec2 e=min(q,1.-q);float a=mix(1.,smoothstep(0.,.09,min(e.x,e.y)),edge);gl_FragColor=vec4(haze(o,P),a);}` })); m.layers.set(1); m.layers.enable(3); m.visible = false; m.renderOrder = x < 3.499 ? 2 : 0; view.scene.add(m); pics.loadAsync('bathhouse/' + file).then(t => { t.anisotropy = 8; pic.value = t; m.visible = true; }); };
-    { const [z0, z1, y0, y1] = MURAL, zz = p => z0 + (z1 - z0) * p / 2720, yy = p => y1 - (y1 - y0) * p / 1536; hang('mural.webp', z0, z1, y0, y1, 3.50); this.at = (px, py) => ({ s: Z0 - zz(px), y: yy(py) }); }
+    { const [z0, z1, y0, y1] = MURAL, zz = p => z0 + (z1 - z0) * p / 2720, yy = p => y1 - (y1 - y0) * p / 1536; hang('mural.webp', z0, z1, y0, y1, 3.50); this.at = (px, py) => ({ s: Z0 - zz(px), y: yy(py) }); this.wall = steamWall(E, view, { Z0, z0, z1, y0, y1, x: 3.44, find: this.at }); }
     this.over_ = makeShoal(E, view, 150, { near: 0 }); this.over_.visible = false; this.over_.hurry = 9; this.over_.at = f => { const w = this.flown || 0, x = -30 + 44 * f.a + w * (.62 + .25 * f.d), q = place(END + 30 + 14 * f.c); return [q.x + x, Y + 13 + 9.5 * f.b + 1.4 * Math.sin(x * .16 + f.d * 2) + .25 * Math.sin(w * .9 + f.c * 20), q.z]; };
     this.flakes = [...Array(90)].map((_, i) => ({ x: (i * 2.37 % 12) - 6, y: i * .61 % 5, z: i * 3.1 % 15, v: .28 + (i % 5) * .05, p: i * 1.7 }));
   },
   update(t, dt, s, g) {
     if (!this.seen) { this.seen = true; g.pip.mesh.layers.enable(5); for (const n in this.cast) this.cast[n].rig.root.traverse(o => o.layers.enable(5)); } this.grass.update(g.eye); const fx = this.fx, P = g.pip.pos, h = g.hero;
     for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null); this.fruit.position.y = .006 * Math.sin(t * 1.3); g.pip.ground = Y + .03; g.pip.pool = .10;
-    this.veil.value += ((this.parted ? .05 : 1) - this.veil.value) * (1 - Math.exp(-dt * .75));
+    this.veil.value += ((this.parted ? .05 : this.thinned ? .12 : 1) - this.veil.value) * (1 - Math.exp(-dt * .75));
     // The capybara breathes. That is most of what it does.
     { const H = this.capyHead, G = this.capy; this.look += ((this.greet || 0) - this.look) * (1 - Math.exp(-dt * 1.1)); H.rotation.set(.05 + .02 * Math.sin(t * .9) - .10 * this.look, .55 * this.look, 0); G.scale.set(1 + .008 * Math.sin(t * .9), 1 + .012 * Math.sin(t * .9), 1); this.ripple = (this.ripple || 0) - dt; if (this.ripple < 0) { this.ripple = 2.4 + Math.random() * 2.5; this.water.ring(CAPY.x + .2, CAPY.z + .2, .45); const b = Math.random() < .5 ? [-4.9, -.9] : [-5.4, -3.4]; this.water.ring(...b, .5); } }
     // Snow comes down from the peaks, and is gone before it reaches the water.
     const out = z => z > DOOR + 3.2 || z < BACK - 1.9; for (const q of this.flakes) { const z = g.eye.z - ((q.z - t * .05 + 900) % 15) - .4, x = g.eye.x + q.x + .5 * Math.sin(t * .35 + q.p), y = Y + 4.8 - ((q.y + t * q.v) % 5); if (out(z)) fx.dot(x, y, z, .013, 0xe8f0ff, .75 * smooth(y, Y + .15, Y + 1.6), 0); }
     // The night he was found: hundreds of small lights, going over very high up.
     this.flock = (this.flock || 0) + ((this.flockTo || 0) - (this.flock || 0)) * (1 - Math.exp(-dt * .9)); { const F = this.over_; F.visible = this.flock > .01; F.glow.value = this.flock; if (F.visible) this.flown = (this.flown || 0) + dt; F.update(t, dt); }
-    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw, low = .56 - .30 * (g.lead?.curl || 0); R.a = { x: h.pos.x + sn * .26, y: h.pos.y + low, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; if (g.first) g.leash(R); R.low = Y + .02; R.update(t); if (g.first && (this.crowned || this.ribbon.length < 1.3)) this.ribbon.mesh.visible = false; if (g.first) this.lamps.update(t, dt, fx, g); for (const o of this.lamps.all) o.g.visible = !!g.first;
+    const R = this.ribbon, sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw, low = .56 - .30 * (g.lead?.curl || 0); R.a = { x: h.pos.x + sn * .26, y: h.pos.y + low, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; if (g.first) g.leash(R); R.low = Y + .02; R.update(t); if (g.first && (this.crowned || this.ribbon.length < 1.3)) this.ribbon.mesh.visible = false; if (g.first) { this.lamps.update(t, dt, fx, g); this.wall.update(t, dt, fx, g); } for (const o of this.lamps.all) o.g.visible = !!g.first;
     const near = 1 / (1 + Math.pow(Math.hypot(h.pos.x - this.fallAt[0], h.pos.z - this.fallAt[1]) / 4.5, 2)), inside = smooth(s, 24, 25.5) * (1 - smooth(s, 38, 40)); if (!g.filming) { g.sound.level.rain = .55 * near + .16; g.sound.level.wind = .22 * (1 - inside); }
   },
   // Four lamps, and no dry matches.
@@ -92,9 +93,13 @@ export const bathhouse = {
     }
     if (from < 15) {
       g.shot = null; g.control = true; g.low = PORCH + (g.first ? 1.6 : 1); g.cap = g.first ? 37.0 : WALL; g.follow(); walks(g.first ? 37 : WALL + 1, .05); if (from === 14) g.cut = true;
-      if (g.first) await this.relight(g, M);
+      if (g.first) {
+        if (g.preview === 'steam') this.lamps.allLit(g); else await this.relight(g, M);
+        // The wall is there all right, under the steam. He goes where she looks, and she looks where she likes.
+        g.control = false; this.thinned = true; g.lead_(M, { pitch: -.2, yaw: .35 }); look(() => ({ x: 3.5, y: 1.1, z: Z0 - WALL, k: 2 })); await g.moveCat(WALL + .3, -.2, 0, Math.max(1.4, Math.hypot(WALL + .3 - g.s, -.2 - g.u) / 1.5)); g.gazeAt = null; g.vel = null; g.look.x = -L90; g.look.y = -.2; g.low = WALL - 3.4; g.cap = WALL + 4.2; g.control = true; await this.wall.play(g); this.thinned = false;
+      }
       if (!g.first) await g.until(() => g.s >= WALL - .04); g.control = false; g.free = false; const m = Z0 - (MURAL[0] + MURAL[1]) / 2, A = this.at;
-      g.pipAt = lift(t => ({ s: WALL + .35, u: 1.55, y: 1.12 + .03 * Math.sin(t * 1.7), look: 'side', side: 1, near: 1 })); g.shot = () => ({ eye: [m - .25, -1.72, Y + 1.72], look: [m, 3.5, 1.72], fov: 47 }); g.lead_(M, { pitch: -.25, yaw: .35 }); look(() => ({ x: 3.5, y: 1.35, z: Z0 - m, k: 1.6 })); await g.moveCat(WALL, .95, -L90, Math.max(1.8, Math.hypot(WALL - g.s, .95 - g.u) / 1.5)); act({ pitch: -.30 }); await g.wait(.8); this.parted = true; sound.hiss({ d: 2.6, f: 700, q: .5, g: .05, wet: .6 }); sound.tone(392, { a: .6, d: 4, g: .025, wet: 2 }); await g.wait(4.6);
+      g.pipAt = lift(t => ({ s: WALL + .35, u: 1.55, y: 1.12 + .03 * Math.sin(t * 1.7), look: 'side', side: 1, near: 1 })); g.shot = () => ({ eye: [m - .25, -1.72, Y + 1.72], look: [m, 3.5, 1.72], fov: 47 }); g.lead_(M, { pitch: -.25, yaw: .35 }); look(() => ({ x: 3.5, y: 1.35, z: Z0 - m, k: 1.6 })); await g.moveCat(WALL, .95, -L90, Math.max(1.8, Math.hypot(WALL - g.s, .95 - g.u) / 1.5)); act({ pitch: -.30 }); await g.wait(.8); this.parted = true; if (g.first) this.wall.clear(g); sound.hiss({ d: 2.6, f: 700, q: .5, g: .05, wet: .6 }); sound.tone(392, { a: .6, d: 4, g: .025, wet: 2 }); await g.wait(4.6);
       // Along the cats with their lanterns, up the gold, and over the mountain with the fish.
       let k = 0; const via = [[2420, 1230], [1500, 1220], [1640, 900], [1150, 520], [640, 640]].map(q => A(...q)); g.shot = () => { const e = Math.min(.9999, k) * (via.length - 1), i = e | 0, f = e - i, w = f * f * (3 - 2 * f), a = via[i], b = via[i + 1], q = { s: a.s + (b.s - a.s) * w, y: a.y + (b.y - a.y) * w }; return { eye: [q.s, .95, q.y - .10], look: [q.s, 3.5, q.y], fov: 40 }; }; g.cut = !g.first; look(() => { const l = g.shot().look; return { x: 3.5, y: l[2], z: Z0 - l[0], k: 2.2 }; }); g.tween(19, q => { k = q; }); await g.wait(1.2); await mab('The cats used to put lights out, so the fish could see where the land was. And the fish left their gold, so the cats could find their way home in the dark.'); await g.until(() => k > .82);
       // Two people who were told two different things.

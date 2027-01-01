@@ -1,5 +1,6 @@
 // Dialogue, passing remarks, prompts and the storybook.
 import { Caption, phrases, LEAD } from './captions.js';
+import { gamesIn } from './quests/score.js';
 const $ = id => document.getElementById(id), VOICE = { Ember: 880, Bramble: 294, Solaire: 330, Stanley: 215, Odin: 440, 'Alley cat': 180, Mabel: 250 };
 export const CHAPTERS = [
   { name: 'Firefly Lane', plates: [['F1-09', 'One eye opens', 0], ['E1-guard', 'Somebody in the way', 1], ['F2-01', 'Two of us now', 2], ['F2-02', 'Over the bridge', 3]] },
@@ -22,6 +23,8 @@ export class UI {
   page(i) {
     const reach = this.g.reached, c = CHAPTERS[i]; this.shown = i; $('restart').hidden = !this.g.preview && !(i === 0 || (c.first && reach >= c.first)); $('bnum').textContent = c.label || `Chapter ${i + 1}`; $('bname').textContent = c.name;
     $('plates').innerHTML = c.plates.map(p => p && reach >= p[2] ? `<figure class="plate"><div style="background-image:url(panels/${p[0]}.webp)"></div><figcaption>${p[1]}</figcaption></figure>` : `<figure class="plate blank"><div></div><figcaption>${p ? 'Further along' : 'Not painted yet'}</figcaption></figure>`).join('');
+    const games = gamesIn(i, reach); $('games').hidden = !games.some(o => o.open);
+    $('games').innerHTML = games.filter(o => o.open).map(o => `<a href="?try=${o.id}"><span class="stars" aria-label="${o.stars} of 3 stars">${[1, 2, 3].map(n => `<i${n <= o.stars ? ' class="on"' : ''}>✦</i>`).join('')}</span><b>${o.name}</b><small>${o.note || 'Play it again'}</small></a>`).join('');
     $('toc').innerHTML = CHAPTERS.map((k, j) => j < 1 || (k.first && reach >= k.first) || (reach >= 9 && j === 3) ? `<button type="button" data-p="${j}" aria-current="${i === j}"><b>${k.label ? '✦' : j + 1}</b>${k.name}</button>` : `<span><b>${k.label ? '✦' : j + 1}</b>${k.name}</span>`).join(''); $('toc').querySelectorAll('button').forEach(b => { b.onclick = () => { this.g.sound.page(); this.page(+b.dataset.p); }; });
   }
   hint(t) { $('hint').hidden = !t; if (t) $('hint').textContent = t; }

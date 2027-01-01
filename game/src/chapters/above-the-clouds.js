@@ -2,7 +2,7 @@ import { buildSummit, boats, pathY, height, Z0, GATE, END, CLOUDS, SINK, UP } fr
 import { makeSnow, makeFlakes, makeCloudSea } from '../snow.js';
 import { makeRibbon } from '../engine.js';
 import { makeTrail } from '../trail.js';
-import { knocks } from '../quests/knocks.js';
+import { knocks, SHORT, LONG } from '../quests/knocks.js';
 import { makeShoal, makeKin } from '../shoal.js';
 import { showFilm, readyReel } from '../film.js';
 import { SIT, STAND } from '../pose.js';
@@ -10,7 +10,7 @@ import { SIT, STAND } from '../pose.js';
 const smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, SCENE = 20, HERE = 13.4, N = 230;
 export function place(s, u = 0, y = 0) { return { x: u, y, z: Z0 - s, a: 0 }; }
 const ground = (s, u = 0) => height(u, Z0 - s) - SINK;
-const LAMPS = [[9.4, -2.05, 3], [9.4, 2.05, 2], [11.7, -2.05, 4], [11.7, 2.05, 3]];
+const LAMPS = [[9.4, -2.05, [SHORT, SHORT]], [9.4, 2.05, [LONG, SHORT]], [11.7, -2.05, [SHORT, LONG, SHORT]], [11.7, 2.05, [SHORT, SHORT, LONG, SHORT]]];
 export const above = {
   roam: { space: false, stray: 9, sights: [], litter: [0xf4f8ff, 0xffffff, 0xffe9d8], leaves: () => true, solid: [], width: s => { const w = mix(mix(1.05, 2.75, smooth(s, 7.6, 9.2)), 1.5, smooth(s, 12.8, 15.5)); return [-w, w]; }, ground: (x, z) => height(x, z) - SINK, surface: s => s < 6.4 ? 'stone' : 'snow' },
   bat(g, p) { if (p.y < g.fy + .4) g.sound.scoop(.4); },
@@ -20,7 +20,7 @@ export const above = {
     this.fx = fx; this.view = view; view.scene.traverse(o => { if (o.name && !/^District|Opaque/.test(o.name) && o.isMesh) o.visible = false; }); view.u.mist.value = 0; view.settings.shafts.value = .5; view.u.dawn.value = .16; view.u.white.value = .002;
     this.snow = makeSnow(E, view, { height, place, end: END, z0: 27, z1: Z0 - 27, wide: 14 }); this.flakes = makeFlakes(E, view, 1600); this.flakes.amount.value = .05; this.flakes.wind.set(-.2, -.35, .1); this.sea = makeCloudSea(E, view, CLOUDS, 0); this.sea.show.value = 1;
     this.trail = makeTrail(E, view, { place, from: -4, to: END - .2, per: 74, wide: 1.0, wander: .25, ground: (x, z) => height(x, z) + .012 }); this.ribbon = makeRibbon(E, view); this.shoal = makeShoal(E, view, N); this.kin = makeKin(E, view, fx, [[.47, .06], [.54, 0]]); readyReel('ribbon');
-    this.knocks = knocks(LAMPS.map(([s, u, n]) => { const p = place(s, u); return { x: p.x, z: p.z, y: height(p.x, p.z) - .05 + .85, n }; })); this.roam.solid = [...LAMPS.map(([s, u]) => { const p = place(s, u); return [p.x, p.z, .24]; }), ...[-1.95, 1.95].map(u => [u, Z0 - GATE, .26]), ...[-1.95, 1.95].map(u => [u, Z0 - 17.0, .42]), ...[[4.4, -1.8, .2], [8.4, 2.7, .24], [10.5, 2.75, .12], [10.0, 2.70, .1], [11.0, 2.8, .1], [14.4, -2.35, .2], [15.2, 2.4, .18]].map(([s, u, r]) => [u, Z0 - s, r])]; this.roam.sights = [{ x: 0, y: UP + 3, z: Z0 - GATE }, { x: 2.7, y: UP + .55, z: Z0 - 10.5 }, { x: -2.5, y: UP + .25, z: Z0 - 8.0 }, { x: 1.9, y: UP + 1.0, z: Z0 - 17 }];
+    this.knocks = knocks(LAMPS.map(([s, u, gaps]) => { const p = place(s, u); return { x: p.x, z: p.z, y: height(p.x, p.z) - .05 + .85, gaps }; })); this.roam.solid = [...LAMPS.map(([s, u]) => { const p = place(s, u); return [p.x, p.z, .24]; }), ...[-1.95, 1.95].map(u => [u, Z0 - GATE, .26]), ...[-1.95, 1.95].map(u => [u, Z0 - 17.0, .42]), ...[[4.4, -1.8, .2], [8.4, 2.7, .24], [10.5, 2.75, .12], [10.0, 2.70, .1], [11.0, 2.8, .1], [14.4, -2.35, .2], [15.2, 2.4, .18]].map(([s, u, r]) => [u, Z0 - s, r])]; this.roam.sights = [{ x: 0, y: UP + 3, z: Z0 - GATE }, { x: 2.7, y: UP + .55, z: Z0 - 10.5 }, { x: -2.5, y: UP + .25, z: Z0 - 8.0 }, { x: 1.9, y: UP + 1.0, z: Z0 - 17 }];
     // Where each of them rests on the cloud, and the river they make when they go.
     const wide = f => (f.a - .5) * 2, rest = f => { const d = 13 + 62 * Math.pow(f.b, 1.35); return [wide(f) * (9 + d * .62), CLOUDS + 1.15 + .9 * f.c + .012 * d, Z0 - END - d]; }, river = (f, t) => { const q = (f.b + t * .016) % 1, a = q * q; return [-7 + 30 * q + 34 * a + wide(f) * (1.4 + 3 * q), UP + .6 + 3.0 * Math.sin(q * 2.6) + 10 * a + (f.c - .5) * (1.6 + 3 * q), Z0 - END - 7 - 120 * q]; }, crowd = f => { const r = 3.6 + 5.5 * Math.pow(f.b, .8), a = wide(f) * 1.18; return [Math.sin(a) * r * 1.25, UP + .55 + (f.c - .28) * (2.4 + r * .34) + .1 * r, Z0 - HERE - 2.4 - Math.cos(a) * r, Math.atan2(-Math.sin(a) * r * 1.25, Math.cos(a) * r)]; };
     this.shoal.at = (f, t) => { const S = this.stage_; if (S === 'crowd') { const q = crowd(f); q[0] += .10 * Math.sin(t * .8 + f.d * 30); return q; } const up = S === 'river' ? 1 : smooth(this.lifting || 0, f.d * .8, f.d * .8 + .2); const a = rest(f), b = river(f, t); return [0, 1, 2].map(i => mix(a[i], b[i], up)).concat(S === 'turned' ? [Math.atan2(-a[0], Z0 - HERE - a[2])] : up < .5 ? [f.a * 6.28] : []); };

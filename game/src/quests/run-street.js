@@ -139,6 +139,7 @@ export function runStreet(g) {
     }
   }
   return {
+    meshes: [...blocks, ...hurdles.map(o => o.mesh)],
     update(distance) {
       const z = g.ch.place(START+distance).z;
       if (hills) hills.visible = horizon && z < 35;
@@ -156,6 +157,7 @@ export function runStreet(g) {
     reset() { for (const o of hurdles) o.hit = false; },
     hide() {
       if (hills) hills.visible = horizon;
+      for (const mesh of blocks) mesh.visible = false;
       for (const o of hurdles) o.mesh.visible = false;
     }
   };

@@ -1,6 +1,7 @@
 import { buildCanal, buildBoat, hatch, boats, DECK, WATER, LOOSE } from './sleeping-canal-map.js';
 import { makeIsles } from '../quests/isles.js';
 import { makeRaft } from '../quests/lilies.js';
+import { twoCaptains, willowLeaves } from '../quests/two-captains.js';
 import { regrow, seams, makeGrass } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
 import { showFilm, readyReel } from '../film.js';
@@ -19,7 +20,7 @@ export function place(s, u = 0, y = 0) { const z = Z0 - s; if (s <= 6 || !SW) re
 // A place on board, l metres from her middle towards the stern.
 const aboard = (l, u = 0) => { const a = Math.atan(SW); return { x: BX + u * Math.cos(a) + l * Math.sin(a), z: BZ - u * Math.sin(a) + l * Math.cos(a), a }; };
 // What there is to steer round. Far enough apart that nine metres of boat can get between them.
-const ISLES = [{ z: 9.6, x: 1.20, r: .60, kind: 'rock', call: 'Rock! Lean with me!' }, { z: 3.3, x: -1.45, r: .52, kind: 'lantern', call: 'Island. Other way!' }, { z: -5.0, x: 1.20, r: .66, kind: 'reeds', call: 'Reeds. Back again!' }, { z: -11.0, x: -1.86, r: .52, kind: 'lantern', call: 'Last one. Lean!' }], half = t => .98 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 5)), .55);
+const ISLES = [{ z: 9.6, x: 1.20, r: .60, kind: 'rock', call: 'Rock! Lean with me!' }, { z: 3.3, x: -1.45, r: .52, kind: 'lantern', call: 'Island. Other way!' }, { z: -5.0, x: 1.36, r: .66, kind: 'reeds', call: 'Reeds. Back again!' }, { z: -11.0, x: -1.86, r: .52, kind: 'lantern', call: 'Last one. Lean!' }], half = t => .98 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 5)), .55);
 export const canal = {
   title: 'Sleeping Canal', first: 6, end: END, place, spawn: [0, S0, END], weather: 'night', boats, song: 'canal', reflect: true, quiet: true, pace: .86, map: E => buildCanal(E), bob: 0,
   // hop lifts him over the rail, and drops him in the canal.
@@ -44,25 +45,25 @@ export const canal = {
     // Gold on the landing, and then afloat, either side of the boat.
     this.trail = makeTrail(E, view, { place, from: -4, to: 4.4, per: 40, layers: [5] }); this.afloat = [-1, 1].map(k => makeTrail(E, view, { place, from: 6.5, to: 58, per: 20, wide: .8, show: s => 1 - .86 * smooth(s, END - 4, END - 1.5) * (1 - smooth(s, END + 3.5, END + 7)), side: () => k * 2.0, ground: () => WATER + .012, layers: [5] })); this.heron = makeHeron(E, view, kit); see(this.heron.root); this.wet = 0; this.splash = [];
     this.ribbon = makeRibbon(E, view); see(this.ribbon.mesh); this.odin.rig.root.traverse(c => c.layers.enable(5)); this.see = see; this.water = makeWater(view); this.water.addKoi([[1.9, 20.2, .62], [-1.8, 15.4, .54], [2.3, 9.2, .60], [-2.0, 4.8, .70], [1.7, -.6, .52], [-1.9, -8.4, .62], [2.5, -10.6, .50]]);
-    regrow(E, view, { from: p => Math.abs(p.x) + Math.max(0, -p.z - 12), willow: q => q.kind === 0 && Math.abs(q.p.x) < 10, loose: LOOSE });
+    willowLeaves(LOOSE); regrow(E, view, { from: p => Math.abs(p.x) + Math.max(0, -p.z - 12), willow: q => q.kind === 0 && Math.abs(q.p.x) < 10, loose: LOOSE });
     // Long grass on both banks.
     const W = this.world = E.stage, bank = (x0, x1, z0, z1, y, count) => seams(W, [x0, x1, z0, z1], { count, y, reach: 99, tall: 1.25, flowers: .02 }); this.grass = makeGrass(E, view, [...bank(-12.5, -7.1, 6, 21, 0, 15000), ...bank(-12.5, -7.9, -14, 4.6, -.1, 13000), ...bank(6.9, 12.5, 5, 19, 0, 15000), ...bank(7.7, 12.5, -11, 3.6, -.05, 12000), ...bank(-14, -4.4, 21, 34, .05, 12000), ...bank(4.4, 14, 19, 34, .05, 12000)]);
     this.rafts = [{ kind: 'lamps', at: 17.4 }].map((o, i) => Object.assign(makeRaft(E, view, kit, see, { z: ZB - o.at - 1.75, kind: o.kind, water: WATER, seed: i + 1 }), o));
-    this.isles = makeIsles(E, view, kit, see, WATER, ISLES);
+    this.isles = makeIsles(E, view, kit, see, WATER, ISLES); this.course = twoCaptains(E, view, kit, see, WATER);
     const spots = []; for (let i = 0; i < 44; i++) { const s = i % 2 ? 1 : -1; spots.push([s * (2.2 + (i * 3.7 % 6)), -1.12, 25 - i * 1.25, 5.5 + (i * 2.3 % 4), .9 + (i * 1.7 % 1.5), .17 + (i * .7 % .15)]); } this.mist = makeMist(E, view, spots);
     makeFall(E, view, (u, v) => [6.62 - .40 - .30 * Math.sqrt(v), -.42 - .77 * v * v, 11.4 + (u - .5) * (.20 + .06 * v)], { width: .22, height: .8, speed: 1.9, nu: 6, nv: 14 }); this.spray = makeSpray(fx, this.water, { x: 5.92, y: WATER, z: 11.4, w: .28, d: .22, power: .45 });
     // Where drops fall from: the willows, the gate, the bridge, the boat's lantern pole.
     this.drops = []; this.from = [[-3.6, 1.4, 17.6], [3.9, 1.5, 13.6], [-1.6, 1.44, 12.5], [1.3, 1.44, 12.5], [-4.2, 1.6, 3.4], [2.2, 2.4, -2.2], [-1.1, 2.7, -2.2], [4.3, 1.3, 1.6], [-4.6, 1.2, -9.2], [1.6, 1.2, 21], [-1.7, 1.3, 6.4], [2.0, 1.4, -9]];
   },
   before(t, dt, s, g) {
-    this.isles.show(!!g.first); this.hatch.visible = !!this.sail;
+    this.isles.show(!!g.first); this.course.show(!!g.first && !!this.sail); this.hatch.visible = !!this.sail;
     if (this.sail) {
-      const hold = this.rafts.find(r => !r.clear && this.D > r.at - .02), want = hold || this.D >= this.port || this.idle && this.D > this.idle ? 0 : this.idle ? .06 : this.knock > 0 ? .30 : .92; this.way = (this.way || 0) + (want - (this.way || 0)) * (1 - Math.exp(-dt * 1.1)); this.dD = Math.min(this.way * dt, this.port - this.D); if (hold && this.D + this.dD > hold.at + .25) this.dD = 0; this.D += this.dD; g.s += this.dD; BZ = ZB - this.D; g.low = this.on(-.95); g.cap = this.on(-2.0); this.held = hold;
+      const hold = this.rafts.find(r => !r.clear && this.D > r.at - .02), want = hold || this.D >= this.port || this.idle && this.D > this.idle ? 0 : this.idle ? .06 : this.knock > 0 ? .30 : this.rafts[0].clear ? 1.14 : .92; /* the water quickens after the lamps */ this.way = (this.way || 0) + (want - (this.way || 0)) * (1 - Math.exp(-dt * 1.1)); this.dD = Math.min(this.way * dt, this.port - this.D); if (hold && this.D + this.dD > hold.at + .25) this.dD = 0; this.D += this.dD; g.s += this.dD; BZ = ZB - this.D; g.low = this.on(-.95); g.cap = this.on(-2.0); this.held = hold;
       // Two cats, one boat. She goes the way they both lean. Odin leans first; what you add is most of it.
       const tip = BZ - LONG, soft = this.idle || this.rafts.some(r => !r.clear && this.D > r.at - 3.9) || this.D > this.port - 4.5; let near = null, beside = null; for (const o of ISLES) { const d = tip - o.z; if (d > 0 && d < 3.8) near = { o, d }; else if (d <= 0 && d > -5.4) beside = { o, d }; } near ||= beside; this.near = near;
       let plan = clampTo(-this.bow * 1.3); if (near && !soft) { const o = near.o, side = Math.sign(-o.x); plan = clampTo((o.x + side * (o.r + 1.24) - this.bow) * 1.9); } this.plan = plan;
       const W = this.odinAt, was = W.u; W.u += (plan * .36 - W.u) * (1 - Math.exp(-dt * 2.4)); { const O = this.odin.actor, v = Math.abs(W.u - was) / dt; O.speed = v > .08 ? v : 0; O.stride += Math.abs(W.u - was) / .7; }
-      const me = clampTo(g.u / .40), steer = soft ? plan : clampTo(W.u / .36) * .13 + me * 1.0; this.steer = (this.steer || 0) + (steer - (this.steer || 0)) * (1 - Math.exp(-dt * 2.0)); this.knock = Math.max(0, (this.knock || 0) - dt);
+      const me = clampTo(g.touch ? -g.look.x * 1.9 + g.u * .8 : g.u / .40), steer = soft ? plan : clampTo(W.u / .36) * .13 + me * 1.0; this.steer = (this.steer || 0) + (steer - (this.steer || 0)) * (1 - Math.exp(-dt * 2.0)); this.knock = Math.max(0, (this.knock || 0) - dt);
       this.bow = Math.max(-1.45, Math.min(1.45, this.bow + this.steer * dt * 1.05 * Math.min(1, this.way + .12))); this.stern += (this.bow - this.stern) * Math.min(1, this.dD / LONG * (soft ? 1.6 : .9)); if (soft) this.stern += (0 - this.stern) * dt * .5;
       // Rocks are harder than boats. The bow bumps; the rest of her slides along.
       for (const o of ISLES) { const t = (BZ - o.z) / LONG; if (Math.abs(t) > 1.03) continue; const w = half(Math.min(1, Math.abs(t))) + o.r * .86, x = (this.bow + this.stern) / 2 + (this.bow - this.stern) / 2 * t, s = Math.sign(-o.x), over = w - (x - o.x) * s; if (over <= 0) continue; const k = Math.min(1, dt * (t > .3 ? 7 : 4)) * over * s; this.bow += k * (1 + t) / 2 * 1.4; this.stern += k * (1 - t) / 2 * 1.4;
@@ -85,7 +86,7 @@ export const canal = {
     this.drops = this.drops.filter(d => { d.v += 7 * dt; d.y -= d.v * dt; if (d.y > WATER) { fx.dot(d.x, d.y, d.z, .022, 0xd8f0ee, .55, 0); return true; } W.ring(d.x, d.z, 1.1, .014); const q = Math.hypot(d.x - g.eye.x, d.z - g.eye.z); if (near && q < 9) g.sound.tone(900 + Math.random() * 1100, { d: .08, g: .016 / (1 + q * .25), to: 2100, wet: 1.6 }); return false; });
     // Ember's own breeze: low over the water, he leaves rings behind him.
     { const p = g.pip.pos, low = p.y - WATER; this.skim = (this.skim || 0) + dt; if (g.pip.visible && !g.over && low < .95 && Math.abs(p.x) > 1.05 && this.skim > .30 + low * .3) { this.skim = 0; W.ring(p.x, p.z, .75 * (1.05 - low * .7)); } }
-    W.update(t, dt, this.pace_ > .2 ? aboard(-3.6) : null);
+    W.update(t, dt, this.pace_ > .2 ? aboard(-3.6) : null); if (this.sail) this.course.update(t, dt, fx, g, aboard(-4.45));
     const R = this.ribbon, h = g.hero, P = g.pip.pos; if (g.first && !this.untied) { g.leash(R); R.low = this.sail ? DECK + HATCH + this.bob + .02 : this.floor(s) + .02; } else if (!this.untied) { const sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw, low = g.lying ? .30 : .56; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + low, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.update(t); g.sound.level.rain = 0;
   },
   bat(g, p) { if (p.y < DECK + .35 && Math.abs(p.x) > .7) { this.water.ring(p.x, p.z, 1.2, .012); this.burst(p.x, p.z, 7, .5); g.sound.hiss({ d: .2, f: 1500, q: .6, g: .05, wet: .4 }); } },
@@ -108,7 +109,7 @@ export const canal = {
       Object.assign(this.odinAt, { l: -3.0, yaw: Math.PI, u: 0 }); this.odin.lead = null; this.toyAt = { l: -3.56, u: .04, yaw: Math.PI / 2 }; g.shot = null; g.control = true; g.cap = END; g.low = S0 - .35; g.follow();
       g.pipAt = t => { const m = g.speed > .2, j = Math.max(0, g.joy || 0); return { s: g.s + (m ? 1.55 + .75 * Math.sin(t * .5) : 1.2), u: (m ? 1.25 : .45) * Math.sin(t * .43), y: Y + .92 + .16 * Math.sin(t * .9), look: m ? 'ahead' : 'cat', spin: j }; };
       if (g.first) {
-        Object.assign(this.odinAt, { l: -3.62, yaw: Math.PI, u: 0 }); this.toyAt = { l: -3.0, u: -.30, yaw: 2.75 }; if (from < 7) await g.fade(true); this.D = drift(S0); this.bow = this.stern = this.steer = this.knock = 0; for (const o of ISLES) o.hit = 0; BX = SW = 0; BZ = ZB - this.D; g.s = this.on(-1.6); g.u = 0; g.look.x = 0; g.look.y = .1; g.cut = true; this.port = drift(END); this.sail = true; this.way = 0; g.lead_(this.odin, { yaw: 0, pitch: 0 }); g.follow(); if (from < 7) g.fade(false); for (const r of this.rafts) g.toys.push(...r.toys(g));
+        Object.assign(this.odinAt, { l: -3.62, yaw: Math.PI, u: 0 }); this.toyAt = { l: -3.0, u: -.30, yaw: 2.75 }; if (from < 7) await g.fade(true); this.D = drift(S0); this.bow = this.stern = this.steer = this.knock = 0; for (const o of ISLES) o.hit = 0; BX = SW = 0; BZ = ZB - this.D; g.s = this.on(-1.6); g.u = 0; g.look.x = 0; g.look.y = .1; g.cut = true; this.port = drift(END); this.sail = true; this.way = 0; g.lead_(this.odin, { yaw: 0, pitch: 0 }); g.follow(); if (from < 7) g.fade(false); for (const r of this.rafts) g.toys.push(...r.toys(g)); this.course.start(g);
         const clear = async (r, says) => { await g.until(() => this.held === r); sound.tone(120, { d: .3, g: .06, to: 84, wet: .3 }); g.quest = { busy: true, goal: () => { const o = r.bits.find(o => !o.done); return o && { x: o.x * .6, y: 0, z: o.z }; } }; await g.wait(.6); await g.bark(says[0], 3.4); const t0 = g.t, n = r.bits.length; let half = false; await g.until(() => { if (!half && r.left() <= n / 2) { half = true; g.bark(says[1], 3); } if (g.t - t0 > 30 && Math.random() < g.dt * .6) { const o = r.bits.find(o => !o.done); if (o) r.shove(g, o, { x: 0, z: 0 }); } return r.left() === 0; }); await g.wait(.7); this.idle = this.D + 1.6; r.clear = true; g.quest = null; g.joy = 1; sound.sparkle(); await g.bark(says[2], 3.2); };
         // The boat drifts by herself for a while, and he tells you how skyfish live.
         const aloft = async () => {
@@ -126,11 +127,11 @@ export const canal = {
         const talk = (async () => {
           let hits = 0, called = null, quiet = 0; const sorry = [['Sorry, rock.', 'Ember'], ['That was the rock’s fault.', 'Odin'], ['The other captain says that didn’t happen.', 'Odin'], ['We’re very good at finding them.', 'Ember']], W = this.odinAt;
           const speak = (t, w, s) => { if (g.t < quiet || g.ui.rest?.who === 'Ember' && w === 'Ember') return; quiet = g.t + s + .3; if (w === 'Odin') { g.lead_(this.odin, { yaw: -1.0, pitch: -.1 }); g.wait(1.5).then(() => g.lead_(this.odin, { yaw: 0, pitch: 0 })); } return g.bark(t, s, w); };
-          this.bumped = () => { speak(...sorry[hits++ % sorry.length], 2.6); }; g.until(() => { const n = this.near; if (n && !this.idle && n.o !== called && n.d < (g.ui.rest?.who === 'Ember' ? 2.3 : 3.6) && n.d > 0) { called = n.o; quiet = 0; speak(n.o.call, 'Odin', 2.2); } return !this.sail; });
+          this.bumped = () => { this.course.bump(g); speak(...sorry[hits++ % sorry.length], 2.6); }; g.until(() => { const n = this.near; if (n && !this.idle && n.o !== called && n.d < (g.ui.rest?.who === 'Ember' ? 2.3 : 3.6) && n.d > 0) { called = n.o; quiet = 0; speak(n.o.call, 'Odin', 2.2); } return !this.sail; });
           await g.until(() => this.D > .5); await g.bark('When we find my family, you can meet everyone. There’s Mum, and Dad, and about two hundred cousins.', 3.9);
           await g.until(() => this.D > 14.2); quiet = g.t + 4; await g.bark(hits ? 'We only hit a few.' : 'We didn’t hit anything! Not even once!', 3, 'Ember'); await clear(this.rafts[0], ['Somebody’s lights have gone out.', 'They come back on when you touch them! Do the rest!', 'It looks like my family, when they’re all asleep.']); await aloft();
           await g.until(() => this.D > 26.2); quiet = g.t + 4.6; await g.bark('You can live with us. You’ll have to learn to float.', 3.6); quiet = 0; await speak('That’s it. Straighten her up. We’re not bad, are we?', 'Odin', 2.8); })();
-        await talk; await g.until(() => this.D >= this.port - .3); g.control = false; g.free = false; act(null); await g.fade(true); this.sail = false; g.s = END; g.u = 0; g.fade(false); await g.film(film); g.save(8);
+        await talk; await g.until(() => this.D >= this.port - 1.6); this.course.finish(g); await g.until(() => this.D >= this.port - .3); g.control = false; g.free = false; act(null); await g.fade(true); this.sail = false; g.s = END; g.u = 0; g.fade(false); await g.film(film); g.save(8);
       } else {
       g.until(() => g.s > 12).then(() => g.bark('When we find my family, you can meet everyone. There’s Mum, and Dad, and about two hundred cousins.', 6.2)); g.until(() => g.s > 25).then(async () => { await g.bark('You can live with us. You’ll have to learn to float.', 4.4); act({ pitch: .8, dip: .2 }); await g.wait(2.1); act(null); });
       await g.until(() => g.s >= END - .05); g.control = false; g.free = false; act(null); await g.fade(true); g.fade(false); await g.film(film); g.save(8); }

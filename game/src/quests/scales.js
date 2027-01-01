@@ -1,6 +1,6 @@
 // A small, four-pointed light suspended in the lane. It faces the camera so it
 // can't disappear edge-on like the loose flakes on the ground.
-function star(E, view) {
+export function star(E, view) {
   const quad = new E.Geometry();
   quad.setAttribute('position', new E.Attribute(new Float32Array([-1,-1,0, 1,-1,0, 1,1,0, -1,1,0]), 3));
   quad.setIndex([0, 1, 2, 0, 2, 3]);
@@ -56,7 +56,7 @@ export function lostScales(E, view, ch) {
     if (!complete) all[Q.count].mesh.visible = true;
   }
   Q.start = g => {
-    chase = !!g.preview;
+    chase = g.first;
     if (chase) {
       for (const o of all) o.u = [0, .44, -.65, .52][o.i];
     }
@@ -98,7 +98,7 @@ export function lostScales(E, view, ch) {
         continue;
       }
       if (o !== next) continue;
-      if (g.preview && o.i > 0) {
+      if (chase && o.i > 0) {
         const p = ch.place(o.s, o.u);
         m.set(p.x, .48 + .055 * Math.sin(3 * t) + (o.bounce || 0), p.z);
         continue;

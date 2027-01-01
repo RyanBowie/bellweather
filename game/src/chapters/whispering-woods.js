@@ -3,6 +3,7 @@ import { makeGrass, makeLeaves } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
 import { SIT } from '../pose.js';
 import { blockedTrail } from '../quests/blocked-trail.js';
+import { lookAtMe } from '../quests/look-at-me.js';
 import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
 // Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
@@ -69,9 +70,9 @@ g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t =>
       // As bright as he can.
       act({ yaw: .3, pitch: .1 }); pip.light = 1.0; g.pipAt = near(.98, .60, 0); await g.tween(1.6, k => { pip.light = 1 + 1.1 * Math.sin(k * 7) * (1 - k) + .7 * k; pip.sparkle = 1 + 2 * k; }); act({ yaw: 0, pitch: .02 }); this.darkTo = 1; await g.wait(1.5); await say('Don’t look at the woods. Just look at me.', 'pip'); await g.wait(.4);
       // Everything else goes. There is only him to walk to.
-      act(null); g.shot = null; g.low = S - .03; g.cap = END; g.control = true; this.pace = .66; g.free = false; g.pipAt = t => ({ s: Math.min(g.s + 1.28 + .10 * Math.sin(t * .9), END + 1), u: .40 + .06 * Math.sin(t * .7), y: Y(Math.min(g.s, 48)) + .90 + .04 * Math.sin(t * 1.4), look: 'cat' });
+      act(null); g.shot = null; g.low = S - .03; g.cap = END; g.control = true; this.pace = .66; g.free = false; const Q = g.first ? lookAtMe(g, this, { from: S + .2, to: 39.6, floor: Y }) : null; if (Q) { g.quest = Q; g.guided = true; g.look.x = 0; g.look.y = .02; ui.hint(g.touch ? 'Keep Ember in the middle. Drag to look' : 'Keep looking at Ember'); g.wait(7).then(() => ui.hint(null)); } g.pipAt = t => Q?.busy ? Q.pip(t) : ({ s: Math.min(g.s + 1.28 + .10 * Math.sin(t * .9), END + 1), u: .40 + .06 * Math.sin(t * .7), y: Y(Math.min(g.s, 48)) + .90 + .04 * Math.sin(t * 1.4), look: 'cat' });
       g.until(() => g.s > S + 1.3).then(async () => { await g.bark('Foot. Other foot. Other foot. You’ve got so many.', 4.6); await g.until(() => g.s > 37.2); await g.bark('Nearly there. I don’t know that. I’m just saying it.', 4.4); });
-      await g.until(() => g.s > 39.6); this.darkTo = 0; this.puffTo = 0; await g.until(() => { this.pace = .66 + .26 * smooth(g.s, 40, 42); return g.s >= END - .04; }); pip.light = 1; g.save(11);
+      await g.until(() => g.s > 39.6); if (Q) { Q.end(); g.quest = null; g.guided = false; } this.darkTo = 0; this.puffTo = 0; await g.until(() => { this.pace = .66 + .26 * smooth(g.s, 40, 42); return g.s >= END - .04; }); pip.light = 1; g.save(11);
     }
     {
       const B = Y(END); g.s = g.first ? END - 2.3 : END; g.u = 0; if (g.first) g.gazeAt = () => ({ s: END + .1, u: -2.4, y: B + .62 }); this.darkTo = 0; this.puffTo = 0; g.control = false; g.free = false; g.pipAt = t => g.first ? ({ s: END - .25, u: -1.25 + .5 * Math.sin(t * .9), y: B + 1.12 + .05 * Math.sin(t * 2), look: 'side', side: -1 }) : ({ s: END + .60, u: -.80, y: B + 1.34 + .05 * Math.sin(t * 2), look: 'side', side: -1 }); act({ yaw: .7, pitch: .05 }); g.shot = () => ({ eye: [END + 2.5, 1.25, B + 1.05], look: [END - .1, -1.75, B + .48], fov: 46, blur: 1.5 }); g.cut = true; await g.wait(2.6); pip.sparkle = 3; await say('They look like us!', 'pip-happy');
