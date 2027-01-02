@@ -11,13 +11,33 @@ export async function loadEngine(meter) {
 }
 // The world's surfaces (tools/world/textures.py): relief in two channels, tone, roughness. The leaves and the noise are still the original's.
 export async function surfaces(old, size, onTexture = () => {}) {
+  const photographed = skins(size);
   const load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => { onTexture(); ok(i); }; i.onerror = () => no(new Error('The surfaces could not be loaded')); i.src = 'surfaces/' + n + '.webp'; });
   const sets = await Promise.all(['nx', 'ny', 'tone', 'rough'].map(load)), c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), out = new Uint8Array(size * size * 4 * 16); c.canvas.width = c.canvas.height = size;
   for (let k = 0; k < 16; k++) {
     const o = k * size * size * 4, fresh = k > 0 && k < 12;
     if (!fresh) { const q = old.width / 4; c.clearRect(0, 0, size, size); c.drawImage(old, q * (k % 4), q * Math.floor(k / 4), q, q, 0, 0, size, size); out.set(c.getImageData(0, 0, size, size).data, o); continue; }
     sets.forEach((im, ch) => { const q = im.width / 4; c.drawImage(im, q * (k % 4), q * Math.floor(k / 4), q, q, 0, 0, size, size); const d = c.getImageData(0, 0, size, size).data; for (let i = 0; i < d.length; i += 4) out[o + i + ch] = d[i]; });
-  } return out;
+  } await photographed; return out;
+}
+// Photographed surfaces for the realistic look (tools/world/skins.py): a = colour and cavities, b = lean, roughness.
+// They are read once. Every chapter has a canvas of its own, so each makes its own textures from them.
+const KINDS = 24; let cut = null;
+async function skins(size) {
+  const E = window.Bellweather; E.skin = null; if (!E.real) return;
+  if (!cut || cut.size !== size) {
+    const read = n => { const i = new Image(); i.src = 'skins/' + n + '.webp'; return i.decode().then(() => i, () => { throw new Error('The photographed surfaces could not be loaded'); }); }, [colour, nx, ny, ao, rough] = await Promise.all(['colour', 'nx', 'ny', 'ao', 'rough'].map(read));
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), a = new Uint8Array(size * size * 4 * KINDS).fill(255), b = new Uint8Array(size * size * 4 * KINDS).fill(255); c.canvas.width = c.canvas.height = size;
+    const tile = (im, k) => { const q = im.width / 4; c.drawImage(im, q * (k % 4), q * (k >> 2), q, q, 0, 0, size, size); return c.getImageData(0, 0, size, size).data; };
+    for (let k = 0; k < KINDS; k++) { const o = k * size * size * 4; a.set(tile(colour, k), o); for (const [im, to, ch] of [[nx, b, 0], [ny, b, 1], [rough, b, 2], [ao, a, 3]]) { const d = tile(im, k); for (let i = 0; i < d.length; i += 4) to[o + i + ch] = d[i]; } if (k % 6 === 5) await new Promise(r => setTimeout(r)); }
+    cut = { size, a, b };
+  }
+  E.skin = Object.fromEntries(['a', 'b'].map(k => { const t = new E.Layers(cut[k], size, size, KINDS); t.minFilter = 1008; t.magFilter = 1006; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; t.generateMipmaps = true; t.needsUpdate = true; return [k, t]; }));
+}
+// How deep still water is, for its shader: height(x, z) is the bed. box: [x, z, metres across].
+export function bedOf(E, view, height, level, [x0, z0, wide]) {
+  const n = 320, d = new Uint8Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[(j * n + i) * 4] = Math.max(0, Math.min(255, (level - height(x0 + (i + .5) / n * wide, z0 + (j + .5) / n * wide)) * 255));
+  const t = new E.Layers(d, n, n, 1); t.minFilter = t.magFilter = 1006; t.needsUpdate = true; view.u.bed.value = t; view.u.bedAt.value.set(x0, z0, 1 / wide, 1);
 }
 // The Blender cat (tools/cat/sculpt.py): each part's shape, and how its fur lies.
 function readSculpt(bin) {

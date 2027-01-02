@@ -43,11 +43,34 @@ vec3 through(vec3 c,vec3 p){
 # Shared by everything in the world that is lit.
 LIGHT = r'''
 #ifdef REAL
-/*LIGHT>*/
 uniform vec4 fish[2];
+// Photographed surfaces (tools/world/skins.py). Colour is how far each speck is from the surface's own average.
+// 0 sand 1 stony ground 2 earth with small leaves 3 boulder 4 mossy rock 5 rock face 6 snow 7 cedar bark 8 zelkova bark
+// 9 weathered boards 10 dark planks 11 decking 12 old paving 13 roof tiles 14 linen 15 mossy plaster 16 old planks (upright)
+// 17 pale boards 18 pitted rock 19 river pebbles 20 fallen leaves 21 sacking 22 matting 23 plain plaster
+uniform highp sampler2DArray skinA,skinB;
+/*LIGHT>*/
 // The fish, and a lantern that has fallen over: two small lamps that move.
 vec3 carried(vec3 p,vec3 N){vec3 c=vec3(0.);for(int i=0;i<2;i++){vec3 v=fish[i].xyz-p;float d2=dot(v,v);c+=vec3(1.,.50,.15)*fish[i].w*(.12+.88*max(0.,dot(N,v)*inversesqrt(d2+1e-4)))/(d2+.10)*exp(-d2*.16);}return c;}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}
+struct Skin{vec3 c;vec2 g;float r,ao;};
+Skin unpack(vec4 a,vec4 b){return Skin(a.rgb*a.rgb*4.,b.rg*2.-1.,b.b,a.a);}
+Skin look(vec2 uv,float k){return unpack(texture(skinA,vec3(uv,k)),texture(skinB,vec3(uv,k)));}
+// For a piece cut from somewhere else in the photo: the step between two pieces must not blur it.
+Skin piece(vec2 uv,float k,vec2 dx,vec2 dy){return unpack(textureGrad(skinA,vec3(uv,k),dx,dy),textureGrad(skinB,vec3(uv,k),dx,dy));}
+Skin both(Skin a,Skin b,float k){return Skin(mix(a.c,b.c,k),mix(a.g,b.g,k),mix(a.r,b.r,k),mix(a.ao,b.ao,k));}
+// Ground: two readings, turned against each other, so that the tile never shows.
+Skin lie(vec2 p,float k,float metres){
+  const mat2 M=mat2(.8,.6,-.6,.8);vec2 q=p/metres;Skin a=look(q,k),b=look(M*q*.71+.37,k);b.g=b.g*M;
+  return both(a,b,smoothstep(.38,.62,soft(p*.9/metres+7.)*.75+.25*clamp(dot(b.c-a.c,vec3(.25))+.5,0.,1.)));
+}
+// Anything round: read from three sides. bent is which way the surface leans, in the world.
+Skin around(vec3 p,vec3 n,float k,float metres,out vec3 bent){
+  vec3 w=n*n;w*=w;w/=w.x+w.y+w.z;vec3 q=p/metres;Skin a=look(vec2(q.z,-q.y),k),b=look(q.xz+.31,k),c=look(vec2(q.x,-q.y)+.57,k);
+  bent=vec3(0.,-a.g.y,a.g.x)*w.x+vec3(b.g.x,0.,b.g.y)*w.y+vec3(c.g.x,-c.g.y,0.)*w.z;
+  return Skin(a.c*w.x+b.c*w.y+c.c*w.z,vec2(0.),a.r*w.x+b.r*w.y+c.r*w.z,a.ao*w.x+b.ao*w.y+c.ao*w.z);
+}
 // The colour of old bulbs behind paper, not of fire.
 vec3 bulbs(vec4 f){return (f.r*vec3(1.,.47,.19)+f.g*vec3(1.,.62,.32)+f.b*vec3(.44,.74,.92)*.55)*7.4;}
 // Rain in the air: it greys what is far off and takes a little of the light.
@@ -79,6 +102,7 @@ vec3 sunlight(){
 }
 // Snow: bright where the light falls on it, blue where only the sky reaches, and light soaks a little way round each edge.
 vec3 snowy(vec3 P,vec3 N,float vis,float ao,float hollow){
+  if(N.y>.25){float d=distance(P,cameraPosition),k=1.-smoothstep(9.,26.,d);if(k>0.){Skin s=lie(P.xz,6.,1.7);N=normalize(N+vec3(s.g.x,0.,s.g.y)*.85*k);ao*=mix(1.,.80+.24*s.c.g,k);}}
   vec3 al=vec3(.855,.872,.892);vec3 lamp=bulbs(radiance(P+N*.15));lamp/=1.+.22*dot(lamp,vec3(.3,.5,.2));
   float s=max(0.,(dot(N,sun)+.10)/1.10);
   return al*(skylight(N)*ao*(1.-.55*hollow)+sunlight()*s*vis+lamp*.62*ao);
@@ -169,6 +193,7 @@ void main(){
   vec2 rg=vec2(0.);float rough=.7,metal=0.,tone=.62,near=1.-smoothstep(5.,16.,dist),up=smoothstep(.69,.96,flatN.y);
   // Snow is told from everything else by its paint: nothing else here is nearly white and a little blue.
   float snow=id==0.||id==7.?smoothstep(.56,.76,albedo.r)*step(albedo.r,albedo.b)*(1.-step(.05,tag.y)):0.;bool paved=id==-6.||(id==5.&&flatN.y>.9);
+  vec3 dye_=vec3(1.),bent=vec3(0.);float pit=1.;
   #ifdef JOINERY
   if(id==8.){vec3 t=texture(maps,vec3(st,8.)).rgb;rg=t.rg*2.-1.;tone=t.b;metal=.6;rough=.32;}
   else{vec3 a=texture(hinoki,st).rgb,b=texture(hinoki,st*vec2(3.71,3.)+vec2(.317,.716)).rgb;rg=(a.rg*2.-1.)+(b.rg*2.-1.)*.5;tone=.62+.9*(a.b-.68)+.5*(b.b-.68);rough=id==-4.?.34:.5;}
@@ -177,24 +202,49 @@ void main(){
   #ifndef SOLID
   if(id>=16.){vec4 art=printed(id);if(art.a<.41)discard;base=tag.y<0.?art.rgb:base*art.rgb;rough=.9;}
   #endif
-  if(paved||id==5.){vec3 g=texture(maps,vec3(p.xz*1.05,7.)).rgb;rg=g.rg*2.-1.;tone=g.b;rough=.45;}
-  else if(id==-9.){vec3 w=N*N;vec3 g=texture(maps,vec3(p.zy*.79,7.)).rgb*w.x+texture(maps,vec3(p.xz*.79,7.)).rgb*w.y+texture(maps,vec3(p.xy*.79,7.)).rgb*w.z;tone=g.b;vec3 r=g.rgr-.5;N=normalize(N+(r-N*dot(r,N))*.8);}
-  else if(id==-3.){vec3 w=N*N;vec3 a=texture(maps,vec3(p.zy*vec2(1.16,.79),11.)).rgb,b=texture(maps,vec3(p.xy*vec2(1.16,.79),11.)).rgb;tone=mix(b.b,a.b,w.x/(w.x+w.z+.001))*.95;N=normalize(N+(vec3(0.,a.g-.5,a.r-.5)*w.x+vec3(b.r-.5,b.g-.5,0.)*w.z)*2.1);rough=.86;}
-  #ifndef LANE
-  else if(id==9.){
-    // The forest floor: dark earth and old leaves, with moss over whatever stays damp.
-    vec4 t=texture(maps,vec3(p.xz*.43,9.)),u=texture(fine,vec3((p.xz+p.y*.6)*.9,2.));rg=(t.rg*2.-1.)*.7+(u.rg*2.-1.)*.6;tone=.35*t.b+.55*u.b;rough=.95;N=normalize(N+vec3(rg.x,0.,rg.y)*.75*near);
-    float m=.42*mid.g+.30*broad.b+.28*t.b+.16*(flatN.y-.8);float lum=clamp(dot(albedo,vec3(.3,.5,.2))/.36,.45,1.35);
-    base=mix(mix(vec3(.235,.180,.130),vec3(.150,.118,.092),mid.r),mix(vec3(.190,.245,.085),vec3(.255,.300,.115),broad.r),smoothstep(.43,.60,m))*lum;
+  float away=1.-smoothstep(26.,60.,dist);vec2 dx=dFdx(st),dy=dFdy(st);bool earth=id==9.||(warm>0.&&id==7.&&up>.2&&albedo.b<albedo.r*1.125);
+  if(paved){rough=.45;}
+  else if(earth){
+    // Ground: trodden grit where people go, earth and small leaves beyond it, and stones showing through.
+    Skin a=both(lie(p.xz,1.,1.7),lie(p.xz+5.,19.,1.5),smoothstep(.52,.70,soft(p.xz*.8+31.)*.6+.4*mid.b)*(wild>0.?0.:.8)),b=lie(p.xz+3.,wild>0.?1.:0.,2.1),c=lie(p.xz+9.,wild>0.?20.:2.,wild>0.?2.4:1.5);float m=.62*soft(p.xz*.55)+.38*soft(p.xz*1.9+5.),k1=smoothstep(.40,.56,m+.16*(b.c.g-1.)),k2=smoothstep(wild>0.?.36:.55,wild>0.?.50:.68,soft(p.xz*.38+20.)*.7+.3*mid.g+.12*(c.c.g-1.));
+    Skin s=both(both(a,b,k1),c,k2);if(warm>0.){Skin e=lie(p.xz,19.,1.9);s=both(s,e,smoothstep(-.80,-.95,p.y+.10*(mid.r-.5)));}dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.72+.25*s.r;s.c=mix(vec3(dot(s.c,vec3(.33))),s.c,.8);s.c=pow(s.c,vec3(1.35));dye_=mix(vec3(1.),s.c,away);N=normalize(N+vec3(s.g.x,0.,s.g.y)*1.9*away);
+    if(id==9.){float lum=clamp(dot(albedo,vec3(.3,.5,.2))/.36,.45,1.35);base=mix(mix(vec3(.245,.200,.150),vec3(.185,.150,.115),mid.r),mix(vec3(.190,.235,.095),vec3(.240,.280,.120),broad.r),smoothstep(.42,.62,.42*mid.g+.30*broad.b+.28*c.c.g*.55))*lum;}
   }
-  #endif
-  else if(id==1.||id==2.||id==3.||id==6.||id==7.||id==8.){
-    float layer=id==1.?1.:id==7.?2.:id==6.?3.:id==8.?4.:0.,metres=id==1.?3.1:id==2.?2.35:id==3.?1.7:id==6.?2.03:id==7.?1.63:1.59;vec2 at=st*metres;float seam=0.,own=1.;
-    if(id==3.){float board=floor(at.y/.142),edge=abs(fract(at.y/.142)-.5)*.142,w=fwidth(at.y);seam=(smoothstep(.0652-w,.0682+w,edge)+.35*smoothstep(.050,.068,edge))*(1.-smoothstep(.01,.05,w));vec2 h=fract(sin(vec2(board+floor(st.x*.31)*7.,board*1.7+3.1))*vec2(43.7,91.3));at+=h*vec2(1.7,.61);own=.66+.62*h.x;}
-    vec4 t=texture(fine,vec3(at/(layer==0.?.74:layer==1.?1.9:layer==2.?1.45:layer==3.?.83:1.05),layer));rg=t.rg*2.-1.;rough=t.a;tone=t.b*own*(1.-.80*seam);if(layer==4.)metal=.35;
-    N=relief(N,rg*(layer==4.?.4:.9));
+  else if(id==-9.||id==7.||id==4.||id==5.){
+    // Stone. Out in the damp it is mossy, in the hills it is split, and everywhere it is its own shade.
+    float own=fract(dot(albedo,vec3(91.7,37.3,57.1))),k=festival<.5?(own<.6?5.:3.):wild>0.||mist>.03?(own<.65?4.:18.):(own<.55?3.:18.);Skin s=around(p,flatN,k,k==18.?1.:k==3.?1.25:1.9,bent);
+    dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.35+.6*s.r;N=normalize(flatN+bent*1.25*away);
   }
-  else if(id>0.&&id<12.){vec4 t=texture(maps,vec3(st,id));rg=t.rg*2.-1.;tone=t.b;rough=t.a;N=relief(N,rg*(id==6.?.9:id==10.?.4:1.));if(id==8.){metal=.5*(1.-smoothstep(.45,.75,t.a));}}
+  else if(id==-3.||id==11.){
+    float k=wild>0.||id==11.?7.:8.;vec3 w=flatN*flatN;float f=w.x/(w.x+w.z+.001);vec2 sc=k==7.?vec2(.9,1.8):vec2(1.3);Skin a=look(vec2(p.z,-p.y)/sc,k),b=look(vec2(p.x,-p.y)/sc+.4,k),s=both(b,a,f);
+    dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.9;N=normalize(N+(vec3(0.,-a.g.y,a.g.x)*f+vec3(b.g.x,-b.g.y,0.)*(1.-f))*1.4*away);
+  }
+  else if(id==3.||id==2.){
+    // Boards come as a wall of them. A beam, a post or a floorboard is one piece, cut from a plank chosen by its own paint.
+    float metres=id==3.?1.7:2.35;vec2 at=st*metres;Skin s;
+    if(id==3.){float own=fract(dot(albedo,vec3(91.7,37.3,57.1)));if(own<.34){s=piece(at.yx/2.+vec2(0.,floor(at.y/2.)*.37),16.,dx.yx*metres/2.,dy.yx*metres/2.);s.g=s.g.yx;}else s=piece(at/1.8+vec2(floor(at.y/1.8)*.37,0.),own<.66?17.:9.,dx*metres/1.8,dy*metres/1.8);}
+    else{float own=floor(fract(dot(albedo,vec3(91.7,37.3,57.1)))*9.),f=abs(fract(at.y/.56+.25)*2.-1.);s=piece(vec2(at.x/1.9+own*.31,(own+.10+.80*f)/9.),10.,dx*vec2(metres/1.9,metres/2.6),dy*vec2(metres/1.9,metres/2.6));if(fract(at.y/.56+.25)<.5)s.g.y=-s.g.y;}
+    dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.30+.62*s.r;N=relief(N,s.g*1.05*away);
+  }
+  else if(id==1.||id==6.||id==8.){
+    float metres=id==1.?3.1:id==6.?2.03:1.59;vec2 at=st*metres;
+    if(id==1.){Skin s=both(look(at/1.8,15.),look(at/2.9,23.),smoothstep(.35,.65,broad.g));dye_=mix(vec3(1.),s.c,.8*away);pit=s.ao;rough=.85;N=relief(N,s.g*.9*away);}
+    else if(id==6.){Skin s=around(p,flatN,3.,.9,bent);if(warm>0.&&abs(flatN.y)>.35&&flatN.y<.98){s=look(at/1.5,13.);N=relief(N,s.g*1.2*away);}else N=normalize(N+bent*.7*away);dye_=mix(vec3(1.),s.c,.85*away);pit=s.ao;rough=.35+.45*s.r;}
+    else{
+      // Bright paint on metal is a glaze: fired clay, pooled and crazed, bare at the foot. The rest is iron, and rusts.
+      vec4 t=texture(fine,vec3(at/1.05,4.));float glaze=smoothstep(.24,.36,max(albedo.r,max(albedo.g,albedo.b)));vec3 g1=noiseMap(vec2(p.x+p.z,p.y)*2.3),g2=noiseMap(vec2(p.x-p.z,p.y*.6)*6.1);
+      tone=mix(t.b,.62,glaze);rough=mix(t.a,.16+.12*g2.r,glaze);metal=.35*(1.-glaze);N=relief(N,(t.rg*2.-1.)*mix(.4,.05,glaze));N=normalize(N+(vec3(g1.r,g1.g,g1.b)-.5)*.10*glaze);
+      dye_=mix(vec3(1.),mix(vec3(1.),vec3(.62,.66,.60),smoothstep(.45,.70,g1.g))*(.72+.56*g2.g),glaze);
+    }
+  }
+  else if(id==10.||id>=16.){
+    // Cloth: the weave, the way it has hung, and where the weather and the smoke have been at it.
+    float sack=smoothstep(.34,.42,(albedo.r-albedo.b)/(albedo.r+.01))*(1.-smoothstep(.58,.64,(albedo.r-albedo.b)/(albedo.r+.01)))*step(albedo.b,albedo.g);Skin s=look(st*(id==10.?.54:1.)*3.1,sack>.5?21.:14.),d=look(vec2(p.x+p.z,p.y)*.23,15.);float close=1.-smoothstep(3.,11.,dist);dye_=mix(vec3(1.),s.c,close)*mix(vec3(1.),d.c,.30);rough=.92;N=relief(N,s.g*.8*close);
+    if(abs(flatN.y)<.45&&tag.y<.5){float along=p.x*flatN.z-p.z*flatN.x,sag=soft(vec2(along*5.5,p.y*.9))+.5*soft(vec2(along*13.,p.y*1.7+4.));vec3 side_=normalize(vec3(flatN.z,0.,-flatN.x));float e=.03,sag2=soft(vec2((along+e)*5.5,p.y*.9))+.5*soft(vec2((along+e)*13.,p.y*1.7+4.));N=normalize(N-side_*(sag2-sag)/e*.085);pit=.70+.36*sag;}
+  }
+  else if(id>0.&&id<12.){vec4 t=texture(maps,vec3(st,id));rg=t.rg*2.-1.;tone=t.b;rough=t.a;N=relief(N,rg);}
+  else if(id==-8.){vec3 f1=noiseMap(st*1.6),f2=noiseMap(st*9.);dye_=(.80+.34*f1.g)*(.90+.2*f2.r)*mix(vec3(1.),vec3(.78,.66,.48),.30*smoothstep(.62,.80,f2.b*.6+f2.g*.4));N=relief(N,(f2.rg-.5)*.30);rough=.42;}
+  else if(id==0.&&snow<=0.&&tag.y<.05&&dist<40.){Skin s=around(p,flatN,15.,.95,bent);dye_=mix(vec3(1.),s.c,.42*away);N=normalize(N+bent*.28*away);pit=.5+.5*s.ao;rough=.5+.25*s.r;}
   #endif
   // ---- paint and weather
   vec3 al=base*base;float grey=dot(al,vec3(.3,.5,.2));bool wood=id==2.||id==3.||id==11.||id==-3.||id==-5.||id==-4.,stone=paved||id==4.||id==5.||id==7.||id==-9.||id==-6.;
@@ -204,24 +254,25 @@ void main(){
     float paint=smoothstep(.55,.85,(al.r-al.b)/(al.r+.01))*step(.11,al.r);
     al=mix(mix(vec3(grey)*vec3(1.12,.94,.76),al,.20),al*vec3(.62,.50,.55),paint*.62)*.60;
     al=mix(al,vec3(dot(al,vec3(.33)))*vec3(1.05,1.03,1.)*1.25,.55*side*smoothstep(.42,.72,drip.r*.6+broad.g*.4));
-    al*=.30+1.15*tone*tone*1.9;
-  }else if(stone)al=mix(vec3(grey)*vec3(1.02,1.,.96),al,.25)*.62*(.25+1.6*tone*tone);
-  else if(id==1.)al=mix(vec3(grey)*vec3(1.08,1.,.87),al,.35)*.55*(.3+1.55*tone*tone);
-  else if(id==6.)al=vec3(grey)*vec3(.95,1.,1.06)*.55*(.25+1.7*tone*tone);
+    al*=1.14;
+  }else if(stone)al=mix(vec3(grey)*vec3(1.02,1.,.96),al,.25)*.54;
+  else if(id==1.)al=mix(vec3(grey)*vec3(1.08,1.,.87),al,.35)*.50;
+  else if(id==6.)al=vec3(grey)*vec3(.95,1.,1.06)*.50;
   else if(id<16.)al=mix(vec3(grey),al,.62)*.72*(.4+1.35*tone*tone);
   else al=mix(vec3(grey),al,.75)*.72;
+  al*=dye_;
   if(side>0.&&id<9.&&id!=0.){float foot=1.-smoothstep(.02,.75,p.y+.35*(drip.b-.5));al*=1.-side*(.34*smoothstep(.44,.74,.7*drip.r+.3*broad.b)+.45*foot);al=mix(al,al*vec3(.72,.95,.58),side*foot*smoothstep(.45,.7,broad.g)*.7);}
   #if !defined(LANE) && !defined(JOINERY)
   if(stone&&!paved&&snow<1.){
     // Read from three sides, so that nothing is drawn out into streaks.
     vec3 tw=flatN*flatN;tw*=tw;tw/=tw.x+tw.y+tw.z;
     #define ROUND(k) (noiseMap(p.zy*(k))*tw.x+noiseMap(p.xz*(k))*tw.y+noiseMap(p.xy*(k))*tw.z)
-    vec3 g1=ROUND(1.15),g2=ROUND(3.7),g3=near>0.?ROUND(10.3):vec3(.5);N=normalize(N+(vec3(g1.r,g2.g,g1.g)+vec3(g3.r,g3.g,g3.b)*.6*near-.8)*.62*(1.-smoothstep(14.,40.,dist)));
-    al*=(.42+1.05*g1.b)*(.72+.56*g2.r);al=mix(al,vec3(dot(al,vec3(.33)))*vec3(1.30,1.34,1.16),.75*smoothstep(.60,.74,g2.b*.6+g1.r*.4));
+    vec3 g1=ROUND(1.15),g2=ROUND(3.7),g3=near>0.?ROUND(10.3):vec3(.5);al*=.70+.60*g1.b;if(earth)al*=vec3(1.06,.98,.84);
+    if(warm>0.&&!earth)snow=max(snow,smoothstep(.34,.58,flatN.y+.40*(g1.r-.5)+.16*(g2.g-.5))*smoothstep(-.42,-.12,p.y));
     float moss=(wild>0.?1.:warm>0.?.55:mist>0.?.8:0.)*smoothstep(.50,.66,.46*g1.r+.34*g2.g+.20*broad.r+.13*flatN.y)*smoothstep(-.35,.55,flatN.y);
     al=mix(al,mix(vec3(.020,.034,.009),vec3(.050,.070,.016),g3.g),moss*.92);rough=mix(rough,.97,moss);al*=mix(1.75,1.,festival);
     // The hillside round the hot pools is trodden earth and grit, not stone.
-    if(warm>0.&&id==7.&&up>.5&&near>0.)al*=mix(1.,.42+.50*smoothstep(.35,.7,g3.b),near);
+    if(warm>0.&&earth)al*=.62;
   }
   if(dist>40.&&(id==0.||id==7.)){
     // A mountain far off: gullies and broken ledges that the modelling is too coarse for.
@@ -240,9 +291,10 @@ void main(){
     vec2 fx=fwidth(p.xz);float foot=max(fx.x,fx.y),seen=1.-smoothstep(.07,.26,foot);vec4 q=sett(p.xz);
     joint=(1.-smoothstep(.004,.011+foot*.6,q.x))*seen;float worn=h21(vec2(q.w*91.,4.));
     // Each stone was cut from a different block, and settled its own way.
-    al=vec3(.046,.049,.053)*(.55+.90*q.w)*mix(vec3(1.),vec3(1.10,.99,.88),worn)*(.30+1.85*tone*tone)*(.80+.4*broad.g);
-    al*=1.-.80*joint;al=mix(al,al*vec3(.62,.86,.44),joint*.6);
-    lean=(q.yz*.115+(vec2(h21(vec2(q.w,1.3)),h21(vec2(q.w,7.9)))-.5)*.042)*seen+rg*.030*near+(mid.rg-.5)*.016;
+    Skin s=piece((p.xz*mat2(.8,.6,-.6,.8)+vec2(h21(vec2(q.w,3.1)),h21(vec2(q.w,5.7)))*9.)/1.15,worn<.5?3.:5.,dFdx(p.xz)/1.15,dFdy(p.xz)/1.15);pit=s.ao;
+    al=vec3(.046,.049,.053)*(.55+.90*q.w)*mix(vec3(1.),vec3(1.10,.99,.88),worn)*mix(vec3(1.),s.c,.85*away)*(.80+.4*broad.g);rg=s.g;
+    {Skin f=look(p.xz/1.3,0.);al=mix(al,vec3(.018,.0165,.012)*f.c,joint*.9);al=mix(al,al*vec3(.62,.95,.40),joint*smoothstep(.45,.7,mid.g)*.8);}
+    lean=(q.yz*.115+(vec2(h21(vec2(q.w,1.3)),h21(vec2(q.w,7.9)))-.5)*.042)*seen+rg*.050*near+(mid.rg-.5)*.016;
     // Water lies in the joints first, and in the few stones that have sunk.
     float sunk=smoothstep(.60,.80,.55*broad.g+.25*broad.r+.20*q.w+.05*mid.b);
     // A chapter can ask for one still pool. Its edge follows the stones and has no line round it.
@@ -272,7 +324,7 @@ void main(){
   lamp/=1.+.16*dot(lamp,vec3(.3,.5,.2));
   float vis=visibility(p,flatN,1.-smoothstep(6.,12.,dist));
   // A low cloud lit by the town: barely there, and only from above.
-  vec3 hemi=skylight(N),sky=sunlight()*max(0.,dot(N,sun))*vis;
+  ao*=.45+.55*pit;lamp*=.62+.38*pit;vec3 hemi=skylight(N),sky=sunlight()*max(0.,dot(N,sun))*vis;
   vec3 c=al*(hemi*ao+sky+lamp+carried(p,N))*(1.-.35*wet);
   // Wet or worn surfaces catch the nearest lamp: a broad sheen, never a spark.
   {vec3 H=normalize(eye+toLamp);float damp=side*open*.35,r=clamp(rough-.25*damp,.28,.95),e=mix(70.,7.,r),f=beer(eye,H)+.45*metal;
@@ -357,18 +409,25 @@ SEA = r"""
   /*SEA>*/
   if(calm>0.){vec2 q=w.xz;float dist=distance(cameraPosition,w),far=smoothstep(4.,40.,dist),t=clock;
   vec3 a=texture2D(waves,q*.10+vec2(.006,-.018)*t).rgb-.5,b=texture2D(waves,mat2(.8,.6,-.6,.8)*q*.31+vec2(.011,.027)*t).rgb-.5;
-  vec2 tilt=-slope*1.15+a.xy*.020+b.xy*.013*(1.-far);float ring=0.;
+  vec2 tilt=-slope*1.15+a.xy*.020+b.xy*.013*(1.-far);float ring=0.,foam=0.;if(warm>0.)tilt+=(a.yx*.030+b.yx*.022)*(1.-far);
+  // Where the hot water comes down it never settles.
+  if(warm>0.&&pond.z<.2){vec2 v=q-pond.xy;float d=length(v)+.001,k=exp(-d*.62);tilt+=v/d*k*(.085*sin(d*15.-t*5.5+a.x*9.)+.05*sin(d*27.-t*8.+b.x*11.));foam=smoothstep(.95,.15,d)*smoothstep(-.18,.22,a.x+b.y+.25*sin(d*21.-t*6.));}
   for(int i=0;i<24;i++){vec4 e=drips[i];float age=clock-e.z;if(age<0.||age>7.)continue;vec2 v=q-e.xy;float d=length(v)+.0001,r=.40*age,k=.045+.034*age,x=(d-r)/k;if(abs(x)>3.2)continue;tilt+=v/d*sin(x*4.6)*exp(-x*x*.8)*e.w*exp(-age*.62)*min(1.,age*7.)/(1.+r*.8)*.26;}
   vec3 N=normalize(vec3(tilt.x,1.,tilt.y)),sum=vec3(0.);float all=0.;
   for(int i=-2;i<=2;i++){float k=float(i)*.5,g=exp(-k*k*1.6);sum+=min(reflection(w,vec2(tilt.x*.09,tilt.y*.20+k*.011)),vec3(9.))*g;all+=g;}sum/=all;
   // A few inches of dark water over silt. In the hot pools it is milky, and the lamps soak into it.
   vec3 near=bulbs(radiance(w+vec3(0.,.3,0.)));vec3 deep=vec3(.0024,.0042,.0040)+near*vec3(.0042,.0062,.0044)+sunlight()*.012;
-  if(warm>0.)deep=vec3(.0105,.0185,.0190)+near*vec3(.036,.052,.044)+sunlight()*vec3(.030,.055,.055);
-  float f=.022+.978*pow(1.-sat(dot(eye,N)),5.);
+  if(warm>0.)deep=(vec3(.0075,.0135,.0140)+near*vec3(.024,.036,.031)+sunlight()*vec3(.022,.040,.040))*(.62+.85*noiseMap(q*.19+a.xy*.10).g);
+  float f=mix(.022,.060,warm)+.94*pow(1.-sat(dot(eye,N)),mix(5.,3.6,warm)),under=9.;
+  if(bedAt.w>0.){vec2 b0=(q-bedAt.xy)*bedAt.z;if(min(b0.x,b0.y)>0.&&max(b0.x,b0.y)<1.){
+    // The bed: pebbles and silt, seen bent through the surface, and gone within an arm's length in the milky pools.
+    under=texture(bed,vec3(b0,0.)).r;vec2 at=q-eye.xz/max(.35,eye.y)*under*.72+tilt*under*1.6;Skin s=lie(at,19.,1.9);float clear=exp(-under*(warm>0.?4.2:2.3)/max(.42,eye.y));
+    vec3 stones=vec3(.088,.080,.064)*s.c*s.ao*(skylight(vec3(0.,1.,0.))*1.2+near*.55+sunlight()*.45);deep=mix(deep,stones,clear);
+    f*=smoothstep(-.01,.05,under);}}
   for(int i=0;i<7;i++){vec4 k=koi[i];vec2 v=q+tilt*.35-k.xy;if(dot(v,v)>1.)continue;float cs=cos(k.z),sn=sin(k.z);vec2 z=vec2(v.x*sn+v.y*cs,v.x*cs-v.y*sn)/k.w;float tail=max(0.,-z.x);z.y+=.16*sin(clock*3.4+float(i)*2.+z.x*5.)*(.25+tail*1.6);
     float body=length(vec2(z.x*1.05-.05,z.y*(3.6+1.6*max(0.,z.x))))-.46,fin=max(abs(z.y)-(.05+.34*(tail-.42)),max(.42-tail,tail-.86)),m=smoothstep(.10,-.10,min(body,fin));
     vec3 dye=mix(vec3(.62,.58,.50),vec3(.62,.13,.03),smoothstep(-.05,.10,sin(z.x*7.+float(i)*2.4)+.35*sin(z.y*22.+float(i))));deep=mix(deep,dye*(near*.16+sunlight()*.45+vec3(.014,.018,.018)),m*.72);}
-  vec3 c=deep*(1.-f)+sum*f;
+  vec3 c=deep*(1.-f)+sum*f;if(foam>0.)c=mix(c,vec3(.62,.68,.68)*(skylight(vec3(0.,1.,0.))+near*.5+sunlight()*.5),foam*.75);
   {vec2 z=q*vec2(1.,.55);vec3 r1=texture2D(waves,z*.9+vec2(.02,-.05)*t).rgb-.5,r2=texture2D(waves,z*2.3+vec2(-.03,.07)*t).rgb-.5;vec3 M=normalize(vec3(tilt.x+r1.x*.050+r2.x*.030,1.,tilt.y+r1.y*.11+r2.y*.06));float g=max(0.,dot(reflect(-eye,M),sun));c+=sunlight()*(pow(g,420.)*2.6+pow(g,60.)*.10)*visibility(w,vec3(0.,1.,0.),0.);}
   // Mist lying on the water in slow sheets, parting round the boat.
   vec2 b2=q-vessel.xy;float n=noiseMap(q*.031+vec2(clock*.0046,-clock*.0031)).r*.62+noiseMap(q*.094-vec2(clock*.0087,clock*.0024)).g*.38,m=smoothstep(.42,.76,n)*smoothstep(.55,1.7,length(b2/vec2(vessel.z,vessel.w+.001)))*smoothstep(1.,7.,dist);
@@ -411,14 +470,14 @@ def patches(patch, get):
     patch('anime:ae(window.Bellweather.look==="anime"?1:0)', f'anime:ae(window.Bellweather.look==="anime"&&!{real}?1:0)')
     patch('vec3 misted(vec3 c,vec3 p){\n  if(mist<=0.)return c;', AIR + 'vec3 misted(vec3 c,vec3 p){\n  if(real>0.&&rain<=0.)return through(c,p);\n  if(mist<=0.)return c;')
     patch('vec3 haze(vec3 c, vec3 p){\\n  vec3 path', LIGHT + 'vec3 haze(vec3 c, vec3 p){\\n  if(real>0.&&rain<=0.)return through(c,p);\\n  vec3 path')
-    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),')
+    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),skinA:ae(window.Bellweather.skin?.a||null),skinB:ae(window.Bellweather.skin?.b||null),bed:ae(null),bedAt:ae(new dn(0,0,0,0)),')
     patch('void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)', WORLD + 'void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)')
     patch('  gl_FragColor=vec4(haze(c,p),1.);\n}`,u1=`', '  gl_FragColor=vec4(haze(c,p),1.);\n}\n#endif\n`,u1=`')
     a = 'void main(){\n  vec3 dir=normalize(ray);\n  vec2 uv=vec2(atan(dir.x,-dir.z)/6.28318531+.5'
     patch(a, SKY + a)
     patch('  gl_FragColor=vec4(c,1.);\n}`,p1=`', '  gl_FragColor=vec4(c,1.);\n}\n#endif\n`,p1=`')
     patch('  vec3 N=normalize(n);\n  if(id==${G1}.){', '  vec3 N=normalize(n);\n' + FAR.replace('RIDGE', '${G1}') + '  if(id==${G1}.){')
-    patch('vec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){', 'vec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){' + SEA)
+    patch('vec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){', '#ifdef REAL\nuniform highp sampler2DArray bed;uniform vec4 bedAt;\n#endif\nvec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){' + SEA)
     # A reflection past the edge of the picture is dark, not sky blue.
     patch('  return mix(mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival)', '  #ifdef REAL\n  return mix(vec3(.010,.012,.016),texture(mirror,clamp(coord+noise,.001,.999)).rgb,k);\n  #endif\n  return mix(mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival)')
     # ---- the picture

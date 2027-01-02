@@ -37,6 +37,10 @@ const SHAPES = {
   blade: () => { const v = [], i = []; for (let k = 0; k <= 9; k++) { const t = k / 9, w = .10 * Math.sin(Math.PI * Math.pow(t, .62)) + .004, y = Math.sin(t * 1.9) * .62, z = t * t * .66; for (const s of [-1, 0, 1]) v.push([s * w, y + Math.abs(s) * w * .32, z, s * -.3, .55, -.55 + t * .5, t]); if (k) for (const c of [0, 1]) { const a = (k - 1) * 3 + c, b = a + 3; i.push(a, a + 1, b, b, a + 1, b + 1); } } return shape([{ v, i, q: .5 }]); },
   fern: () => { const L = []; for (let k = 1; k < 15; k++) { const t = k / 15, y = Math.sin(t * 1.7) * .60, z = t * t * .70, w = .25 * Math.sin(Math.PI * Math.pow(t, .55)) + .02; for (const s of [-1, 1]) L.push({ q: hash(k + s), i: [0, 1, 2, 2, 1, 3], v: [[0, y - .012, z - .018, 0, .9, -.3, .1], [0, y + .016, z + .018, 0, .9, -.3, .1], [s * w * .6, y - .030 * t, z + .030, 0, .9, -.3, .6], [s * w, y - .055, z + .060, 0, .9, -.3, 1]] }); } return shape(L); },
   tuft: () => shape([...Array(6)].map((_, i) => { const a = i * 2.4, b = .25 + .65 * hash(i), w = .011, h = .55 + .45 * hash(i + 3), c = Math.cos(a), s = Math.sin(a), v = []; for (const t of [0, .5, 1]) { const r = b * t * t * h, k = w * (1 - t * .9); v.push([c * r - s * k, h * t * (1 - .2 * b * t), s * r + c * k, -c * .5, .8, -s * .5, t], [c * r + s * k, h * t * (1 - .2 * b * t), s * r - c * k, -c * .5, .8, -s * .5, t]); } return { v, i: [0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5], q: hash(i + 9) }; })),
+  // Clumps of grass: three or four dozen blades from one crown, arching out and over, with last year's lying dead round the foot.
+  ...Object.fromEntries([0, 1, 2, 3].map(w => ['clump' + w, () => { const L = [], h = n => hash(n * 1.37 + w * 71); let k = 1; const blade = (a, r0, len, bend, wide, q, lay = 0) => { const v = [], i = [], c = Math.cos(a), s = Math.sin(a), tw = (h(k++) - .5) * 1.2, S = 4; for (let j = 0; j <= S; j++) { const t = j / S, out = r0 + len * (lay + bend * t) * t, y = len * (lay ? .10 * Math.sin(3.1 * t) : t * (1 - .46 * bend * t)), e = wide * (1 - t ** 1.7) * (.75 + .5 * Math.sin(2.6 * t)), sx = -Math.sin(a + tw * t), sz = Math.cos(a + tw * t); if (j === S) v.push([c * out, y, s * out, -c * .5, .85, -s * .5, t]); else for (const g of [-1, 1]) v.push([c * out + sx * e * g, y, s * out + sz * e * g, -c * (.35 + bend * t) + sx * g * .25, .75, -s * (.35 + bend * t) + sz * g * .25, t]); if (j && j < S) { const o = (j - 1) * 2; i.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } } i.push((S - 1) * 2, (S - 1) * 2 + 1, S * 2); L.push({ v, i, q }); };
+    for (let j = 0; j < 34 + w * 3; j++) { const a = j * 2.39996 + h(k++) * .8, d = Math.sqrt(h(k++)); blade(a, .05 * d, .62 + .55 * h(k++) * (1 - .35 * d), .16 + .95 * d * h(k++) + .08, .0125 + .010 * h(k++), h(k++) < .13 ? 1.5 + h(k) * .4 : h(k++)); } for (let j = 0; j < 15; j++) blade(j * 2.4 + h(k++), .03, .32 + .34 * h(k++), 0, .010 + .006 * h(k++), 1.4 + .5 * h(k++), .85);
+    if (w > 1) for (let j = 0; j < 3; j++) { const a = h(k++) * 6.28; blade(a, .02, 1.25 + .35 * h(k++), .22, .0040, 1.55); } return shape(L); }])),
   // A leaf that has come down and stuck to the wet stone.
   fallen: () => shape([fan(MAPLE, { lift: 0, size: 1, fold: .05, droop: .03, q: .5 })]),
 };
@@ -56,19 +60,23 @@ void main(){
 const FRAG = `varying vec3 P,N,L,C;varying vec3 how,TINT;
 void main(){
   vec3 eye=normalize(cameraPosition-P),n=normalize(N);if(dot(n,eye)<0.)n=-n;vec3 l=normalize(L+1e-4);float ao=how.z,d=distance(P,cameraPosition);
-  vec3 al=TINT*(.72+.56*how.y)*(.78+.34*how.x);float face=dot(n,l);
+  vec3 al=TINT*(.72+.56*how.y)*(.78+.34*how.x);
+  #ifdef BLADES
+  al=how.y>1.2?vec3(.205,.150,.074)*(.45+.6*(how.y-1.))*(.8+.4*how.x):mix(vec3(.100,.088,.040),TINT*(.60+.85*how.y),smoothstep(.02,.34,how.x))*(.85+.45*how.x);ao*=mix(.22,1.,smoothstep(0.,.55,how.x));
+  #endif
+  float face=dot(n,l);
   // Lit from the front it is its own colour. Lit from behind, a thin leaf glows a little.
-  vec3 c=al*C*(.10+.95*max(0.,face))*ao+al*al.g*vec3(1.5,1.7,.5)*C*max(0.,-face)*THIN*ao;
+  vec3 c=al*C*(LYING+.95*max(0.,face))*ao+al*al.g*vec3(1.5,1.7,.5)*C*max(0.,-face)*THIN*ao;
   if(rain>0.)c+=al*mix(vec3(.062,.072,.088),vec3(.078,.102,.146),blueHour)*(.35+.65*max(0.,n.y))*ao;
   else{float vis=visibility(P,vec3(0.,1.,0.),0.),s=dot(n,sun);c+=al*skylight(n)*1.15*ao+al*sunlight()*vis*max(0.,s)*mix(.45,1.,ao)+al*al.g*sunlight()*vis*max(0.,-s)*THIN*vec3(3.4,3.8,1.3)*ao;}
   float wet=pow(max(0.,dot(n,normalize(eye+l))),26.);c+=C*wet*GLOSS*ao*(1.-smoothstep(3.,12.,d))*(.2+.8*pow(1.-max(0.,dot(eye,n)),2.));
   gl_FragColor=vec4(air(c,P),1.);}`;
 function bound(E, pts, pad) { const g = new E.Geometry(); g.setAttribute('position', new E.Attribute(new Float32Array(pts.flat()), 3)); g.computeBoundingSphere(); g.boundingSphere.radius += pad; return g.boundingSphere; }
 // list: { p: [x, y, z], d: [which way it grows], r: roll, k: size, c: [r, g, b] in light, ao }
-function grow(E, view, kind, list, { sway = 1, thin = .5, gloss = .16, low = false, mirror = false, below = false, chunk = 7 } = {}) {
+function grow(E, view, kind, list, { sway = 1, thin = .5, gloss = .16, low = false, mirror = false, below = false, lying = .10, blades = false, chunk = 7 } = {}) {
   const G = (grow.shapes ||= {})[kind] ||= SHAPES[kind](), cells = new Map(), out = [];
   for (const q of list) { const k = Math.floor(q.p[0] / chunk) + ',' + Math.floor(q.p[2] / chunk); (cells.get(k) || cells.set(k, []).get(k)).push(q); }
-  const mat = new E.Shader({ uniforms: view.u, side: E.bothSides, defines: { REAL: 1, SWAY: sway.toFixed(2), THIN: thin.toFixed(2), GLOSS: gloss.toFixed(3), ...(low ? { LOW: 1 } : {}) }, vertexShader: VERT, fragmentShader: E.common + FRAG });
+  const mat = new E.Shader({ uniforms: view.u, side: E.bothSides, defines: { REAL: 1, SWAY: sway.toFixed(2), THIN: thin.toFixed(2), GLOSS: gloss.toFixed(3), LYING: lying.toFixed(2), ...(low ? { LOW: 1 } : {}), ...(blades ? { BLADES: 1 } : {}) }, vertexShader: VERT, fragmentShader: E.common + FRAG });
   for (const L of cells.values()) {
     const g = new E.Many(), A = (n, a, s) => g.setAttribute(n, new E.Per(new Float32Array(a), s)); g.setAttribute('position', new E.Attribute(new Float32Array(G.P), 3)); g.setAttribute('normal', new E.Attribute(new Float32Array(G.N), 3)); g.setAttribute('part', new E.Attribute(new Float32Array(G.T), 2)); g.setIndex(G.I);
     A('at', L.flatMap(q => [...q.p, q.k]), 4); A('dir', L.flatMap(q => [...q.d, q.r]), 4); A('dye', L.flatMap(q => [...q.c, q.ao]), 4); g.instanceCount = L.length;
@@ -112,6 +120,15 @@ function strands(E, view, loose, more) {
 }
 // The same lists on their own, for maps that plant nothing with the building kit.
 export function crowns(E, view, lobes, loose = [], more = {}) { return greenery({ ...E, planted: [] }, view, null, { extra: lobes, loose, ...more }); }
+// Whole clumps, for where grass is looked at closely. list: [x, y, z, height]
+export function sward(E, view, list, { greens = [[.072, .104, .028], [.096, .122, .032], [.058, .090, .026], [.118, .128, .040]] } = {}) {
+  const K = [[], [], [], []]; list.forEach(([x, y, z, h], i) => { if (TOUCH < 1 && i % 2) return; const a = hash(i + .11) * 6.283, s = .10 * hash(i + .7); K[i % 4].push({ p: [x, y, z], d: [Math.cos(a) * s, 1, Math.sin(a) * s], r: hash(i + .3) * 6.283, k: h * mix(.95, 1.35, hash(i + .5)), c: greens[Math.floor(hash(i + .9) * 4)].map(v => v * mix(.75, 1.25, hash(i + .2))), ao: mix(.75, 1, hash(i + .6)) }); });
+  return K.flatMap((L, w) => grow(E, view, 'clump' + w, L, { sway: .7, thin: .55, gloss: .05, low: true, lying: .42, blades: true }));
+}
+// Leaves that have come down, wherever a map says: [x, y, z]. They lie all ways round, and some have curled.
+export function litter(E, view, list, { dyes = [[.30, .048, .018], [.36, .120, .024], [.15, .050, .022], [.40, .200, .045]], size = [.034, .068], kind = 'fallen' } = {}) {
+  return grow(E, view, kind, list.map(([x, y, z], i) => { const a = hash(i * 1.7) * 6.283, curl = hash(i + .4) ** 3; return { p: [x, y + .006 + .012 * curl, z], d: [Math.cos(a), (hash(i + .8) - .4) * .5 * curl, Math.sin(a)], r: (hash(i + .6) - .5) * 1.3 * curl, k: mix(size[0], size[1], hash(i + .2)), c: dyes[Math.floor(hash(i + .9) * dyes.length)].map(v => v * mix(.55, 1.25, hash(i + .1))), ao: 1 }; }), { sway: 0, thin: .5, gloss: .22, low: true, lying: .55 });
+}
 // Ferns where a map says: [x, y, z, size, how many fronds, turned how far].
 export function ferneries(E, view, list) {
   const out = []; list.forEach(([x, y, z, k, n, o], i) => { for (let j = 0; j < n; j++) { const a = o + j / n * 6.283 + (hash(i * 7 + j) - .5) * .5, t = mix(.6, 1.25, hash(i * 3 + j + .5)); out.push({ p: [x, y - .01, z], d: [Math.cos(a) * .12, 1, Math.sin(a) * .12], r: a, k: k * mix(1.05, 1.5, hash(i + j * 3)), c: [.040, .082, .020].map(v => v * t), ao: mix(.55, 1, hash(j + i * 1.7)) }); } });
@@ -121,6 +138,7 @@ export function ferneries(E, view, list) {
 // spots: [x, y, z, height, kind]. kind 0 grass, otherwise a small flower: 1 white, 2 yellow, 3 violet.
 export function lawn(E, view, spots, slice = 7) {
   const rows = new Map(); spots.forEach((s, i) => { const k = Math.floor(s[2] / slice); (rows.get(k) || rows.set(k, []).get(k)).push([...s, i]); });
+  if (spots.length > 20000) sward(E, view, spots.filter((s, i) => !s[4] && s[3] > .085 && hash(i * 1.31) < (spots.length > 120000 ? .016 : .030)).map(s => [s[0], s[1], s[2], s[3] * 1.15]));
   const defines = { REAL: 1 }, out = []; for (const [k, L] of rows) {
     const at = [], how = [], a2 = [], h2 = []; for (const [x, y, z, h, kind, i] of L) { if (!kind) { if (TOUCH < 1 && i % 2) continue; at.push(x, y, z); how.push(h * mix(.75, 1.25, hash(i + .1)), hash(i) * 6.283, hash(i + .3), hash(i + .7)); } else for (let p = 0; p < 5; p++) { a2.push(x, y + h * .9, z); h2.push(kind, p * 1.2566 + hash(i) * 3, .75 + .5 * hash(i + .4), hash(i + .8)); } }
     const geo = (corners, index, sets) => { const g = new E.Many(); g.setAttribute('position', new E.Attribute(new Float32Array(corners), 3)); g.setIndex(index); for (const [n, a, s] of sets) g.setAttribute(n, new E.Per(new Float32Array(a), s)); g.instanceCount = sets[0][1].length / sets[0][2]; g.boundingSphere = bound(E, L.map(q => [q[0], q[1], q[2]]), .5); return g; }, parts = [];
@@ -176,7 +194,7 @@ export function greenery(E, view, kit, { from = () => 5, seams = [], fallen = []
   // ---- what grows in the joints at the foot of a wall, and what has blown down
   const tufts = seams.map(([x, y, z, h]) => ({ p: [x, y, z], d: [rr(-.25, .25), 1, rr(-.25, .25)], r: rnd() * 6.28, k: h * rr(.55, 1), c: [.032, .058, .016].map(v => v * rr(.55, 1.3)), ao: rr(.45, .9) }));
   groups.push(...grow(E, view, 'tuft', tufts, { sway: .8, gloss: .08, low: true }));
-  groups.push(...grow(E, view, 'fallen', fallen.map(([x, y, z]) => ({ p: [x, y + .006, z], d: [rr(-.10, .10), .05, 1].map((v, i) => i ? v : v), r: 0, k: rr(.035, .060), c: [[.085, .018, .009], [.070, .034, .010], [.040, .016, .010]][Math.floor(rnd() * 3)], ao: 1 })), { sway: 0, gloss: .30, low: true }));
+  groups.push(...grow(E, view, 'fallen', fallen.map(([x, y, z]) => ({ p: [x, y + .006, z], d: (a => [Math.cos(a), .04, Math.sin(a)])(rnd() * 6.283), r: 0, k: rr(.035, .060), c: [[.085, .018, .009], [.070, .034, .010], [.040, .016, .010]][Math.floor(rnd() * 3)], ao: 1 })), { sway: 0, gloss: .30, low: true }));
   if (again) view.recast();
   const shown = groups.map(g => g.m), ctl = { get visible() { return this.on !== false; }, set visible(v) { this.on = v; for (const m of shown) m.visible = v; } };
   return { mesh: ctl, core: core || {}, leaves: 0, counts: { twigs: twigs.length, maples: maples.length, cherry: cherry.length, pots: near.length, tufts: tufts.length }, update(eye, aim) { const fx = aim.x - eye.x, fz = aim.z - eye.z, l = Math.hypot(fx, fz) || 1; for (const g of groups) { const dx = g.x - eye.x, dz = g.z - eye.z, on = (dx * fx + dz * fz) / l > -g.r - 5 && Math.hypot(dx, dz) < 64 + g.r; if (g.m.visible !== on) g.m.visible = on; } } };

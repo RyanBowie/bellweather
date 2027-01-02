@@ -1,7 +1,7 @@
 import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, ROCKS, BUSHES, CLUSTERS, TREE_AT, pond, LOBES, GRASS, FERNS, IVY, WATER, Z0, END } from './whispering-woods-map.js';
 import { makeGrass, makeLeaves } from '../foliage.js';
 import { crowns, ferneries } from '../greenery.js';
-import { makeRibbon } from '../engine.js';
+import { makeRibbon, bedOf } from '../engine.js';
 import { SIT } from '../pose.js';
 import { blockedTrail } from '../quests/blocked-trail.js';
 import { makeHush } from '../quests/hush.js';
@@ -19,7 +19,7 @@ export const woods = {
   roam: { solid: [], ground: (x, z, s, u) => s === undefined ? Math.max(height(x, z), WATER) : woods.floor(s, u), surface: (s, u) => Math.abs(u) < .55 ? (s > 16.6 && s < 26.6 ? 'wet' : 'stone') : 'grass', leaves: () => true, litter: [0xb8702c, 0x8a5a2e, 0xd0a040], stray: 2.0, width: s => { const w = .5 + 4.3 * smooth(s, -.5, 2.5) * (1 - smooth(s, 29.6, 31.8)) + 3.4 * smooth(s, 37, 40.5) * (1 - smooth(s, 44.4, 45.4)); return [-w, w]; }, wet: (s, u) => { const p = place(s, u); return Math.abs(u) > .55 && pond(p.x, p.z) > .45; } },
   floor: (s, u = 0) => { if (s > FAR - 20) return caveFloor(s - FAR, u); const a = Math.abs(u); if (a < .45) return pathY(s); const p = place(s, u); return pathY(s) + (Math.max(height(p.x, p.z), WATER) - pathY(s)) * smooth(a, .45, .95); }, gaze: s => pathY(Math.max(0, s)) + .12, lift: s => .10 - .72 * smooth(s, 33.6, 35.6) * (1 - smooth(s, 38.2, 40.5)),
   build(E, view, kit, fx) {
-    this.fx = fx; this.view = view; view.scene.traverse(o => { if (['Outer islands', 'The north ravine', 'Floating market', 'Outer shore'].includes(o.name)) o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view);
+    this.fx = fx; this.view = view; view.scene.traverse(o => { if (['Outer islands', 'The north ravine', 'Floating market', 'Outer shore'].includes(o.name)) o.visible = false; }); const U = view.u; U.mist.value = .040; U.calm.value = 1; U.wild.value = 1; U.pond.value.set(1.9, 12.2, 3.2, 6.5); this.dark = 0; this.darkTo = 0; this.puff = 0; this.ribbon = makeRibbon(E, view); this.ribbon.ground = s => s; this.ribbon.mesh.layers.enable(5); this.water = makeWater(view); if (E.real) bedOf(E, view, height, WATER, [-9, 2, 20]);
     // Hardly any of the gold got through the leaves.
     this.trail = makeTrail(E, view, { place, from: -3, to: END + 5, per: 30, wide: .7, layers: [5], show: s => .16 + .42 * Math.pow(Math.max(0, Math.sin(s * .74)), 5) + .5 * smooth(s, 42, 47), ground: (x, z, s, u) => Math.abs(u) < .42 ? pathY(s) + .008 : Math.max(height(x, z), WATER) + .012 });
     this.roam.solid = [...TREE_AT.map(([x, z, r]) => [x, z, r * 1.7 + .22]), ...ROCKS.map(([x, z, k]) => [x, z, k * .92 + .18, 0, Math.max(height(x, z), -1.35) + k * .60]), ...(g0 => g0 ? LOBES.filter(l => l.kind === 1 && l.y - l.r < height(l.x, l.z) + .7).map(l => [l.x, l.z, l.r * .92, 1]) : BUSHES.map(([x, z, k]) => [x, z, k * 1.25 + .16, 1]))(true)]; this.songs = [...CLUSTERS, ...EYES.map(e => [e.x, e.z, e.k * .8])].map(([x, z, k], i) => ({ x, z, k, y: height(x, z), n: [0, 3, 5, 7, 10, 12, 15][i % 7], lit: 0 })); this.roam.sights = this.songs.map(m => ({ x: m.x, y: m.y + .25, z: m.z }));
