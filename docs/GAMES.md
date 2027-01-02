@@ -9,12 +9,13 @@ Every chapter has at least one game in it. They are part of the story now, and e
 | 2 | [Market Run](https://ryanbow230.com/bellweather/play/?try=chase) | A/D change lanes, Space jumps, S slides. Two knocks close together and the cats have you. | Never caught |
 | 2 | [The Fish Bells](https://ryanbow230.com/bellweather/play/?try=bells) | Listen, then ring the three bells in the same order with 1, 2 and 3. | No wrong fish |
 | 3 | [Two Captains](https://ryanbow230.com/bellweather/play/?try=boat) | A/D lean the boat through 73 lights. S gets down for willows, washing, a low bridge and paper ropes. Lights fill Ember up; when he is full, Space lets him pull. | 85% of the lights and no more than one bump |
+| 4 | [Big Shadows](https://ryanbow230.com/bellweather/play/?try=shadows) | Move Ember with the mouse, W A S D, a stick or a finger. The monster on the rock changes shape until you can see what is really making it. | No nudges |
 | 4 | [Don't Wake the Dark](https://ryanbow230.com/bellweather/play/?try=dark) | W, A and D creep through the cave. S gets down over Ember's light when the eyes open. Keep out of the lights that wander. At the end, Space lets him shine. | 20 of the 23 gold, and seen no more than once |
 | 5 | [The Painted Wall](https://ryanbow230.com/bellweather/play/?try=steam) | Ember flies wherever you look and clears the steam. Find five things in the painting. | No nudges |
 | 6 | [Into the Wind](https://ryanbow230.com/bellweather/play/?try=wind) | Hold S (or C) through each gust so the wind goes over Ember. | All five gusts |
 | 7 | [Somebody's In](https://ryanbow230.com/bellweather/play/?try=knocks) | Knock back in the same rhythm. Any speed, but long gaps have to be long. | No slips |
 
-Smaller things, with no stars: the sleeping stone in the woods, the four lamps in the bathhouse, the buried gold and the lanterns up the ridge in the peaks, and the last lantern in the epilogue.
+Smaller things, with no stars: the four lamps in the bathhouse, the buried gold and the lanterns up the ridge in the peaks, and the last lantern in the epilogue.
 
 On a gamepad B gets down. On a touch screen, letting go gets down during a gust. In the boat, drag left or right to lean and use the two buttons for Ember and Down. **Still camera** slows the timing wheel and keeps the gentler chase.
 
@@ -47,6 +48,14 @@ The gate stays in a single courtyard. The two high tags and the buried tag each 
 The boat sails out of the old canal and on for another 370 metres: a drowned lantern town, a quiet stretch of paper lamps that have gone out (touch them with the boat), an avenue of seven red gates that light as she goes through, and the lotus water. She goes about 4.3 m/s, 5 after the lamps and 7.6 while Ember pulls. S never slows her. The lamps are followed by the long talk, seen through Bramble's eyes as before. She keeps gliding for all of it: `QUIET` in `course.js` is the length of canal set aside (the talk takes about two and a half minutes), and skipping lines makes her pick up speed.
 
 `course.js` holds the whole course and how the boat handles, with no graphics in it, and the tests sail it from end to end at three frame rates. `long-canal.js` builds the scenery. The engine only keeps lamplight and waves for an area about seventy metres long, so `stretch` changes the shaders to repeat both: lamps stand every 24 metres to match a strip of real lights placed far to the east. Put new lamps on that spacing (`LAMPS`) or they will not light anything. The scenery only shows while she is sailing, and it is drawn once behind the title card.
+
+### Big Shadows
+
+It replaced a stone that had to be pushed off the gold. Beside the pool, Ember shines on a small thing and something enormous stands up on the rock. There are three: a frog behind a leaf with a face eaten out of it, a snail with nettles for jaws, and Bramble herself.
+
+Nothing draws a shadow. `shadows.js` photographs whatever is between Ember and the rock from where he is, and `shown` in `engine/real.py` cuts that picture out of his light, so moving him really moves it. What makes the monster stands close to the light and the animal stands further off: a small move sends the first sliding right off the rock and hardly shifts the second. That is the whole puzzle, and the numbers for it are in `ROUNDS`.
+
+He hums higher the nearer he is. After seventeen seconds with nothing found he drifts part of the way himself, and the third time he goes all the way, so nobody is stuck. Anything to go in the light needs `cast`. The frog and the snail are carved by `tools/world/carve.mjs creatures`. It adds no spoken lines.
 
 ### Don't Wake the Dark
 

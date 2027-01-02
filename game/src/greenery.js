@@ -76,6 +76,7 @@ void main(){
   vec3 c=al*C*(LYING+.95*max(0.,face))*ao+al*al.g*vec3(1.5,1.7,.5)*C*max(0.,-face)*THIN*ao;
   if(rain>0.)c+=al*mix(vec3(.062,.072,.088),vec3(.078,.102,.146),blueHour)*(.35+.65*max(0.,n.y))*ao;
   else{float vis=visibility(P,vec3(0.,1.,0.),0.),s=dot(n,sun);c+=al*skylight(n)*1.15*ao+al*sunlight()*vis*max(0.,s)*mix(.45,1.,ao)+al*al.g*sunlight()*vis*max(0.,-s)*THIN*vec3(3.4,3.8,1.3)*ao;}
+  c+=al*shown(P,n)*ao*1.3;
   float wet=pow(max(0.,dot(n,normalize(eye+l))),26.);c+=C*wet*GLOSS*ao*(1.-smoothstep(3.,12.,d))*(.2+.8*pow(1.-max(0.,dot(eye,n)),2.));
   gl_FragColor=vec4(air(c,P),1.);}`;
 function bound(E, pts, pad) { const g = new E.Geometry(); g.setAttribute('position', new E.Attribute(new Float32Array(pts.flat()), 3)); g.computeBoundingSphere(); g.boundingSphere.radius += pad; return g.boundingSphere; }

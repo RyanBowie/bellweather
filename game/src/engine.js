@@ -1,13 +1,13 @@
-import { readCarved } from './carve.js';
+import { readCarved, readDyed } from './carve.js';
 // Loads the original Bellweather engine and gives the story a few simple handles on it.
 export async function loadEngine(meter) {
   const file = name => meter ? meter.download(name) : fetch(name).then(r => {
     if (!r.ok) throw new Error('Could not load ' + name);
     return r.blob();
   });
-  const [E, cat, carved] = await Promise.all([script(meter), file('cat.bin'), file('carved.bin')]);
+  const [E, cat, carved, small] = await Promise.all([script(meter), file('cat.bin'), file('carved.bin'), file('creatures.bin')]);
   E.sculpt = readSculpt(await cat.arrayBuffer());
-  E.carved = readCarved(await carved.arrayBuffer());
+  E.carved = readCarved(await carved.arrayBuffer()); E.creatures = readDyed(await small.arrayBuffer());
   E.surfaces = surfaces;
   return E;
 }

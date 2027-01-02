@@ -56,6 +56,7 @@ This repository is public. Keep names, emails, account details, private file pat
 - A test that steps the game in a loop gets no answers from the thread. Set `window.__flowHere = 1` before the page loads and the sums run in place.
 - **The boat has weight.** `crew.js` rocks it on springs and keeps the cats balancing over planted feet (`lead.sway` and `lead.nod`, added to the skeleton in `engine/pose.py`). `brush.js` pushes hanging willow aside and lets it swing back. `sleeping-canal.js` runs both, in `crew`.
 - `long-canal.js` plants a pot or bush once on a piece it sets down many times. `replanted` in `sleeping-canal.js` plants it again at each place; before that they all hung in mid-canal.
+- **Ember can throw real shadows.** `shadows.js` and `shown` in `real.py`; see Big Shadows in [GAMES.md](GAMES.md). The light only reaches shaders that ask for `shown`: the world, its reflection, leaves, falling water and mist.
 - A surface point's fifth number is the wind. Below nothing, the thing sways, stone included.
 - **The stone cats are carved.** `node tools/world/carve.mjs` writes `game/public/carved.bin` in about half a minute: three fine ones, and two lighter for the row beside the long canal. Run it after changing their shape.
 - Anything painted nearly white and slightly blue is shaded as snow. Keep that paint for snow.
@@ -70,3 +71,4 @@ This repository is public. Keep names, emails, account details, private file pat
 - 2027-01-01, parent: notes started. The realistic look gets its own session and branch.
 - 2027-01-01, realistic look: chosen, and carried through every chapter and game on `claude/realistic-look-6f5b18`. To see it, check out the branch, then `npm ci`, `npm run engine` and `npx vite game --port 5230 --strictPort --host 127.0.0.1`, and open `/?dev=1&at=1` (`at` runs from 0 to 23; add `&look=anime` for the old one). Next: merge it to `main` and rebuild `play/` when the user says so. The films and chapter cards are the last painted things.
 - 2027-01-01, parent: film clips are rendering on the same graphics card as the game, so frame rates measured at the same time read low.
+- 2027-01-02, realistic look: the user asked here for the rock-pushing game in the woods to go. `quests/big-shadows.js` takes its place on this branch, and `blocked-trail.js` is gone. The ten spoken lines that went with the stone are no longer used. No other game was changed.

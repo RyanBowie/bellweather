@@ -109,6 +109,13 @@ vec3 snowy(vec3 P,vec3 N,float vis,float ao,float hollow){
 }
 /*<LIGHT*/
 #endif
+// Ember shining at something (game/src/shadows.js). show is what stands between, photographed from where he is, so its shadow is cut out of the light.
+uniform sampler2D show;uniform mat4 showPV;uniform vec4 showAt;
+vec3 shown(vec3 P,vec3 N){
+  if(showAt.w<=0.)return vec3(0.);vec3 v=showAt.xyz-P;float d=length(v);vec4 q=showPV*vec4(P,1.);if(q.w<=.02)return vec3(0.);vec2 uv=q.xy/q.w;float edge=smoothstep(.98,.50,length(uv));if(edge<=0.)return vec3(0.);
+  uv=uv*.5+.5;float far=smoothstep(1.3,2.1,d),s=0.;if(far>0.){for(int i=0;i<10;i++){float a=float(i)*2.39996,r=.0062*sqrt(float(i)+.3)*.33;s+=texture2D(show,uv+vec2(cos(a),sin(a))*r).a;}s=smoothstep(.12,.88,s*.1)*far;}
+  return vec3(1.,.60,.285)*showAt.w*edge*(1.-.97*s)*(.30+.70*max(0.,dot(N,v/d)))/(1.+.085*d*d)*mix(.10,1.,smoothstep(.3,3.2,d));
+}
 '''
 
 # Stone, wood, plaster, glass and lamps.
@@ -174,7 +181,7 @@ vec3 mirrored(float id){
   if((id==-1.&&mist<=0.)||id==-2.||(id>=12.&&id<16.))discard;
   vec3 ink=albedo;if(id>=16.){vec4 art=printed(id);if(art.a<.43)discard;ink=tag.y<0.?art.rgb:ink*art.rgb;}
   ink*=ink;float l=dot(ink,vec3(.3,.5,.2));if(id>0.&&id<9.)ink=mix(vec3(l),ink,.45)*.42;
-  vec3 light=vec3(.010,.013,.018)+bulbs(radiance(p))*.55+stalls(p,normalize(n))*.55;if(mist>0.||festival<.5)light+=skylight(normalize(n))*.55+sunlight()*max(0.,dot(normalize(n),sun))*.60;
+  vec3 light=vec3(.010,.013,.018)+bulbs(radiance(p))*.55+stalls(p,normalize(n))*.55;if(mist>0.||festival<.5)light+=skylight(normalize(n))*.55+sunlight()*max(0.,dot(normalize(n),sun))*.60;light+=shown(p,normalize(n));
   float e=max(0.,tag.y);vec3 c=ink*light;
   if(id==-7.)c=vec3(1.,.58,.27)*1.7*smoothstep(.08,.5,tag.y);else if(e>0.)c=mix(c,mix(ink,vec3(1.,.60,.28),.55)*e*(1.+e*3.2)*2.2,min(1.,e*2.4));
   return air(c,p);
@@ -356,7 +363,7 @@ void main(){
     if(paper&&tag.y>.9){float rib=sin(141.*p.y),k=1.-smoothstep(.5,2.2,fwidth(141.*p.y));glow=(.34+.86*pow(max(0.,sin(3.1416*clamp(st.y,0.,1.))),1.3))*mix(.42,1.12,face)*(1.+.13*rib*k);dye=mix(dye*vec3(1.,1.12,.95),w*(.35+.9*dot(dye,vec3(.3,.5,.2))),.24);}
     vec3 lit_=mix(dye,mix(vec3(dot(dye,vec3(.3,.5,.2))),dye,.6)*.62,cool)*e*1.25*glow;c=mix(c,lit_,min(1.,e*2.4));
   }
-  c*=contact(p,vis);float r=distance(ringAt,p);c+=bellPulse.rgb*exp(-18.*abs(r-bellPulse.a))*.84;
+  c+=al*shown(p,N)*mix(1.,.8,snow);c*=contact(p,vis);float r=distance(ringAt,p);c+=bellPulse.rgb*exp(-18.*abs(r-bellPulse.a))*.84;
   gl_FragColor=vec4(air(c,p),1.);
 }
 /*<WORLD*/
@@ -488,9 +495,9 @@ def patches(patch, get):
     patch('anime:ae(window.Bellweather.look==="anime"?1:0)', f'anime:ae(window.Bellweather.look==="anime"&&!{real}?1:0)')
     patch('vec3 misted(vec3 c,vec3 p){\n  if(mist<=0.)return c;', AIR + 'vec3 misted(vec3 c,vec3 p){\n  if(real>0.&&rain<=0.)return through(c,p);\n  if(mist<=0.)return c;')
     patch('vec3 haze(vec3 c, vec3 p){\\n  vec3 path', LIGHT + 'vec3 haze(vec3 c, vec3 p){\\n  if(real>0.&&rain<=0.)return through(c,p);\\n  vec3 path')
-    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),skinA:ae(window.Bellweather.skin?.a||null),skinB:ae(window.Bellweather.skin?.b||null),bed:ae(null),bedAt:ae(new dn(0,0,0,0)),flow:ae(null),flowAt:ae(new dn(0,0,0,0)),drift:ae(new De(0,0)),')
+    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),skinA:ae(window.Bellweather.skin?.a||null),skinB:ae(window.Bellweather.skin?.b||null),bed:ae(null),bedAt:ae(new dn(0,0,0,0)),flow:ae(null),flowAt:ae(new dn(0,0,0,0)),drift:ae(new De(0,0)),show:ae(null),showPV:ae(new we),showAt:ae(new dn(0,0,0,0)),')
     patch('void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)', WORLD + 'void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)')
-    patch('  gl_FragColor=vec4(haze(c,p),1.);\n}`,u1=`', '  gl_FragColor=vec4(haze(c,p),1.);\n}\n#endif\n`,u1=`')
+    patch('  gl_FragColor=vec4(haze(c,p),1.);\n}`,u1=`', '  c+=albedo*albedo*shown(p,normalize(n));gl_FragColor=vec4(haze(c,p),1.);\n}\n#endif\n`,u1=`')
     a = 'void main(){\n  vec3 dir=normalize(ray);\n  vec2 uv=vec2(atan(dir.x,-dir.z)/6.28318531+.5'
     patch(a, SKY + a)
     patch('  gl_FragColor=vec4(c,1.);\n}`,p1=`', '  gl_FragColor=vec4(c,1.);\n}\n#endif\n`,p1=`')

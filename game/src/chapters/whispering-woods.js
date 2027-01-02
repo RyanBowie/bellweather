@@ -4,13 +4,13 @@ import { crowns, ferneries } from '../greenery.js';
 import { makeRibbon, bedOf } from '../engine.js';
 import { makeFlow } from '../flow.js';
 import { SIT } from '../pose.js';
-import { blockedTrail } from '../quests/blocked-trail.js';
+import { bigShadows } from '../quests/big-shadows.js';
 import { makeHush } from '../quests/hush.js';
 import { FAR, buildCave, caveFloor, cavePlace } from '../quests/cave.js';
 import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray, makeShafts, makeBlack } from '../water.js';
 // Chapter 4. Dialogue follows docs/SCRIPT.md word for word. s is metres walked north; the path wanders, dips to the pool and climbs again.
-const pipJoy = g => { if (g.free) g.pip.sparkle = 2.4; }, smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9;
+const pipJoy = g => { if (g.free) g.pip.sparkle = 2.4; }, smooth = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, STOP = 31.9, SCENE = 9, POOLSIDE = 19.2;
 // Past FAR the distance is measured in the cave instead, which is on the same map but a long way east.
 let GLOW = [];
 export function place(s, u = 0, y = 0) { if (s > FAR - 20) return cavePlace(s - FAR, u, y); const a = Math.atan2(-(pathX(s + .2) - pathX(s - .2)), .4); return { x: pathX(s) + Math.cos(a) * u, y, z: Z0 - s - Math.sin(a) * u, a }; }
@@ -35,6 +35,7 @@ export const woods = {
     this.black = makeBlack(E, view, [0, -.75, .55], 5.2, 2.05); this.spores = [...Array(46)].map((_, i) => ({ p: i * 1.7, x: (i * 2.37 % 9) - 4.5, y: i * .61 % 2.6, z: i * 3.1 % 14, r: .012 + (i % 4) * .005 }));
     this.ring = (g, m, loud = 1) => { m.lit = 1; m.at = g.t; g.sound.tone(392 * 2 ** (m.n / 12), { a: .01, d: 2.4, g: .040 * loud, wet: 1.8 }); g.sound.tone(784 * 2 ** (m.n / 12), { t: .05, a: .01, d: 1.6, g: .014 * loud, wet: 1.8 }); };
     this.hush = makeHush(E, view, kit, o => { o.traverse(c => c.layers.enable(5)); return o; }, fx, GLOW);
+    this.shadows = bigShadows(E, view, kit, this, { place, water: WATER, stand: POOLSIDE, floor: pathY, see: o => { o.traverse(c => c.layers.enable(5)); return o; } });
     this.leaves = [...Array(9)].map((_, i) => ({ i, t: i * 1.3 }));
   },
   warm(g) { if (g.first) this.hush.warm(g); },
@@ -47,7 +48,7 @@ export const woods = {
     // Eyes, watching. They blink out as you come near enough to see what they are.
     const L = 1 - this.dark; for (const e of EYES) { const d = Math.hypot(e.x - g.eye.x, e.z - g.eye.z), b = Math.sin(t * .9 + e.x * 7) > .965 ? .1 : 1, a = smooth(d, 3, 9) * b * L; for (const q of [-.12, .12]) fx.dot(e.x + q * e.k, e.y, e.z + .04, .34 * e.k, 0x54ecd2, .16 * L + .22 * a, 0); }
     // Come close to a patch of mushrooms and it lights up and gives one note. Each patch has its own.
-    g.quest?.update(t, dt, fx, g);
+    g.quest?.update?.(t, dt, fx, g); if (g.quest !== this.shadows) this.shadows.update(t, dt, fx);
     if (g.roams) for (const m of this.songs) { const d = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (d < .95 && !m.on && g.control) { m.on = true; this.ring(g, m); pipJoy(g); } if (d > 2.2) m.on = false; m.lit = Math.max(m.on ? .45 : 0, m.lit - dt * .5); if (m.lit > .01) { fx.dot(m.x, m.y + .22, m.z, .9 * m.k + .3, 0x54ecd2, .42 * m.lit, 0); const a = t - m.at; if (a < 2.6) for (let i = 0; i < 12; i++) { const w = i * 2.4, r = .12 + .30 * a * (.6 + i % 3 * .3); fx.dot(m.x + Math.cos(w + a) * r, m.y + .15 + a * (.35 + i % 4 * .10), m.z + Math.sin(w + a) * r, .024, i % 2 ? 0x9ffbe6 : 0xffe2a0, 1.3 * (1 - a / 2.6), 0); } } }
     for (const q of this.spores) { const z = g.eye.z - ((q.z + t * .05) % 14) - .5, x = g.eye.x + q.x + .5 * Math.sin(t * .23 + q.p), y = pathY(s) + .15 + ((q.y + t * .035) % 2.6); fx.dot(x, y, z, q.r, q.p % 3 < 1 ? 0xbfe4ff : 0x6fe8d4, (.35 + .3 * Math.sin(t * 1.3 + q.p)) * L, 0); }
     // Leaves come down now and then, and some land on the pool.
@@ -65,9 +66,11 @@ export const woods = {
     sound.song = 'woods'; sound.thin = false; sound.nextNote = 0; sound.musicOn = true; pip.visible = true; g.lying = false; this.pace = .9; this.darkTo = this.dark = 0; this.puffTo = 0; act(null); g.goal = null;
     if (from < 10) {
       g.shot = null; g.control = true; g.cap = S; g.follow(); const base = g.pipAt; g.pipAt = (t, dt) => { const q = base(t, dt); if (g.first) { q.s = Math.min(q.s, S + .8); return q; } q.y += Y(Math.min(g.s + 2, S)); q.u *= .7; q.s = Math.min(q.s, S + .8); return q; };
-g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t => g.first ? ({ s: g.s + .95 * Math.cos(g.look.x - .20), u: g.u - .95 * Math.sin(g.look.x - .20), y: this.floor(g.s, g.u) + .50 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }) : ({ s: g.s + .27, u: g.u + .17, y: Y(g.s) + .60 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }); sound.whoosh(.04, .25); pip.light = .55; await g.bark('Bramble. Eyes.', 3.0); await g.until(() => g.s > 6.4); g.pipAt = free; pip.light = 1; await g.wait(.6); await g.bark('I knew that.', 2.6); await g.until(() => g.s > (g.first ? 7.4 : 9.4)); if (!g.first || g.s < 9.4) await g.bark('I’m not scared. Are you scared? You can say if you are.', 4.6); });
-      if (g.first) { const Q = g.quest = blockedTrail(this.E, this.view, this.kit, this, { x: 3.8, z: 24.1, stop: 11.2, wall: 12.8, height }); Q.play(g, this.trail, S); }
-      const crack = g.until(() => g.s > 15.2).then(async () => { sound.hiss({ d: .07, f: 1500, q: .7, g: .34 }); sound.hiss({ t: .07, d: .16, f: 620, q: .8, g: .26 }); sound.tap(0, .4); this.puffTo = 1; act({ yaw: .55, pitch: -.12 }); await g.wait(1.0); act({ yaw: -.5, pitch: -.05 }); await g.wait(.9); act(null); await g.bark('Bramble, there’s a big animal behind you! Oh. It’s your tail.', 5.2); });
+      if (g.preview !== 'shadows') g.until(() => g.s > 1.6).then(async () => { const free = g.pipAt; g.pipAt = t => g.first ? ({ s: g.s + .95 * Math.cos(g.look.x - .20), u: g.u - .95 * Math.sin(g.look.x - .20), y: this.floor(g.s, g.u) + .50 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }) : ({ s: g.s + .27, u: g.u + .17, y: Y(g.s) + .60 + .006 * Math.sin(t * 21), look: 'ahead', near: 1 }); sound.whoosh(.04, .25); pip.light = .55; await g.bark('Bramble. Eyes.', 3.0); await g.until(() => g.s > 6.4); g.pipAt = free; pip.light = 1; await g.wait(.6); await g.bark('I knew that.', 2.6); await g.until(() => g.s > (g.first ? 7.4 : 9.4)); if (!g.first || g.s < 9.4) await g.bark('I’m not scared. Are you scared? You can say if you are.', 4.6); });
+      if (g.first && g.preview === 'shadows') g.s = 16.4;
+      const crack = g.preview === 'shadows' ? Promise.resolve() : g.until(() => g.s > 15.2).then(async () => { sound.hiss({ d: .07, f: 1500, q: .7, g: .34 }); sound.hiss({ t: .07, d: .16, f: 620, q: .8, g: .26 }); sound.tap(0, .4); this.puffTo = 1; act({ yaw: .55, pitch: -.12 }); await g.wait(1.0); act({ yaw: -.5, pitch: -.05 }); await g.wait(.9); act(null); await g.bark('Bramble, there’s a big animal behind you! Oh. It’s your tail.', 5.2); });
+      // By the pool there is something enormous on the rock.
+      if (g.first) { g.cap = POOLSIDE; g.until(() => g.s > POOLSIDE - .25).then(async () => { await crack; await this.shadows.play(g); g.quest = null; g.cap = S; }); }
       // However hard you push, he slows.
       g.until(() => { this.pace = .9 - .50 * smooth(g.s, 19, 30); return g.s >= S - .03; }); await g.until(() => g.s >= S - .03); await crack; let pushed = 0; await g.until(() => { if (g.axis() > .1) pushed += g.dt; return pushed > 1.5 || g.idle > 3.5; }); g.save(10);
     }

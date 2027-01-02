@@ -10,6 +10,7 @@ export const GAMES = {
   chase: { chapter: 1, at: 3, name: 'Market Run', tag: 'Leap onto the turquoise carts and race across the market' },
   bells: { chapter: 1, at: 4, name: 'The Fish Bells', tag: 'Listen for three taps at the paper fish stall' },
   boat: { chapter: 2, at: 7, name: 'Two Captains', tag: 'Steer for the lights, duck under the washing, and let Ember pull' },
+  shadows: { chapter: 3, at: 9, name: 'Big Shadows', tag: 'Move Ember until you see what the monster really is' },
   dark: { chapter: 3, at: 10, name: 'Don’t Wake the Dark', tag: 'Creep while the eyes are shut. Get down when they open.' },
   steam: { chapter: 4, at: 14, name: 'The Painted Wall', tag: 'Look where you want Ember to go, and he’ll clear the steam' },
   wind: { chapter: 5, at: 16, name: 'Into the Wind', tag: 'Get down low when it blows, and keep the wind off him' },

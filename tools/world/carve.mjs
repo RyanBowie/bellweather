@@ -1,5 +1,6 @@
 // Carves the realistic look's stone cats (three fine ones, then two lighter for rows of them) and saves the finished shapes: node tools/world/carve.mjs
-// Slow work (about ten seconds a cat), so it is done here once and the game only reads game/public/carved.bin.
+// and, for the shadow game in the woods, a frog and a snail (on their own: node tools/world/carve.mjs creatures).
+// Slow work (about ten seconds each), so it is done here once and the game only reads game/public/carved.bin and creatures.bin.
 import fs from 'node:fs'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 // A shape described by how far any point is from its surface, turned into one smooth skin.
 // Things cut from a single block have no seams where one ball meets another, and they can be worn, chipped and cracked as stone is.
@@ -92,12 +93,37 @@ function catSkin(way) {
     return d;
   };
 }
+// ---- two small creatures for the shadow game in the woods. Each is about one unit long, facing +x. dye(x, y, z) is its colour, 0 to 1.
+const tint = (a, b, k) => a.map((v, i) => mix(v, b[i], clamp(k))), spots = (x, y, z, k) => lump(x * k, y * k + 3, z * k) * .6 + lump(x * k * 2.3 + 1, y * k * 2.3, z * k * 2.3) * .4;
+const frog = (x, y, z) => { const Z = Math.abs(z);
+  let d = limb(x, y, z, [-.34, .215, 0], [.16, .375, 0], .185, .205); d = join(d, egg(x + .05, y - .27, z, .34, .19, .235), .08); d = join(d, egg(x - .35, y - .475, z, .205, .135, .205), .07); d = join(d, egg(x - .47, y - .455, z, .135, .085, .150), .05); d = join(d, egg(x - .36, y - .375, z, .150, .095, .145), .06); // body, head, snout, throat
+  d = join(d, egg(x - .315, y - .590, Z - .118, .082, .078, .072), .022); d = cut(d, Math.abs(y - .452 + .05 * (x - .35) + .35 * Z * Z) - .004 + Math.max(0, .30 - x) * .6 + Math.max(0, x - .62), .010); d = cut(d, egg(x - .575, y - .500, Z - .035, .012, .010, .010), .008); // eyes, mouth, nostrils
+  d = join(d, limb(x, y, Z, [-.33, .300, .085], [.22, .470, .115], .020, .016), .030); d = join(d, egg(x - .19, y - .455, Z - .168, .034, .040, .014), .008); // the ridge down each side, and the ear
+  d = join(d, limb(x, y, Z, [.17, .315, .165], [.085, .165, .235], .062, .045), .035); d = join(d, limb(x, y, Z, [.085, .165, .235], [.205, .030, .225], .044, .030), .014); for (const a of [-.55, -.1, .35, .8]) d = join(d, limb(x, y, Z, [.205, .024, .225], [.205 + .115 * Math.cos(a), .012, .225 + .115 * Math.sin(a)], .019, .011), .012);
+  d = join(d, limb(x, y, Z, [-.290, .205, .150], [.055, .235, .285], .108, .072), .030); d = join(d, limb(x, y, Z, [.055, .225, .295], [-.305, .070, .290], .066, .042), .010); d = join(d, limb(x, y, Z, [-.305, .050, .290], [-.020, .026, .330], .040, .026), .012); for (const a of [-.42, -.08, .26, .62]) d = join(d, limb(x, y, Z, [-.045, .020, .325], [-.045 + .235 * Math.cos(a), .011, .325 + .235 * Math.sin(a)], .020, .010), .018); // arms, then legs folded up in threes
+  const back = clamp((y - .22) * 5); return d + back * .0060 * Math.min(0, -Math.abs(spots(x, y, z, 15)) + .12) - .0022 * lump(x * 34, y * 34, z * 34); };
+const frogDye = (x, y, z) => { const Z = Math.abs(z), e = egg(x - .315, y - .590, Z - .118, .082, .078, .072); if (e < .006 && Z > .125 + .25 * Math.max(0, .58 - y)) { const a = (x - .318) / .046, b = (y - .595) / .021, q = a * a + b * b; return q < 1 ? [.012, .010, .008] : tint([.62, .36, .05], [.24, .12, .02], (Math.hypot(x - .318, y - .595) - .030) / .036); }
+  const belly = clamp((.245 + .30 * clamp(x - .1) - y) * 9 + .5) * clamp(1.4 - Z * 3.6), blot = clamp((spots(x + .3, y, z, 10) - .16) * 9), bars = clamp(Math.sin(x * 30 + y * 9) * 3 - 1.2) * clamp((Z - .19) * 14); let c = tint([.115, .150, .030], [.190, .215, .050], clamp(y * 1.6)); c = tint(c, [.040, .050, .016], Math.max(blot * .85, bars * .8)); c = tint(c, [.30, .30, .10], clamp(1 - Math.abs(limb(x, y, Z, [-.33, .300, .085], [.22, .470, .115], .020, .016)) * 40) * .7); return tint(c, [.50, .47, .33], belly); };
+// The shell is a ball rolled along a spiral, each turn a little smaller. s: how far round it, from the mouth.
+const COIL = Array.from({ length: 62 }, (_, i) => { const s = i / 61, a = -1.15 + s * 4.55 * PI, k = Math.exp(-s * 2.45), R = .262 * k; return [-.105 + Math.cos(a) * R, .405 + Math.sin(a) * R, .015 + .135 * (1 - k) * .72, .188 * k + .006, s]; });
+const coil = (x, y, z) => { let d = 9, s = 0; for (const c of COIL) for (const g of [1, -1]) { const q = Math.hypot(x - c[0], y - c[1], (z * g - (g > 0 ? c[2] : c[2] * .55)) * 1.06) - c[3]; if (q < d) { d = q; s = c[4]; } } return [d, s]; };
+const snail = (x, y, z) => { const Z = Math.abs(z), wave = .010 * Math.sin(x * 26); let d = Math.max(egg(x + .02, y - .020, z, .66, .085, .125 + wave), .004 - y); d = join(d, limb(x, y, z, [.16, .110, 0], [.50, .215, 0], .098, .078), .06); d = join(d, egg(x - .565, y - .275, z, .092, .088, .076), .045); d = join(d, limb(x, y, z, [-.18, .07, 0], [-.66, .022, 0], .080, .014), .04); // foot, neck, head, tail
+  d = join(d, limb(x, y, Z, [.590, .320, .034], [.690, .560, .088], .023, .0135), .020); d = join(d, Math.hypot(x - .693, y - .572, Z - .090) - .0255, .008); d = join(d, limb(x, y, Z, [.630, .240, .030], [.715, .205, .052], .016, .010), .012); d += .0030 * Math.sin(x * 62 + 9 * Math.sin(y * 30 + z * 20)) * clamp(1 - y * 3.4) + .0026 * lump(x * 40, y * 40, z * 40);
+  const [q, s] = coil(x, y, z); return Math.min(d, q + .0028 * Math.sin(s * 210)); };
+const snailDye = (x, y, z) => { const [q, s] = coil(x, y, z); if (q < .007) { const a = Math.atan2(y - .405, x + .105), band = clamp((Math.sin(s * 95) * .5 + .5) * 1.5 - .55), c = tint([.36, .205, .075], [.60, .43, .20], .5 + .5 * Math.sin(s * 210)); void a; return tint(tint(c, [.115, .050, .020], band * .85), [.16, .08, .03], clamp(1 - s * 9) * .5); } if (Math.hypot(x - .693, y - .572, Math.abs(z) - .090) < .030) return [.03, .025, .02]; return tint([.235, .205, .145], [.115, .100, .070], clamp(.5 + spots(x, y, z, 18) * 1.3 + (y - .1) * 1.4)); };
+function packDyed({ P, N, I, A }, dye) {
+  const n = P.length / 3; if (n > 65535) throw new Error('Too many corners'); const b = Buffer.alloc(8 + n * 13 + I.length * 2); b.writeUInt32LE(n, 0); b.writeUInt32LE(I.length, 4); let o = 8; for (const v of P) o = b.writeInt16LE(Math.round(v * 28000), o); for (const v of N) o = b.writeInt8(Math.round(v * 127), o); for (const v of A) o = b.writeUInt8(Math.round(clamp(v / 1.1) * 255), o);
+  for (let i = 0; i < n; i++) for (const v of dye(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])) o = b.writeUInt8(Math.round(Math.sqrt(clamp(v)) * 255), o); for (const q of I) o = b.writeUInt16LE(q, o); return b;
+}
+const SMALL = [[frog, frogDye, [-.62, -.02, -.56], [.68, .72, .56], .0105], [snail, snailDye, [-.72, -.02, -.30], [.78, .82, .30], .0102]];
 // Kept small: places to the nearest thirtieth of a millimetre, and each corner's number stored in two bytes.
 function pack({ P, N, I, A, U }) {
   const n = P.length / 3; if (n > 65535) throw new Error('Too many corners'); const b = Buffer.alloc(8 + n * 11 + I.length * 2); b.writeUInt32LE(n, 0); b.writeUInt32LE(I.length, 4); let o = 8;
   for (const v of P) o = b.writeInt16LE(Math.round(v * 28000), o); for (const v of N) o = b.writeInt8(Math.round(v * 127), o); for (const v of A) o = b.writeUInt8(Math.round(clamp(v / 1.6) * 255), o); for (const v of U) o = b.writeUInt8(Math.round(v * 255), o); for (const q of I) o = b.writeUInt16LE(q, o); return b;
 }
-if (isMainThread) {
-  const cats = await Promise.all([[0, .0106], [1, .0106], [2, .0106], [0, .021], [1, .021]].map(job => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: job }); w.on('message', m => ok(Buffer.from(m))); w.on('error', no); })));
-  const out = new URL('../../game/public/carved.bin', import.meta.url); fs.writeFileSync(out, Buffer.concat(cats)); console.log('carved.bin', cats.map(c => c.readUInt32LE(0) + ' corners, ' + c.readUInt32LE(4) / 3 + ' triangles').join(' | '), (fs.statSync(out).size / 1e6).toFixed(2) + ' MB');
-} else parentPort.postMessage(pack(skinOf(catSkin(workerData[0]), paler, [-.52, -.245, -.53], [.52, 1.10, .53], workerData[1])));
+const carveAll = jobs => Promise.all(jobs.map(job => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: job }); w.on('message', m => ok(Buffer.from(m))); w.on('error', no); }))), tell = (name, list) => { const out = new URL('../../game/public/' + name, import.meta.url); fs.writeFileSync(out, Buffer.concat(list)); console.log(name, list.map(c => c.readUInt32LE(0) + ' corners').join(' | '), (fs.statSync(out).size / 1e6).toFixed(2) + ' MB'); };
+if (isMainThread && process.argv[2] === 'creatures') tell('creatures.bin', await carveAll([['small', 0], ['small', 1]]));
+else if (isMainThread) {
+  tell('carved.bin', await carveAll([[0, .0106], [1, .0106], [2, .0106], [0, .021], [1, .021]])); tell('creatures.bin', await carveAll([['small', 0], ['small', 1]]));
+} else if (workerData[0] === 'small') { const [f, dye, lo, hi, h] = SMALL[workerData[1]]; parentPort.postMessage(packDyed(skinOf(f, () => 1, lo, hi, h), dye)); }
+else parentPort.postMessage(pack(skinOf(catSkin(workerData[0]), paler, [-.52, -.245, -.53], [.52, 1.10, .53], workerData[1])));
