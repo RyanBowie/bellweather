@@ -185,5 +185,5 @@ export function greenery(E, view, kit, { from = () => 5, seams = [], fallen = []
 export function drift(E, view, heap) {
   const L = [], { x, y, z } = heap.position; heap.traverse(o => { if (o.isMesh) o.layers.disableAll(); });
   for (let i = 0; i < 420; i++) { const a = i * 2.39996, r = .50 * Math.pow((i + .5) / 420, .62) * (1 + .22 * Math.sin(a * 3)), h = .15 * Math.pow(Math.max(0, 1 - r / .50), .8), up = hash(i + 5); L.push({ p: [x + r * Math.cos(a), y + .008 + h * (.35 + .65 * up), z + r * Math.sin(a) * .85], d: [Math.cos(a + up) * .9, (hash(i) - .5) * .8, Math.sin(a + up) * .9], r: (hash(i + 2) - .5) * 1.7 + 1.5708, k: mix(.065, .105, hash(i + 3)), c: [[.24, .040, .018], [.30, .095, .022], [.12, .045, .020], [.34, .165, .035]][Math.floor(hash(i + 7) * 4)].map(v => v * mix(.6, 1.15, up)), ao: mix(.35, 1, up) }); }
-  for (const g of grow(E, view, 'fallen', L, { sway: 0, thin: .3, gloss: .25, chunk: 99 })) heap.add(g.m);
+  for (const g of grow(E, view, 'fallen', L, { sway: 0, thin: .3, gloss: .25, chunk: 99 })) { g.m.frustumCulled = false; /* its leaves are already in the world's own measure, so the heap's place must not be counted twice */ heap.add(g.m); }
 }
