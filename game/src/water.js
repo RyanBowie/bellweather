@@ -2,10 +2,10 @@
 const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.28+vn(p*4.1+3.7)*.15+vn(p*8.3)*.07;}`;
 export function makeWater(view, level = -1.19) {
   const U = view.u, W = { n: 0, koi: [] };
-  W.ring = (x, z, amp = 1, push = 0) => { U.drips.value[W.n++ % 24].set(x, z, U.clock.value, amp); if (push) view.tide.disturb(x, z, push, .5); };
+  W.ring = (x, z, amp = 1, push = 0) => { U.drips.value[W.n++ % 24].set(x, z, U.clock.value, amp); if (push) view.tide.disturb(x, z, push, .5); else W.flow?.poke(x, z, -.010 * amp, .24); };
   W.addKoi = list => { W.koi = list.map(([x, z, size], i) => ({ x, z, a: i * 1.3, size, home: [x, z], p: i * 2.1, near: 0 })); };
   W.update = (t, dt, scare) => {
-    W.koi.forEach((k, i) => { const hx = k.home[0] - k.x, hz = k.home[1] - k.z, d = scare ? Math.hypot(k.x - scare.x, k.z - scare.z) : 9; let want = Math.atan2(hx + 2.6 * Math.sin(t * .13 + k.p), hz + 3.4 * Math.cos(t * .11 + k.p * 1.7)), v = .20 + .08 * Math.sin(t * .4 + k.p); if (d < 2.3) { want = Math.atan2(k.x - scare.x, k.z - scare.z); v = 1.15; if (!k.near) W.ring(k.x, k.z, .8, .006); } k.near = d < 2.3; k.a += Math.atan2(Math.sin(want - k.a), Math.cos(want - k.a)) * Math.min(1, dt * (d < 2.3 ? 3.4 : .7)); k.x += Math.sin(k.a) * v * dt; k.z += Math.cos(k.a) * v * dt; U.koi.value[i].set(k.x, k.z, k.a, k.size); if (Math.random() < dt * .012) W.ring(k.x + Math.sin(k.a) * .2, k.z + Math.cos(k.a) * .2, .45); });
+    W.koi.forEach((k, i) => { const hx = k.home[0] - k.x, hz = k.home[1] - k.z, d = scare ? Math.hypot(k.x - scare.x, k.z - scare.z) : 9; let want = Math.atan2(hx + 2.6 * Math.sin(t * .13 + k.p), hz + 3.4 * Math.cos(t * .11 + k.p * 1.7)), v = .20 + .08 * Math.sin(t * .4 + k.p); if (d < 2.3) { want = Math.atan2(k.x - scare.x, k.z - scare.z); v = 1.15; if (!k.near) W.ring(k.x, k.z, .8, .006); } k.near = d < 2.3; k.a += Math.atan2(Math.sin(want - k.a), Math.cos(want - k.a)) * Math.min(1, dt * (d < 2.3 ? 3.4 : .7)); k.x += Math.sin(k.a) * v * dt; k.z += Math.cos(k.a) * v * dt; U.koi.value[i].set(k.x, k.z, k.a, k.size); W.flow?.stir(k.x, k.z, Math.sin(k.a) * v, Math.cos(k.a) * v, .28 * k.size + .08, d < 2.3 ? .5 : .12); if (Math.random() < dt * .012) W.ring(k.x + Math.sin(k.a) * .2, k.z + Math.cos(k.a) * .2, .45); });
   };
   void level; return W;
 }

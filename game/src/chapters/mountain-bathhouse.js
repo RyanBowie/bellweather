@@ -6,6 +6,7 @@ import { fur as coat, features, towel as washcloth } from '../capybara.js';
 import { darkLamps } from '../quests/dark-lamps.js';
 import { steamWall } from '../quests/steam.js';
 import { makeRibbon, bedOf } from '../engine.js';
+import { makeFlow } from '../flow.js';
 import { makeTrail } from '../trail.js';
 import { makeWater, makeMist, makeFall, makeSpray } from '../water.js';
 import { playReel, readyReel } from '../film.js';
@@ -36,6 +37,8 @@ export const bathhouse = {
     // Hot water falling.
     const P1 = POOLS[1]; makeFall(E, view, (u, v) => [7.15 - 1.2 * Math.sqrt(v) + .05 * Math.sin(u * 9), Y + .95 - (Y + .95 - WATER) * (.25 * v + .75 * v * v), P1[1] + (u - .5) * (1.0 + .3 * v)], { width: 1, height: 2, speed: 2.3, nu: 12, nv: 22, glow: .10 }); for (const [x, z, y, l] of [[-5.55, 1.6, -.42, .10], [5.0, 17.7, -.02, .14], [-5.5, -13.6, -.30, .12]]) makeFall(E, view, (u, v) => [x + (u - .5) * l, y - (y - WATER) * v, z + .10 * Math.sqrt(v)], { width: .12, height: .8, speed: 2.0, nu: 4, nv: 14, glow: .08 });
     this.sprays = [makeSpray(fx, this.water, { x: 5.9, y: WATER, z: P1[1], w: 1.1, d: .4, power: .8, tint: 0xf0dcc4 }), makeSpray(fx, null, { x: -5.5, y: WATER, z: 1.65, w: .14, d: .14, power: .3, tint: 0xf0dcc4 })]; this.fallAt = [5.9, P1[1]];
+    // It comes in at the fall, goes under the bridge, and leaves by the far end of the brook.
+    if (E.real) this.water.flow = this.flow = makeFlow(E, view, { level: WATER, drive: .04, ahead: 2.5, solid: (x, z) => height(x, z) > WATER - .02 || Math.hypot(x - CAPY.x, z - CAPY.z) < .42, pours: [{ x: 5.75, z: P1[1], r: .85, flow: 1.3, power: 1.1 }, { x: -7.4, z: 12.9, r: 1.0, flow: -.95 }], floats: { n: 46, dyes: [[.30, .048, .018, 1], [.36, .120, .024, 1], [.40, .200, .045, 1], [.15, .050, .022, 1]], size: [.024, .050] } });
     // Fruit that bobs.
     { const p = kit.loose(); for (const f of YUZU) { p.ball(f.x, WATER + .028, f.z, .062, .055, .062, 0xffb52e, 0, 14, 10, .28); p.ball(f.x, WATER + .083, f.z, .010, .008, .010, 0x5f7a38, 0, 7, 5); } this.fruit = kit.add(p); this.fruit.layers.enable(5); this.fruit.traverse(o => o.layers.enable(3)); }
     // The one that isn't a rock.
@@ -55,7 +58,7 @@ export const bathhouse = {
   },
   update(t, dt, s, g) {
     if (!this.seen) { this.seen = true; g.pip.mesh.layers.enable(5); for (const n in this.cast) this.cast[n].rig.root.traverse(o => o.layers.enable(5)); } this.grass.update(g.eye); const fx = this.fx, P = g.pip.pos, h = g.hero;
-    for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null); this.fruit.position.y = .006 * Math.sin(t * 1.3); g.pip.ground = Y + .03; g.pip.pool = .10;
+    for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null); if (this.flow) { this.flow.poke(CAPY.x, CAPY.z, .0016 * Math.cos(t * 1.7), .80); this.flow.update(t, dt); } this.fruit.position.y = .006 * Math.sin(t * 1.3); g.pip.ground = Y + .03; g.pip.pool = .10;
     this.veil.value += ((this.parted ? .05 : this.thinned ? .12 : 1) - this.veil.value) * (1 - Math.exp(-dt * .75));
     // The capybara breathes. That is most of what it does.
     { const H = this.capyHead, G = this.capy; this.look += ((this.greet || 0) - this.look) * (1 - Math.exp(-dt * 1.1)); H.rotation.set(.05 + .02 * Math.sin(t * .9) - .10 * this.look, .55 * this.look, 0); G.scale.set(1 + .008 * Math.sin(t * .9), 1 + .012 * Math.sin(t * .9), 1); this.ripple = (this.ripple || 0) - dt; if (this.ripple < 0) { this.ripple = 2.4 + Math.random() * 2.5; this.water.ring(CAPY.x + .2, CAPY.z + .2, .45); const b = Math.random() < .5 ? [-4.9, -.9] : [-5.4, -3.4]; this.water.ring(...b, .5); } }

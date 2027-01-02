@@ -2,6 +2,7 @@ import { buildWoods, boats, pathX, pathY, height, cliff, FALL, EYES, ROCKS, BUSH
 import { makeGrass, makeLeaves } from '../foliage.js';
 import { crowns, ferneries } from '../greenery.js';
 import { makeRibbon, bedOf } from '../engine.js';
+import { makeFlow } from '../flow.js';
 import { SIT } from '../pose.js';
 import { blockedTrail } from '../quests/blocked-trail.js';
 import { makeHush } from '../quests/hush.js';
@@ -28,6 +29,7 @@ export const woods = {
     const F = FALL, drop = (off, w, b0, b1) => (u, v) => cliff(off + (u - .5) * w * (1 + .30 * v), F.top - 1.0 + .08 * Math.sin(u * 9) * (1 - v) - (F.top - 1.0 - WATER) * v * v * .35 - (F.top - 1.0 - WATER) * v * .65, b0 + (b1 - b0) * Math.sqrt(v) + .05 * Math.sin(u * 11 + v * 3));
     makeFall(E, view, drop(0, F.w * .8, .30, .92), { width: F.w, height: 6, speed: 3.0, nu: 18, nv: 34, glow: .05 }); makeFall(E, view, drop(.05, F.w * .5, .42, 1.12), { width: F.w * .6, height: 6, speed: 3.6, nu: 14, nv: 34, glow: .09, alpha: .6 }); if (!E.real) makeFall(E, view, drop(-1.25, .30, .30, .72), { width: .3, height: 6, speed: 2.6, nu: 6, nv: 30, alpha: .6 }); if (!E.real) makeFall(E, view, drop(1.5, .22, .3, .70), { width: .22, height: 6, speed: 2.5, nu: 6, nv: 30, alpha: .55 });
     const foot = cliff(0, WATER, .98); this.sprays = [makeSpray(fx, this.water, { x: foot[0], y: WATER, z: foot[2], w: 1.5, d: .5, power: 1.25 }), makeSpray(fx, null, { x: foot[0] - .6, y: WATER, z: foot[2] + .5, w: .8, d: .5, power: .7 })]; this.foot = foot;
+    if (E.real) this.water.flow = this.flow = makeFlow(E, view, { level: WATER, drive: .05, ahead: 3.4, solid: (x, z) => z > 2 && height(x, z) > WATER - .02, pours: [{ x: foot[0], z: foot[2], r: 1.0, flow: 1.15, power: 2.8 }, { x: -8.4, z: 13.3, r: 1.3, flow: -.68 }], floats: { n: 90, dyes: [[.20, .105, .030, 1], [.11, .13, .040, 1], [.26, .15, .035, 1], [.15, .07, .02, 1]], size: [.026, .060] } });
     const m = []; for (let i = 0; i < 40; i++) { const z = 38 - i * 1.5, side = i % 2 ? 1 : -1, x = pathX(Math.max(0, Z0 - z)) + side * (1.8 + (i * 2.7 % 5)); m.push([x, height(x, z) - .1, z, 5 + (i * 1.9 % 4), .9 + (i * 1.3 % 1.2), .26 + (i * .7 % .2)]); } for (let i = 0; i < 9; i++) { const c = cliff(-2 + i * .5, WATER, 1.2 + i % 3); m.push([c[0], WATER - .05, c[2], 3.4, 1.7 + i % 3 * .5, .42]); } if (E.real) for (let i = 0; i < 6; i++) { const c = cliff(-.7 + i * .28, WATER, .95 + (i % 3) * .28); m.push([c[0], WATER - .05, c[2], 1.7 + i % 2 * .5, .75 + i % 3 * .28, .95]); } /* spray, white where the moon finds it */ for (let i = 0; i < 10; i++) m.push([-14 + i * 3.2, -1.3, -21 - i % 3 * 3, 9, 1.8, .5]); makeMist(E, view, m, { tint: [.17, .27, .40], drift: .04 });
     makeShafts(E, view, [[-1.6, -.5, 27, 1.5, 8, .30, .16], [1.9, -.4, 23.2, 1.2, 8, .34, .15], [-2.6, -.3, 17, 1.8, 8.5, .28, .16], [3.2, -1.2, 11.4, 1.9, 9, .20, .22], [.6, -1.1, 13.6, 1.1, 8, .30, .13], [-1.5, -.6, 6.2, 1.3, 8, .32, .13], [-3.6, 0, -9.6, 2.6, 9, .22, .11], [1.5, -.3, -8, 1.8, 9, .22, .10]]);
     this.black = makeBlack(E, view, [0, -.75, .55], 5.2, 2.05); this.spores = [...Array(46)].map((_, i) => ({ p: i * 1.7, x: (i * 2.37 % 9) - 4.5, y: i * .61 % 2.6, z: i * 3.1 % 14, r: .012 + (i % 4) * .005 }));
@@ -40,7 +42,7 @@ export const woods = {
     if (g.first && !g.toys.length) for (const m of this.songs) g.toys.push({ x: m.x, y: m.y + .22, z: m.z, r: .30, bat: () => { this.ring(g, m, 1.3); this.ring(g, { ...m, n: m.n + 7 }, .8); } });
     if (!this.seen) { this.seen = true; g.pip.mesh.layers.enable(5); } const fx = this.fx, U = this.view.u, P = g.pip.pos, h = g.hero, k = 1 - Math.exp(-dt * 1.5);
     this.dark += (this.darkTo - this.dark) * k; if (!this.cave) U.gloom.value.set(P.x, P.y, P.z, this.dark); { const a = Math.max(0, 1 - this.dark * 1.6); this.black.dark.value = a; this.black.visible = a > .01 && s < 36; } this.puff += ((this.puffTo || 0) - this.puff) * (1 - Math.exp(-dt * (this.puffTo ? 14 : .9))); U.puff.value = this.puff;
-    if (!this.cave) { g.pip.ground = pathY(s) + .20; g.pip.pool = .05; } for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null);
+    if (!this.cave) { g.pip.ground = pathY(s) + .20; g.pip.pool = .05; } for (const f of this.sprays) f(t, dt); this.water.update(t, dt, null); this.flow?.update(t, dt);
     this.grass.update(g.eye);
     // Eyes, watching. They blink out as you come near enough to see what they are.
     const L = 1 - this.dark; for (const e of EYES) { const d = Math.hypot(e.x - g.eye.x, e.z - g.eye.z), b = Math.sin(t * .9 + e.x * 7) > .965 ? .1 : 1, a = smooth(d, 3, 9) * b * L; for (const q of [-.12, .12]) fx.dot(e.x + q * e.k, e.y, e.z + .04, .34 * e.k, 0x54ecd2, .16 * L + .22 * a, 0); }

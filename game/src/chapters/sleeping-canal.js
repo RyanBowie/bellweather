@@ -1,7 +1,7 @@
 import { buildCanal, buildBoat, hatch, boats, DECK, WATER, LOOSE } from './sleeping-canal-map.js';
 import { makeIsles } from '../quests/isles.js';
 import { longCanal, farLamps, stretch } from '../quests/long-canal.js';
-import { HAZARDS, LAMPS, REST, QUIET, FINISH, SET_OFF } from '../quests/course.js';
+import { HAZARDS, GATES, POST, LAMPS, REST, QUIET, FINISH, SET_OFF } from '../quests/course.js';
 import { twoCaptains, willowLeaves } from '../quests/two-captains.js';
 import { regrow, seams, makeGrass } from '../foliage.js';
 import { makeRibbon } from '../engine.js';
@@ -10,6 +10,7 @@ import { makeTrail } from '../trail.js';
 import { makeHeron } from '../heron.js';
 import { STAND } from '../pose.js';
 import { makeWater, makeMist, makeFall, makeSpray } from '../water.js';
+import { makeFlow } from '../flow.js';
 // Chapter 3. Dialogue follows docs/SCRIPT.md word for word. s is metres travelled north from the lane behind the landing.
 // While Bramble walks the deck the boat drifts under him: most of the distance is the boat's, a little is his.
 const Z0 = 31, ZB = 21, STERN = 3.2, FORE = -1.2, DM = 32, K = (STERN - FORE) / DM, S0 = Z0 - ZB - STERN, END = S0 + DM * (1 + K);
@@ -20,6 +21,16 @@ const LONG = 4.6, HATCH = .30;
 export function place(s, u = 0, y = 0) { const z = Z0 - s; if (s <= 6 || !SW) return { x: u + (s > 6 ? BX : 0), y, z, a: 0 }; const a = Math.atan(SW); return { x: BX + Math.max(-6, Math.min(LONG, z - BZ)) * SW + u * Math.cos(a), y, z: z - u * Math.sin(a), a }; }
 // A place on board, l metres from her middle towards the stern.
 const aboard = (l, u = 0) => { const a = Math.atan(SW); return { x: BX + u * Math.cos(a) + l * Math.sin(a), z: BZ - u * Math.sin(a) + l * Math.cos(a), a }; };
+// What stands in the water. The engine knows the old canal; past the end of it the course and long-canal.js say where things are.
+const STANDING = new Map(), stand = (x, z, r) => { for (let k = Math.floor((z - r) / 2); k <= Math.floor((z + r) / 2); k++) (STANDING.get(k) || STANDING.set(k, []).get(k)).push([x, z, r]); };
+for (const h of HAZARDS) stand(h.x, h.z, h.r * .9); for (const g of GATES) for (const k of [-POST, POST]) stand(g.x + k, g.z, .21); for (const z of [-77, -172, -220, -262]) for (const x of [-4.1, 4.1]) for (const k of [-.5, .5]) stand(x, z + k, .17);
+for (let i = 0; i < 9; i++) for (const k of [-1.3, -.45, .45, 1.3]) stand((i % 2 ? 1 : -1) * 5.25, -38 - i * 7.3 + k, .5); for (let c = 4; c < 17; c++) for (const k of [-4, 8]) { const z = -46 - c * 24 + k; if (z <= -133 && z >= -288 - QUIET) for (const x of [-4.5, 4.5]) stand(x, z, .42); }
+function canalFlow(E, view, ch) {
+  const T = view.tide, petal = [[.52, .36, .41, 0], [.50, .40, .43, 0], [.46, .30, .36, 0]], leaf = [[.20, .105, .030, 1], [.11, .13, .040, 1], [.26, .15, .035, 1]];
+  const flow = makeFlow(E, view, { level: WATER, drift: [0, -.34], base: x => [0, -.40 * Math.max(.12, 1 - Math.pow(Math.abs(x) / 6.3, 4))], drive: .35, pours: [{ x: 5.9, z: 11.4, r: .34, flow: .5, power: .5 }], floats: { n: 260, size: [.022, .052], dyes: [...petal, ...petal, ...leaf] },
+    solid: (x, z) => { if (z > -31 ? !T.wet[Math.round((x + 32) * 4) + Math.round((z + 32) * 4) * 353] : Math.abs(x) > 6.05) return true; if (z > -31 && !ch.sail) return false; for (const q of STANDING.get(Math.floor(z / 2)) || []) if ((x - q[0]) ** 2 + (z - q[1]) ** 2 < q[2] * q[2]) return true; return false; } });
+  ch.water.flow = flow; return flow;
+}
 export const canal = {
   title: 'Sleeping Canal', first: 6, end: END, place, spawn: [0, S0, END], weather: 'night', boats, song: 'canal', reflect: true, quiet: true, pace: .86, map: E => { const old = buildCanal(E); return (pen, world) => { old(pen, world); farLamps(pen); }; }, bob: 0,
   // A spot on the water, as a distance along the walk and a step to the side.
@@ -52,6 +63,7 @@ export const canal = {
     this.isles = makeIsles(E, view, kit, see, WATER, HAZARDS.filter(h => ['rock', 'lantern', 'reeds'].includes(h.kind))); this.long = longCanal(E, view, kit, see); this.course = twoCaptains(E, view, kit, see, WATER);
     const spots = []; for (let i = 0; i < 44; i++) { const s = i % 2 ? 1 : -1; spots.push([s * (2.2 + (i * 3.7 % 6)), -1.12, 25 - i * 1.25, 5.5 + (i * 2.3 % 4), .9 + (i * 1.7 % 1.5), .17 + (i * .7 % .15)]); } this.mist = makeMist(E, view, spots);
     makeFall(E, view, (u, v) => [6.62 - .40 - .30 * Math.sqrt(v), -.42 - .77 * v * v, 11.4 + (u - .5) * (.20 + .06 * v)], { width: .22, height: .8, speed: 1.9, nu: 6, nv: 14 }); this.spray = makeSpray(fx, this.water, { x: 5.92, y: WATER, z: 11.4, w: .28, d: .22, power: .45 });
+    if (E.real) this.flow = canalFlow(E, view, this);
     // Where drops fall from: the willows, the gate, the bridge, the boat's lantern pole.
     this.drops = []; this.along = stretch(E, view); this.from = [[-3.6, 1.4, 17.6], [3.9, 1.5, 13.6], [-1.6, 1.44, 12.5], [1.3, 1.44, 12.5], [-4.2, 1.6, 3.4], [2.2, 2.4, -2.2], [-1.1, 2.7, -2.2], [4.3, 1.3, 1.6], [-4.6, 1.2, -9.2], [1.6, 1.2, 21], [-1.7, 1.3, 6.4], [2.0, 1.4, -9]];
   },
@@ -68,7 +80,7 @@ export const canal = {
     this.bob = .012 * Math.sin(t * .9) + .006 * Math.sin(t * 1.7); const z = BZ, B = this.boat, sway = .010 * Math.sin(t * .7) - (this.sail ? .055 * (this.steer || 0) : 0) + .05 * (this.jar = (this.jar || 0) * Math.exp(-dt * 4)) * Math.sin(t * 22); B.position.set(BX, DECK + this.bob, z); B.rotation.set(.004 * Math.sin(t * .8), Math.atan(SW), sway);
     const O = this.odin.actor, o = this.odinAt, q = aboard(o.l, o.u); O.pos.set(q.x, DECK + this.bob + (this.sail ? HATCH * smooth(o.l, -2.95, -2.7) : 0), q.z); O.yaw = o.yaw + q.a; const T = this.toyAt, w = aboard(T.l, T.u); this.toy.position.set(w.x, DECK + this.bob + .03, w.z); this.toy.rotation.y = T.yaw + q.a; this.toy.scale.setScalar(1.15);
     // The bow leaves a long, slow V behind it.
-    const v = Math.abs(this.sail ? this.dD : this.ride(s, g.ps ?? s)) / Math.max(dt, .001); this.pace_ = v; if (v > .25) { this.wake = (this.wake || 0) + dt; if (this.wake > Math.min(.085, .2 / v)) { this.wake = 0; this.flip = !this.flip; const k = this.flip ? 1 : -1; for (const [l, u, h, r] of [[-4.5, .30, .030, .55], [-1.8, .98, .012, .5], [4.3, .7, -.014, .6]]) { const p = aboard(l, k * u); this.view.tide.disturb(p.x, p.z, h, r); } { const p = aboard(-3.9, k * (.5 + Math.random() * .4)); this.water.ring(p.x, p.z, .55); } } }
+    const v = Math.abs(this.sail ? this.dD : this.ride(s, g.ps ?? s)) / Math.max(dt, .001); this.pace_ = v; if (this.flow) { this.flow.boat = { x: BX, z, yaw: Math.atan(SW), long: 4.6, wide: .95 }; if (this.flow.sail !== !!this.sail) { this.flow.sail = !!this.sail; this.flow.again(); } this.flow.deaf = true; } if (v > .25) { this.wake = (this.wake || 0) + dt; if (this.wake > Math.min(.085, .2 / v)) { this.wake = 0; this.flip = !this.flip; const k = this.flip ? 1 : -1; for (const [l, u, h, r] of [[-4.5, .30, .030, .55], [-1.8, .98, .012, .5], [4.3, .7, -.014, .6]]) { const p = aboard(l, k * u); this.view.tide.disturb(p.x, p.z, h, r); } if (!this.flow) { const p = aboard(-3.9, k * (.5 + Math.random() * .4)); this.water.ring(p.x, p.z, .55); } } } if (this.flow) this.flow.deaf = false;
     this.view.u.vessel.value.set(BX, z, 1.25, 5.2);
   },
   update(t, dt, s, g) {
@@ -81,7 +93,7 @@ export const canal = {
     this.drops = this.drops.filter(d => { d.v += 7 * dt; d.y -= d.v * dt; if (d.y > WATER) { fx.dot(d.x, d.y, d.z, .022, 0xd8f0ee, .55, 0); return true; } W.ring(d.x, d.z, 1.1, .014); const q = Math.hypot(d.x - g.eye.x, d.z - g.eye.z); if (near && q < 9) g.sound.tone(900 + Math.random() * 1100, { d: .08, g: .016 / (1 + q * .25), to: 2100, wet: 1.6 }); return false; });
     // Ember's own breeze: low over the water, he leaves rings behind him.
     { const p = g.pip.pos, low = p.y - WATER; this.skim = (this.skim || 0) + dt; if (g.pip.visible && !g.over && low < .95 && Math.abs(p.x) > 1.05 && this.skim > .30 + low * .3) { this.skim = 0; W.ring(p.x, p.z, .75 * (1.05 - low * .7)); } }
-    W.update(t, dt, this.pace_ > .2 ? aboard(-3.6) : null); if (this.sail) this.course.update(t, dt, fx, g, aboard(-4.45));
+    W.update(t, dt, this.pace_ > .2 ? aboard(-3.6) : null); this.flow?.update(t, dt); if (this.sail) this.course.update(t, dt, fx, g, aboard(-4.45));
     const R = this.ribbon, h = g.hero, P = g.pip.pos; if (g.first && !this.untied) { g.leash(R); R.low = this.sail ? DECK + HATCH + this.bob + .02 : this.floor(s) + .02; if (this.sail && g.activity) { const a = R.a; R.length = Math.hypot(a.x - R.b.x, a.y - R.b.y, a.z - R.b.z) * (this.course.b.dash > 0 ? 1 : 1.05); R.tight = true; } else if (R.tight) { R.tight = false; R.length = 3.2; } } else if (!this.untied) { const sn = Math.sin(h.yaw), cs = Math.cos(h.yaw), f = g.pip.yaw, low = g.lying ? .30 : .56; R.a = { x: h.pos.x + sn * .26, y: h.pos.y + low, z: h.pos.z + cs * .26 }; R.b = { x: P.x - Math.sin(f) * .2, y: P.y + .01, z: P.z - Math.cos(f) * .2 }; } R.update(t); g.sound.level.rain = 0;
   },
   bat(g, p) { if (p.y < DECK + .35 && Math.abs(p.x) > .7) { this.water.ring(p.x, p.z, 1.2, .012); this.burst(p.x, p.z, 7, .5); g.sound.hiss({ d: .2, f: 1500, q: .6, g: .05, wet: .4 }); } },

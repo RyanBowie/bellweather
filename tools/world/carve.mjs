@@ -1,4 +1,4 @@
-// Carves the realistic look's stone cats and saves the finished shapes: node tools/world/carve.mjs
+// Carves the realistic look's stone cats (three fine ones, then two lighter for rows of them) and saves the finished shapes: node tools/world/carve.mjs
 // Slow work (about ten seconds a cat), so it is done here once and the game only reads game/public/carved.bin.
 import fs from 'node:fs'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 // A shape described by how far any point is from its surface, turned into one smooth skin.
@@ -20,7 +20,7 @@ function skinOf(f, pale, [x0, y0, z0], [x1, y1, z1], h) {
     let n = 0, X = 0, Y = 0, Z = 0; const V = (a, b, c) => F[at(i + a, j + b, k + c)], edge = (a, b, c, d, e, g) => { const p = V(a, b, c), q = V(d, e, g); if (p < 0 === q < 0) return; const t = p / (p - q); X += a + (d - a) * t; Y += b + (e - b) * t; Z += c + (g - c) * t; n++; };
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { edge(0, a, b, 1, a, b); edge(a, 0, b, a, 1, b); edge(a, b, 0, a, b, 1); } if (!n) continue;
     let p = [x0 + (i + X / n) * h, y0 + (j + Y / n) * h, z0 + (k + Z / n) * h]; for (let t = 0; t < 2; t++) { const g = grad(...p, h * .5), d = f(...p) / Math.max(.5, g[3]); p = p.map((v, q) => v - g[q] * clamp(d, -h * .6, h * .6)); }
-    id[at(i, j, k)] = P.length / 3; P.push(...p); N.push(...grad(...p, h * .35).slice(0, 3));
+    id[at(i, j, k)] = P.length / 3; P.push(...p); N.push(...grad(...p, .0037).slice(0, 3));
   }
   const quad = (a, b, c, d, flip) => { if (Math.min(a, b, c, d) < 0) return; flip ? I.push(a, c, b, b, c, d) : I.push(a, b, c, b, d, c); };
   for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const v = F[at(i, j, k)] < 0; if (v !== F[at(i + 1, j, k)] < 0) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j - 1, k)], id[at(i, j, k)], !v); if (v !== F[at(i, j + 1, k)] < 0) quad(id[at(i - 1, j, k - 1)], id[at(i, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], v); if (v !== F[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i - 1, j, k)], id[at(i, j, k)], !v); }
@@ -98,6 +98,6 @@ function pack({ P, N, I, A, U }) {
   for (const v of P) o = b.writeInt16LE(Math.round(v * 28000), o); for (const v of N) o = b.writeInt8(Math.round(v * 127), o); for (const v of A) o = b.writeUInt8(Math.round(clamp(v / 1.6) * 255), o); for (const v of U) o = b.writeUInt8(Math.round(v * 255), o); for (const q of I) o = b.writeUInt16LE(q, o); return b;
 }
 if (isMainThread) {
-  const cats = await Promise.all([0, 1, 2].map(way => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: way }); w.on('message', m => ok(Buffer.from(m))); w.on('error', no); })));
+  const cats = await Promise.all([[0, .0106], [1, .0106], [2, .0106], [0, .021], [1, .021]].map(job => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: job }); w.on('message', m => ok(Buffer.from(m))); w.on('error', no); })));
   const out = new URL('../../game/public/carved.bin', import.meta.url); fs.writeFileSync(out, Buffer.concat(cats)); console.log('carved.bin', cats.map(c => c.readUInt32LE(0) + ' corners, ' + c.readUInt32LE(4) / 3 + ' triangles').join(' | '), (fs.statSync(out).size / 1e6).toFixed(2) + ' MB');
-} else parentPort.postMessage(pack(skinOf(catSkin(workerData), paler, [-.52, -.245, -.53], [.52, 1.10, .53], .0106)));
+} else parentPort.postMessage(pack(skinOf(catSkin(workerData[0]), paler, [-.52, -.245, -.53], [.52, 1.10, .53], workerData[1])));

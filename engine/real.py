@@ -414,29 +414,42 @@ SEA = r"""
   /*SEA>*/
   if(calm>0.){vec2 q=w.xz;float dist=distance(cameraPosition,w),far=smoothstep(4.,40.,dist),t=clock;
   vec3 a=texture2D(waves,q*.10+vec2(.006,-.018)*t).rgb-.5,b=texture2D(waves,mat2(.8,.6,-.6,.8)*q*.31+vec2(.011,.027)*t).rgb-.5;
-  vec2 tilt=-slope*1.15+a.xy*.020+b.xy*.013*(1.-far);float ring=0.,foam=0.;if(warm>0.)tilt+=(a.yx*.030+b.yx*.022)*(1.-far);
+  // The worked-out water (game/src/flow.js): W0 height, slope, foam. W1 the current, and how troubled it is.
+  vec4 W0=vec4(0.),W1=vec4(drift,0.,0.);float here=0.;
+  if(flowAt.w>0.){vec2 g=(q-flowAt.xy)*flowAt.z,e=min(g,1.-g);here=smoothstep(.01,.07,min(e.x,e.y));if(here>0.){W0=texture(flow,vec3(g,0.))*here;W1=mix(W1,texture(flow,vec3(g,1.)),here);}}
+  // Fine ripples ride on the current. Two copies take turns, so neither is ever stretched far.
+  vec2 cur=W1.xy*min(1.,1.6/(length(W1.xy)+.01));float T=2.2,k0=fract(t/T),k1=fract(k0+.5),turn=abs(2.*k0-1.);vec2 qa=q-cur*(k0-.5)*T,qb=q-cur*(k1-.5)*T+.37;
+  vec2 m1=mix(texture2D(waves,qa*.37).xy,texture2D(waves,qb*.37).xy,turn)-.5,m2=mix(texture2D(waves,qa*1.15).xy,texture2D(waves,qb*1.15).xy,turn)-.5;float ruffle=(.42+.75*wild+1.3*min(1.,length(cur))+1.5*W1.z+1.2*W0.w)*(1.-far);
+  vec2 tilt=-slope*1.15*(1.-here)-W0.yz*1.9+a.xy*.020+b.xy*.013*(1.-far)+(m1*.085+m2*.075)*ruffle;float ring=0.,foam=0.;if(warm>0.)tilt+=(a.yx*.030+b.yx*.022)*(1.-far);
+  if(W0.w>.01){
+    // Foam comes apart into lace as it ages.
+    float l1=mix(noiseMap(qa*2.3).g,noiseMap(qb*2.3).g,turn),l2=mix(noiseMap(qa*8.7).r,noiseMap(qb*8.7).r,turn),l3=mix(noiseMap(qa*.7).r,noiseMap(qb*.7).r,turn),web=1.-abs(2.*l1-1.)*1.9,lace=.42*web+.33*l2+.25*l3;foam=smoothstep(.78-.50*W0.w,1.02-.44*W0.w,lace)*smoothstep(.02,.30,W0.w);}
   // Where the hot water comes down it never settles.
-  if(warm>0.&&pond.z<.2){vec2 v=q-pond.xy;float d=length(v)+.001,k=exp(-d*.62);tilt+=v/d*k*(.085*sin(d*15.-t*5.5+a.x*9.)+.05*sin(d*27.-t*8.+b.x*11.));foam=smoothstep(.95,.15,d)*smoothstep(-.18,.22,a.x+b.y+.25*sin(d*21.-t*6.));}
+  if(warm>0.&&pond.z<.2&&here<.5){vec2 v=q-pond.xy;float d=length(v)+.001,k=exp(-d*.62);tilt+=v/d*k*(.085*sin(d*15.-t*5.5+a.x*9.)+.05*sin(d*27.-t*8.+b.x*11.));foam=smoothstep(.95,.15,d)*smoothstep(-.18,.22,a.x+b.y+.25*sin(d*21.-t*6.));}
   for(int i=0;i<24;i++){vec4 e=drips[i];float age=clock-e.z;if(age<0.||age>7.)continue;vec2 v=q-e.xy;float d=length(v)+.0001,r=.40*age,k=.045+.034*age,x=(d-r)/k;if(abs(x)>3.2)continue;tilt+=v/d*sin(x*4.6)*exp(-x*x*.8)*e.w*exp(-age*.62)*min(1.,age*7.)/(1.+r*.8)*.26;}
   vec3 N=normalize(vec3(tilt.x,1.,tilt.y)),sum=vec3(0.);float all=0.;
   for(int i=-2;i<=2;i++){float k=float(i)*.5,g=exp(-k*k*1.6);sum+=min(reflection(w,vec2(tilt.x*.09,tilt.y*.20+k*.011)),vec3(9.))*g;all+=g;}sum/=all;
   // A few inches of dark water over silt. In the hot pools it is milky, and the lamps soak into it.
   vec3 near=bulbs(radiance(w+vec3(0.,.3,0.)));vec3 deep=vec3(.0024,.0042,.0040)+near*vec3(.0042,.0062,.0044)+sunlight()*.012;
   if(warm>0.)deep=(vec3(.0075,.0135,.0140)+near*vec3(.024,.036,.031)+sunlight()*vec3(.022,.040,.040))*(.62+.85*noiseMap(q*.19+a.xy*.10).g);
+  // Cloudy water shows the shape of its waves: the side towards the light is paler.
+  vec2 lamp=vec2(0.);{vec3 k=vec3(1.),e=vec3(.5,0.,.3);float l0=dot(near,k);vec2 g=vec2(dot(bulbs(radiance(w+e.xzy)),k),dot(bulbs(radiance(w+e.yzx)),k))-l0;lamp=g/(length(g)+.02);vec2 to=lamp*min(1.,l0*2.)+sun.xz*.6;deep*=clamp(1.-dot(W0.yz,to)*mix(5.,11.,warm),.35,2.6);}
   float f=mix(.022,.060,warm)+.94*pow(1.-sat(dot(eye,N)),mix(5.,3.6,warm)),under=9.;
   if(bedAt.w>0.){vec2 b0=(q-bedAt.xy)*bedAt.z;if(min(b0.x,b0.y)>0.&&max(b0.x,b0.y)<1.){
     // The bed: pebbles and silt, seen bent through the surface, and gone within an arm's length in the milky pools.
-    vec2 rim=min(b0,1.-b0);under=mix(3.,texture(bed,vec3(b0,0.)).r,smoothstep(0.,.10,min(rim.x,rim.y)));vec2 at=q-eye.xz/max(.35,eye.y)*under*.72+tilt*under*1.6;Skin s=lie(at,19.,1.9);float clear=exp(-under*(warm>0.?4.2:4.6)/max(.42,eye.y));
+    vec2 rim=min(b0,1.-b0);under=mix(3.,texture(bed,vec3(b0,0.)).r,smoothstep(0.,.10,min(rim.x,rim.y)));vec2 into=eye.xz/1.33,at=q-into/sqrt(1.-dot(into,into))*under+tilt*under*1.6;Skin s=lie(at,19.,1.9);float clear=exp(-under*(warm>0.?4.2:4.6)/max(.42,eye.y));
     vec3 stones=vec3(.088,.080,.064)*s.c*s.ao*(skylight(vec3(0.,1.,0.))*1.2+near*.55+sunlight()*.45);deep=mix(deep,stones,clear);
     f*=smoothstep(-.01,.05,under);}}
   for(int i=0;i<7;i++){vec4 k=koi[i];vec2 v=q+tilt*.35-k.xy;if(dot(v,v)>1.)continue;float cs=cos(k.z),sn=sin(k.z);vec2 z=vec2(v.x*sn+v.y*cs,v.x*cs-v.y*sn)/k.w;float tail=max(0.,-z.x);z.y+=.16*sin(clock*3.4+float(i)*2.+z.x*5.)*(.25+tail*1.6);
     float body=length(vec2(z.x*1.05-.05,z.y*(3.6+1.6*max(0.,z.x))))-.46,fin=max(abs(z.y)-(.05+.34*(tail-.42)),max(.42-tail,tail-.86)),m=smoothstep(.10,-.10,min(body,fin));
     vec3 dye=mix(vec3(.62,.58,.50),vec3(.62,.13,.03),smoothstep(-.05,.10,sin(z.x*7.+float(i)*2.4)+.35*sin(z.y*22.+float(i))));deep=mix(deep,dye*(near*.16+sunlight()*.45+vec3(.014,.018,.018)),m*.72);}
   vec3 c=deep*(1.-f)+sum*f;if(foam>0.)c=mix(c,vec3(.62,.68,.68)*(skylight(vec3(0.,1.,0.))+near*.5+sunlight()*.5),foam*.75);
-  {vec2 z=q*vec2(1.,.55);vec3 r1=texture2D(waves,z*.9+vec2(.02,-.05)*t).rgb-.5,r2=texture2D(waves,z*2.3+vec2(-.03,.07)*t).rgb-.5;vec3 M=normalize(vec3(tilt.x+r1.x*.050+r2.x*.030,1.,tilt.y+r1.y*.11+r2.y*.06));float g=max(0.,dot(reflect(-eye,M),sun));c+=sunlight()*(pow(g,420.)*2.6+pow(g,60.)*.10)*visibility(w,vec3(0.,1.,0.),0.);}
+  {vec2 z=q*vec2(1.,.55);vec3 r1=texture2D(waves,z*.9+vec2(.02,-.05)*t).rgb-.5,r2=texture2D(waves,z*2.3+vec2(-.03,.07)*t).rgb-.5;vec3 M=normalize(vec3(tilt.x+r1.x*.050+r2.x*.030,1.,tilt.y+r1.y*.11+r2.y*.06));float g=max(0.,dot(reflect(-eye,M),sun));c+=sunlight()*(pow(g,420.)*2.6+pow(g,60.)*.10)*visibility(w,vec3(0.,1.,0.),0.);
+    // The nearest lamp catches the top of every wave that leans its way.
+    vec3 H=normalize(eye+normalize(vec3(lamp.x,.42,lamp.y)));float s=max(0.,dot(M,H));c+=near*(pow(s,90.)*.85+pow(s,16.)*.05)*(.25+.75*here);}
   // Mist lying on the water in slow sheets, parting round the boat.
   vec2 b2=q-vessel.xy;float n=noiseMap(q*.031+vec2(clock*.0046,-clock*.0031)).r*.62+noiseMap(q*.094-vec2(clock*.0087,clock*.0024)).g*.38,m=smoothstep(.42,.76,n)*smoothstep(.55,1.7,length(b2/vec2(vessel.z,vessel.w+.001)))*smoothstep(1.,7.,dist);
-  return mix(c,weather(w+vec3(0.,.3,0.)).rgb*1.5+near*.05,m*.34*(1.-.5*warm));}
+  return mix(c,weather(w+vec3(0.,.3,0.)).rgb*1.5+near*.05,m*(.34-.20*here)*(1.-.5*warm));}
   {vec2 q=w.xz;float far=smoothstep(4.,40.,distance(cameraPosition,w)),t=clock;
   vec3 a=texture2D(waves,q*.11+vec2(.010,-.041)*t).rgb-.5,b=texture2D(waves,mat2(.8,.6,-.6,.8)*q*.27+vec2(.016,.061)*t).rgb-.5;
   vec2 tilt=-slope*.45+a.xy*.085+b.xy*.050*(1.-far);if(precipitation>0.)tilt+=.06*impact(q).xy*(1.-smoothstep(5.,14.,distance(cameraPosition,w)));
@@ -475,14 +488,14 @@ def patches(patch, get):
     patch('anime:ae(window.Bellweather.look==="anime"?1:0)', f'anime:ae(window.Bellweather.look==="anime"&&!{real}?1:0)')
     patch('vec3 misted(vec3 c,vec3 p){\n  if(mist<=0.)return c;', AIR + 'vec3 misted(vec3 c,vec3 p){\n  if(real>0.&&rain<=0.)return through(c,p);\n  if(mist<=0.)return c;')
     patch('vec3 haze(vec3 c, vec3 p){\\n  vec3 path', LIGHT + 'vec3 haze(vec3 c, vec3 p){\\n  if(real>0.&&rain<=0.)return through(c,p);\\n  vec3 path')
-    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),skinA:ae(window.Bellweather.skin?.a||null),skinB:ae(window.Bellweather.skin?.b||null),bed:ae(null),bedAt:ae(new dn(0,0,0,0)),')
+    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),skinA:ae(window.Bellweather.skin?.a||null),skinB:ae(window.Bellweather.skin?.b||null),bed:ae(null),bedAt:ae(new dn(0,0,0,0)),flow:ae(null),flowAt:ae(new dn(0,0,0,0)),drift:ae(new De(0,0)),')
     patch('void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)', WORLD + 'void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)')
     patch('  gl_FragColor=vec4(haze(c,p),1.);\n}`,u1=`', '  gl_FragColor=vec4(haze(c,p),1.);\n}\n#endif\n`,u1=`')
     a = 'void main(){\n  vec3 dir=normalize(ray);\n  vec2 uv=vec2(atan(dir.x,-dir.z)/6.28318531+.5'
     patch(a, SKY + a)
     patch('  gl_FragColor=vec4(c,1.);\n}`,p1=`', '  gl_FragColor=vec4(c,1.);\n}\n#endif\n`,p1=`')
     patch('  vec3 N=normalize(n);\n  if(id==${G1}.){', '  vec3 N=normalize(n);\n' + FAR.replace('RIDGE', '${G1}') + '  if(id==${G1}.){')
-    patch('vec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){', '#ifdef REAL\nuniform highp sampler2DArray bed;uniform vec4 bedAt;\n#endif\nvec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){' + SEA)
+    patch('vec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){', '#ifdef REAL\nuniform highp sampler2DArray bed,flow;uniform vec4 bedAt,flowAt;uniform vec2 drift;\n#endif\nvec3 sea(vec3 eye,vec3 w,vec2 slope,float froth){' + SEA)
     # A reflection past the edge of the picture is dark, not sky blue.
     patch('  return mix(mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival)', '  #ifdef REAL\n  return mix(vec3(.010,.012,.016),texture(mirror,clamp(coord+noise,.001,.999)).rgb,k);\n  #endif\n  return mix(mix(mix(vec3(.407,.488,.55),vec3(.044,.119,.22),festival)')
     # ---- the picture
