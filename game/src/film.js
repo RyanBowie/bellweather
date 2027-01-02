@@ -70,10 +70,20 @@ export async function playFilm(name, { sound, calm, isPaused, onLast, hold }) {
 // cues: [seconds, sound => ...]. wind: [seconds, level] steps. The last frame stays up until release() is called.
 const dig = s => { for (let i = 0; i < 5; i++) setTimeout(() => s.scoop(.9), i * 620); }, paws = n => s => { for (let i = 0; i < n; i++) setTimeout(() => s.crunch(.7), i * 520); };
 export const REELS = {
-  fall: { ready: true, src: 'films/F1.mp4', wind: [[0, .5], [9, .62], [12.5, .02], [17, .62], [19.6, .5], [22.2, .25], [24, .08]], wet: [[0, 0], [17, .10], [19.6, .17], [22.2, .27], [26.4, .34], [32.9, .22]],
-    words: [[.8, 8.6, 'Every autumn, the skyfish fly over on their way to somewhere warmer. They leave a little gold behind them, so nobody gets lost.'], [27.3, 32.5, 'This autumn, somebody did.']],
-    // The stillness at 12.5 is the point of it: nothing at all until he falls.
-    cues: [[.6, s => [0, 4, 7, 12].forEach((n, i) => s.tone(784 * 2 ** (n / 12), { t: i * .9, d: 2.2, g: .020, wet: 1.6 }))], [9.2, s => s.sparkle()], [10.4, s => s.mum()], [15.8, s => s.tone(294, { a: .5, d: 1.6, g: .012, to: 262, wet: 1.8 })], [17.1, s => s.whoosh(.09, 2.2)], [19.7, s => s.whoosh(.06, 1.8)], [22.5, s => s.whoosh(.05, .5)], [23.2, s => { s.tone(392, { a: .02, d: 1.2, g: .035, to: 523, wet: 1.2 }); s.sparkle(); }], [24, s => s.thump()], [24.5, s => s.hiss({ d: .5, f: 2600, q: .6, g: .035 })], [34.8, s => s.tone(196, { a: .3, d: 2.4, g: .020, to: 185, wet: 1.4 })]] },
+  // He goes too fast, is lost in the cloud, and spirals down into the light. The quiet at 17.75 is the point of it.
+  fall: { ready: true, src: 'films/F1.mp4?2',
+    // rush, then nothing at all inside the cloud, then the gust
+    wind: [[0, .5], [9, .62], [12.9, .85], [15.5, .7], [17.75, .03], [21.15, .85], [26.3, .5], [28.4, .25], [30.2, .08]], wet: [[0, 0], [23.1, .10], [26.3, .17], [28.4, .27], [32.55, .34], [39.05, .22]],
+    words: [[.8, 8.6, 'Every autumn, the skyfish fly over on their way to somewhere warmer. They leave a little gold behind them, so nobody gets lost.'], [33.45, 38.65, 'This autumn, somebody did.']],
+    cues: [[.6, s => [0, 4, 7, 12].forEach((n, i) => s.tone(784 * 2 ** (n / 12), { t: i * .9, d: 2.2, g: .020, wet: 1.6 }))], [9.2, s => s.sparkle()], [10.4, s => s.mum()],
+      [12.85, s => { s.whoosh(.10, 1.1); s.tone(523, { a: .25, d: 1.1, g: .020, to: 1047, wet: 1.2 }); }], [13.6, s => s.sparkle()], [14.6, s => s.whoosh(.05, .9)],
+      [15.7, s => [0, 3, 0, 3, 5].forEach((n, i) => s.tone(1047 * 2 ** (n / 12), { t: i * .13, a: .01, d: .22, g: .016, wet: .9 }))], // laughing back at them
+      [17.45, s => { s.hiss({ d: .5, f: 420, q: .5, g: .085, wet: .9 }); s.tone(196, { d: .5, g: .05, to: 98, wet: 1 }); }], // and into the cloud
+      [19.5, s => s.tone(294, { a: .5, d: 1.6, g: .014, to: 262, wet: 1.8 })], [20.6, s => s.tone(440, { a: .08, d: .7, g: .014, to: 523, wet: 1.6 })],
+      [21.15, s => s.whoosh(.13, 1.5)], [21.5, s => s.tone(659, { a: .02, d: .5, g: .022, to: 440, wet: 1.2 })],
+      [23.1, s => { s.whoosh(.09, 2.8); [0, -2, -4, -5, -7, -9, -11, -12, -14, -16].forEach((n, i) => s.tone(1047 * 2 ** (n / 12), { t: 2.9 * (1 - (1 - i / 10) ** 1.5), a: .02, d: .42, g: .020 - i * .0011, to: 1047 * 2 ** ((n - 2) / 12), wet: 1.5 })); }], // round and round, and further away
+      [26.3, s => { s.whoosh(.06, 1.8); [7, 5, 3, 0, -2].forEach((n, i) => s.tone(523 * 2 ** (n / 12), { t: .15 + i * .32, a: .02, d: .35, g: .012, to: 523 * 2 ** ((n - 2) / 12), wet: 1.5 })); }], [28.4, s => s.whoosh(.05, .9)],
+      [29.36, s => { s.tone(392, { a: .02, d: 1.2, g: .035, to: 523, wet: 1.2 }); s.sparkle(); }], [30.14, s => s.thump()], [30.64, s => s.hiss({ d: .5, f: 2600, q: .6, g: .035 })], [40.95, s => s.tone(196, { a: .3, d: 2.4, g: .020, to: 185, wet: 1.4 })]] },
   bridge: { ready: true, src: 'films/F2.mp4', music: true, wind: [[0, .16], [4, .12], [25.5, .05]], wet: [[0, .22], [4, 0]], cues: [[15.6, s => s.sparkle()], [20.9, s => [0, 1, 2, 3, 4].forEach(i => s.tone(523 * [1, 1.25, 1.5, 2, 2.5][i], { t: i * .42, d: 1.5, g: .016, wet: 1.4 }))], [26.2, s => s.hiss({ d: 2.6, f: 480, q: .4, g: .025, wet: .5 })]] },
   // One touch at 6.2, it breaks at 8, and Bramble's face is in the water by 16.5.
   other: { ready: true, src: 'films/F3.mp4', music: false, wind: [[0, .10], [5.5, .06], [9, .05], [18, .09]],

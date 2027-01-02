@@ -31,7 +31,7 @@ This repository is public. Keep names, emails, account details, private file pat
 | Workstream | State | Files |
 | --- | --- | --- |
 | **Parent** | Holds the overall picture, starts the others, and joins their work together | `docs/NOTES.md`, `README.md` |
-| **Opening film** | New middle finished and shown: Ember goes too fast, gets lost in cloud, spirals and lands in the light. Not in the game yet: it waits for a yes | `game/public/films/F1.mp4`, `fall` in `game/src/film.js` |
+| **Opening film** | Live since 2027-01-02: Ember goes too fast, gets lost in cloud, spirals and lands in the light. After changing a film, raise the number after `F1.mp4?` in `film.js` so nobody is shown a stored copy | `game/public/films/F1.mp4`, `fall` in `game/src/film.js` |
 | **Realistic look** | Live in all eight chapters and every game since 2027-01-02 | `engine/real.py`, `game/src/greenery.js`, the look switch in `game/src/main.js`, the `E.real` and `REAL` parts of `foliage.js`, `water.js`, `snow.js`, `winter.js`, `trail.js`, `ember.js` and the chapter maps; `dressing.js`, `capybara.js`, `carve.js`, `flow.js`, `fluid.js`, `tools/world`, `game/public/skins`, `game/public/carved.bin` |
 | **Games** | All live. The newest ones still need a real person to play them | `game/src/quests/`, [GAMES.md](GAMES.md) |
 | **Cats** | Complete | [FIRST-LIGHT.md](FIRST-LIGHT.md), `engine/soft.py` |
