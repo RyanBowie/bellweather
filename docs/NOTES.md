@@ -54,6 +54,8 @@ This repository is public. Keep names, emails, account details, private file pat
 - **Water moves.** `fluid.js` works out a current that goes round things and waves that come back off walls, on a 19 m square that follows the player. It runs on a thread of its own (`fluid-worker.js`). `flow.js` tells it what stands in the water, carries the petals and leaves, and passes the answer to the water's shader (`SEA` in `real.py`). A chapter calls `makeFlow` with `solid`, `base` and `pours`; the canal, the woods and the hot springs do.
 - Past the old canal, `sleeping-canal.js` lists what stands in the water by hand, from `course.js` and `long-canal.js`. Move something there and that list has to move too.
 - A test that steps the game in a loop gets no answers from the thread. Set `window.__flowHere = 1` before the page loads and the sums run in place.
+- **The boat has weight.** `crew.js` rocks it on springs and keeps the cats balancing over planted feet (`lead.sway` and `lead.nod`, added to the skeleton in `engine/pose.py`). `brush.js` pushes hanging willow aside and lets it swing back. `sleeping-canal.js` runs both, in `crew`.
+- `long-canal.js` plants a pot or bush once on a piece it sets down many times. `replanted` in `sleeping-canal.js` plants it again at each place; before that they all hung in mid-canal.
 - A surface point's fifth number is the wind. Below nothing, the thing sways, stone included.
 - **The stone cats are carved.** `node tools/world/carve.mjs` writes `game/public/carved.bin` in about half a minute: three fine ones, and two lighter for the row beside the long canal. Run it after changing their shape.
 - Anything painted nearly white and slightly blue is shaded as snow. Keep that paint for snow.

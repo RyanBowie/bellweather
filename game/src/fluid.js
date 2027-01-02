@@ -2,13 +2,14 @@
 // the current, a real fluid that has to go round whatever stands in it, and the waves, which spread, cross and come back off the walls.
 // It runs on a thread of its own, so nothing here may touch the page.
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const F32 = new Float32Array(1);
+const F32 = new Float32Array(1), U32 = new Uint32Array(F32.buffer);
 // Half-size numbers, because every graphics card can blend those.
+export const half = x => { F32[0] = x; const q = U32[0], e = q >>> 23 & 255; return e < 113 ? 0 : q >>> 16 & 32768 | e - 112 << 10 | q >>> 13 & 1023; };
 export const unhalf = h => { const e = h >> 10 & 31; return e ? (h & 32768 ? -1 : 1) * 2 ** (e - 15) * (1 + (h & 1023) / 1024) : 0; };
 export class Fluid {
   constructor({ n = 192, wide = 19.2, pours = [], drive = .5 }) {
     Object.assign(this, { n, wide, d: wide / n, pours, drive, x0: 0, z0: 0, boat: null, rest: 0, late: 0, wetCells: 0, seed: 7 });
-    const A = () => new Float32Array(n * n); for (const k of ['u', 'v', 'u2', 'v2', 'bu', 'bv', 'h', 'old', 'foam', 'foam2', 'src', 'curl', 'hull', 'hull2']) this[k] = A(); this.wet = new Uint8Array(n * n); this.out = new Float32Array(n * n * 8); this.bits = new Uint32Array(this.out.buffer); void F32;
+    const A = () => new Float32Array(n * n); for (const k of ['u', 'v', 'u2', 'v2', 'bu', 'bv', 'h', 'old', 'foam', 'foam2', 'src', 'curl', 'hull', 'hull2']) this[k] = A(); this.wet = new Uint8Array(n * n); this.out = new Float32Array(n * n * 8); this.bits = new Uint32Array(this.out.buffer);
   }
   rnd() { this.seed = this.seed * 16807 % 2147483647; return this.seed / 2147483647; }
   // The grid has moved by a and b cells. Keep what is still on it, and start the rest from the lie of the land.

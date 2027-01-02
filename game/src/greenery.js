@@ -1,5 +1,6 @@
 // Plants for the realistic look (engine/real.py): every leaf is a real size, hangs off a twig, and is dark until a lamp finds it.
 // Where foliage.js builds one big drawn leaf, this builds a small spray of them, so a bush has depth and a ragged edge.
+import { makeBrush, BRUSHED } from './brush.js';
 const TOUCH = matchMedia('(pointer: coarse)').matches ? .5 : 1;
 const hash = n => { const v = Math.sin(n * 127.1 + 11.3) * 43758.5453; return v - Math.floor(v); };
 const mix = (a, b, k) => a + (b - a) * k, sq = c => [(c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255].map(v => v * v);
@@ -44,12 +45,18 @@ const SHAPES = {
   // A leaf that has come down and stuck to the wet stone.
   fallen: () => shape([fan(MAPLE, { lift: 0, size: 1, fold: .05, droop: .03, q: .5 })]),
 };
-const VERT = `attribute vec2 part;attribute vec4 at;attribute vec4 dir;attribute vec4 dye;uniform float clock;uniform highp sampler3D field;uniform vec3 catAt;uniform vec4 fish[2];varying vec3 P,N,L,C;varying vec3 how;
+const VERT = `#ifdef BRUSHED
+${BRUSHED.declare}
+#endif
+attribute vec2 part;attribute vec4 at;attribute vec4 dir;attribute vec4 dye;uniform float clock;uniform highp sampler3D field;uniform vec3 catAt;uniform vec4 fish[2];varying vec3 P,N,L,C;varying vec3 how;
 vec3 bulb(vec3 p){vec3 q=(p+vec3(32.,2.,32.))/vec3(112.,24.,72.),z=min(q,1.-q);if(min(z.x,min(z.y,z.z))<0.)return vec3(0.);vec4 f=textureLod(field,q,0.);return (f.r*vec3(1.,.47,.19)+f.g*vec3(1.,.62,.32)+f.b*vec3(.44,.74,.92)*.55)*6.2;}
 void main(){
   vec3 y=normalize(dir.xyz),x=normalize(cross(y,abs(y.y)>.95?vec3(1.,0.,0.):vec3(0.,1.,0.))),z=cross(x,y);float c=cos(dir.w),s=sin(dir.w);mat3 m=mat3(x*c+z*s,y,z*c-x*s);
   vec3 w=at.xyz+m*position*at.w;N=m*normal;float lim=min(at.w,.5);
   w+=(vec3(.05,-.02,.03)*sin(clock*1.1+at.x*.7+at.z*.5)+vec3(.018,.012,.015)*sin(clock*2.7+dir.w*9.))*SWAY*lim*position.y;
+  #ifdef BRUSHED
+  ${BRUSHED.move}
+  #endif
   #ifdef LOW
     vec2 off=w.xz-catAt.xz;w.xz+=normalize(off+1e-4)*smoothstep(.40,.10,length(off))*.10*position.y*step(abs(at.y-catAt.y),.8);
   #endif
@@ -73,10 +80,10 @@ void main(){
   gl_FragColor=vec4(air(c,P),1.);}`;
 function bound(E, pts, pad) { const g = new E.Geometry(); g.setAttribute('position', new E.Attribute(new Float32Array(pts.flat()), 3)); g.computeBoundingSphere(); g.boundingSphere.radius += pad; return g.boundingSphere; }
 // list: { p: [x, y, z], d: [which way it grows], r: roll, k: size, c: [r, g, b] in light, ao }
-function grow(E, view, kind, list, { sway = 1, thin = .5, gloss = .16, low = false, mirror = false, below = false, lying = .10, blades = false, chunk = 7 } = {}) {
+function grow(E, view, kind, list, { sway = 1, thin = .5, gloss = .16, low = false, mirror = false, below = false, lying = .10, blades = false, chunk = 7, brush = null } = {}) {
   const G = (grow.shapes ||= {})[kind] ||= SHAPES[kind](), cells = new Map(), out = [];
   for (const q of list) { const k = Math.floor(q.p[0] / chunk) + ',' + Math.floor(q.p[2] / chunk); (cells.get(k) || cells.set(k, []).get(k)).push(q); }
-  const mat = new E.Shader({ uniforms: view.u, side: E.bothSides, defines: { REAL: 1, SWAY: sway.toFixed(2), THIN: thin.toFixed(2), GLOSS: gloss.toFixed(3), LYING: lying.toFixed(2), ...(low ? { LOW: 1 } : {}), ...(blades ? { BLADES: 1 } : {}) }, vertexShader: VERT, fragmentShader: E.common + FRAG });
+  const mat = new E.Shader({ uniforms: brush ? { ...view.u, ...brush.uniforms } : view.u, side: E.bothSides, defines: { REAL: 1, ...(brush ? { BRUSHED: 1 } : {}), SWAY: sway.toFixed(2), THIN: thin.toFixed(2), GLOSS: gloss.toFixed(3), LYING: lying.toFixed(2), ...(low ? { LOW: 1 } : {}), ...(blades ? { BLADES: 1 } : {}) }, vertexShader: VERT, fragmentShader: E.common + FRAG });
   for (const L of cells.values()) {
     const g = new E.Many(), A = (n, a, s) => g.setAttribute(n, new E.Per(new Float32Array(a), s)); g.setAttribute('position', new E.Attribute(new Float32Array(G.P), 3)); g.setAttribute('normal', new E.Attribute(new Float32Array(G.N), 3)); g.setAttribute('part', new E.Attribute(new Float32Array(G.T), 2)); g.setIndex(G.I);
     A('at', L.flatMap(q => [...q.p, q.k]), 4); A('dir', L.flatMap(q => [...q.d, q.r]), 4); A('dye', L.flatMap(q => [...q.c, q.ao]), 4); g.instanceCount = L.length;
@@ -94,7 +101,7 @@ function hearts(E, view, balls, below) {
 // The drawn pots are thick and bright, and fat as a cat. They fold away to nothing, and slim ones stand in their places.
 function clearPots(E, view, pots) {
   const seen = new Set(); view.scene.traverse(o => { const g = o.geometry, a = g?.attributes, p = a?.position, ix = g?.index; if (!p || !ix || !a.tint || !a.surface || seen.has(ix)) return; seen.add(ix); const inside = new Int16Array(p.count); let any = false;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); for (let k = 0; k < pots.length; k++) { const q = pots[k], R = .315 * q.k; if (Math.abs(x - q.x) < R && Math.abs(z - q.z) < R && y > q.y - .012 && y < q.y + .415 * q.k && Math.hypot(x - q.x, z - q.z) < R) { inside[i] = k + 1; any = true; break; } } }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); for (let k = 0; k < pots.length; k++) { const q = pots[k].drawn || pots[k], R = .315 * q.k; if (Math.abs(x - q.x) < R && Math.abs(z - q.z) < R && y > q.y - .012 && y < q.y + .415 * q.k && Math.hypot(x - q.x, z - q.z) < R) { inside[i] = k + 1; any = true; break; } } }
     if (!any) return; const I = ix.array; for (let i = 0; i < I.length; i += 3) { const k = inside[I[i]]; if (k && inside[I[i + 1]] === k && inside[I[i + 2]] === k) I[i + 1] = I[i + 2] = I[i]; } ix.needsUpdate = true; });
 }
 const GREENS = [[.088, .165, .046], [.070, .140, .052], [.112, .172, .042], [.078, .152, .066]];
@@ -116,7 +123,7 @@ function strands(E, view, loose, more) {
     if (kind === 5) { if (i % 2 && TOUCH < 1) return; W.push({ p: [x, y, z], d: [.07 * Math.sin(a), -1, .07 * Math.cos(a)], r: a, k: size * 1.15, c: [.050, .082, .026].map(v => v * t), ao }); }
     else I.push({ p: [x + Math.cos(a) * .012, y, z + Math.sin(a) * .012], d: [Math.cos(a) * .36 + (hash(i + .3) - .5) * .5, -1, Math.sin(a) * .36 + (hash(i + .6) - .5) * .5], r: (hash(i + .9) - .5) * .9, k: size * .82, c: [.046, .088, .030].map(v => v * t), ao });
   });
-  return [...grow(E, view, 'willow', W, { sway: .9, thin: .45, gloss: .06, ...more }), ...grow(E, view, 'ivy', I, { sway: .15, thin: .3, gloss: .20, ...more })];
+  return [...grow(E, view, 'willow', W, { sway: .9, thin: .45, gloss: .06, ...more, brush: view.hanging ||= makeBrush(E) }), ...grow(E, view, 'ivy', I, { sway: .15, thin: .3, gloss: .20, ...more })];
 }
 // The same lists on their own, for maps that plant nothing with the building kit.
 export function crowns(E, view, lobes, loose = [], more = {}) { return greenery({ ...E, planted: [] }, view, null, { extra: lobes, loose, ...more }); }
@@ -173,7 +180,7 @@ export function greenery(E, view, kit, { from = () => 5, seams = [], fallen = []
       for (const [p, r0] of q.ends) { const R = Math.max(.42, r0 * 1.30), m = Math.round(TOUCH * (pale ? 52 : 46) * R * R * 2.3 / (far * far)); for (let i = 0; i < m; i++) { // flat pads of leaves, one above another, with the dark between them
           const a = rnd() * 6.283, s = Math.sqrt(rnd()) * R * (1 + .18 * Math.sin(a * 3 + p.x)), h = rr(-1, 1), y = p.y + h * R * (pale ? .42 : .26) - s * s * .20 / R, up = (y - lo) / (hi - lo + .01), tone = rr(.60, 1.30), e = { p: [p.x + Math.cos(a) * s, y, p.z + Math.sin(a) * s], d: [Math.cos(a), rr(-.28, .34), Math.sin(a)], r: pale ? rnd() * 6.28 : rr(-.45, .45), k: (pale ? .28 : .31) * far * rr(.75, 1.25), c: red && rnd() < .16 ? [.42, .135, .028] : c.map(v => v * tone), ao: mix(.38, 1, Math.min(1, s / R)) * mix(.55, 1, (h + 1) / 2) * mix(.6, 1, up) }; const plain = broad && !pale && !red; if (plain) { e.d[1] = willow(q) ? -.9 : rr(-.45, .30); e.r = rnd() * 6.28; } (pale ? cherry : plain ? oaks : maples).push(e); } }
       if (broad && !pale && !red) balls.push({ x: q.p.x, y: lo + (hi - lo) * .55, z: q.p.z, r: q.s * .17, flat: .7 });
-    } else if (q.o) pots.push({ x: q.p.x, y: q.p.y - .33 * q.s / .681, z: q.p.z, k: q.s / .681, d });
+    } else if (q.o) { const k = q.s / .681, pot = p => ({ x: p.x, y: p.y - .33 * k, z: p.z, k, d }); pots.push({ ...pot(q.p), drawn: q.drawn && pot(q.drawn) }); }
     else if (q.s > .5) { const c = GREENS[Math.floor(hash(q.p.x * 3.1 + q.p.z) * 4)], k = q.s * .29, m = 4; for (let j = 0; j < m; j++) { const a = j * 2.4 + q.p.x; bush(q.p.x + Math.cos(a) * k * .74, q.p.y + k * (.62 + .30 * hash(j + q.p.z)), q.p.z + Math.sin(a) * k * .74, k * (.78 + .36 * hash(j + q.p.x)), .88, c, .062 * far); } }
   }
   crowns_(extra, { rnd, rr, balls, oaks, cherry, bush, from });
