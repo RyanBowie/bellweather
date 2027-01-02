@@ -151,6 +151,8 @@ body.within #talk, body.within #bark, body.within #call { z-index: 25; }
 #title nav[hidden]+#samples{display:none}
 #play-shot.running-market{pointer-events:auto;touch-action:none;z-index:10}
 body:has(.pouncing) #bark{top:auto;bottom:7vh;left:40%;max-width:62vw;transform:translateX(-50%)!important}
+/* On the water, clear of her white paws. */
+@media(min-width:601px){body:has(.shadowing) #bark{top:auto;bottom:7vh;left:64%;max-width:62vw;transform:translateX(-50%)!important}}
 @media(max-width:600px) and (min-height:461px){body:has(.pouncing) #bark{top:max(13vh,78px);bottom:auto;left:50%;max-width:87vw}}
 #title:has(#samples)::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 15%,#080e2090 85%)}
 #title:has(#samples)>div{position:relative}

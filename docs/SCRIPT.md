@@ -346,6 +346,42 @@ A baby skyfish falls out of the sky and lands in a land full of cats. He is terr
 
 > **EMBER:** Bramble, there's a big animal behind you! Oh. It's your tail.
 
+### GAME: Big Shadows
+
+*Beside the pool, something enormous with a jagged grin stands up on the rock.*
+
+> **EMBER:** Bramble. That one's *not* your tail.
+
+*The player moves Ember until the truth shows. It is a frog behind a nibbled leaf.*
+
+> **EMBER:** It's a frog! I wasn't scared. I was surprised.
+
+*The frog hops into the water. A dragon rears up.*
+
+> **EMBER:** That's a dragon. I know what a dragon looks like.
+
+*It is a snail among nettles.*
+
+> **EMBER:** It's a snail. Sorry, snail.
+
+*A giant with two pointed ears.*
+
+> **EMBER:** Don't move. This one's got ears.
+
+*It is Bramble.*
+
+> **EMBER:** It's you! You're *enormous*!
+
+*She rocks from side to side, and so does the giant.*
+
+> **EMBER:** That's my favourite monster.
+
+*If the player is stuck, Ember drifts the right way by himself. He takes these in turn:*
+
+> **EMBER:** What if I go over here?
+>
+> **EMBER:** I've got another idea. It's the same idea, but closer.
+
 *At a fallen tree with a black gap beneath it, Bramble stops. W does nothing.*
 
 ### SCENE: Your turn

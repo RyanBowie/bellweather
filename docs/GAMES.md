@@ -55,7 +55,7 @@ It replaced a stone that had to be pushed off the gold. Beside the pool, Ember s
 
 Nothing draws a shadow. `shadows.js` photographs whatever is between Ember and the rock from where he is, and `shown` in `engine/real.py` cuts that picture out of his light, so moving him really moves it. What makes the monster stands close to the light and the animal stands further off: a small move sends the first sliding right off the rock and hardly shifts the second. That is the whole puzzle, and the numbers for it are in `ROUNDS`.
 
-He hums higher the nearer he is. After seventeen seconds with nothing found he drifts part of the way himself, and the third time he goes all the way, so nobody is stuck. Anything to go in the light needs `cast`. The frog and the snail are carved by `tools/world/carve.mjs creatures`. It adds no spoken lines.
+He hums higher the nearer he is. After seventeen seconds with nothing found he drifts part of the way himself, and the third time he goes all the way, so nobody is stuck. Anything to go in the light needs `cast`. The frog and the snail are carved by `tools/world/carve.mjs creatures`. Ember has nine short lines, in `SAYS`. They are subtitles with his small sounds until they are recorded.
 
 ### Don't Wake the Dark
 
