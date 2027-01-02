@@ -14,7 +14,7 @@ This repository is public. Keep names, emails, account details, private file pat
 ## Decisions that hold
 
 - **Bramble and Ember keep their current designs**, and so do the other cats. Bramble is she, Ember is he.
-- **The world is realistic, the cats are not.** Chosen on 2027-01-01 after seeing both looks in Firefly Lane. Every chapter now has it on the branch `claude/realistic-look-6f5b18`. The anime world is kept behind `?look=anime`.
+- **The world is realistic, the cats are not.** Chosen on 2027-01-01 after seeing both looks in Firefly Lane. Every chapter has it, and it is live. The anime world is kept behind `?look=anime`.
 - **The story is fixed** ([SCRIPT.md](SCRIPT.md)). Ask before changing dialogue or story beats.
 - Dialogue says exactly what it means. Subtitles only, no boxes. New lines are shown and agreed before they are recorded.
 - Talking scenes are seen through Bramble's eyes. Games may go out to third person, with a rich, animated display.
@@ -31,8 +31,8 @@ This repository is public. Keep names, emails, account details, private file pat
 | Workstream | State | Files |
 | --- | --- | --- |
 | **Parent** | Holds the overall picture, starts the others, and joins their work together | `docs/NOTES.md`, `README.md` |
-| **Opening film** | New middle being animated: Ember goes too fast, gets lost in cloud, spirals and lands in the light. To be shown before it goes in | `game/public/films/F1.mp4`, `fall` in `game/src/film.js` |
-| **Realistic look** | Chosen. All eight chapters and the games' own places are done on the branch `claude/realistic-look-6f5b18`, where it is what the game opens with. The live game is still anime until the branch is merged | `engine/real.py`, `game/src/greenery.js`, the look switch in `game/src/main.js`, the `E.real` and `REAL` parts of `foliage.js`, `water.js`, `snow.js`, `winter.js`, `trail.js`, `ember.js` and the chapter maps; `dressing.js`, `capybara.js`, `carve.js`, `flow.js`, `fluid.js`, `tools/world`, `game/public/skins`, `game/public/carved.bin` |
+| **Opening film** | New middle finished and shown: Ember goes too fast, gets lost in cloud, spirals and lands in the light. Not in the game yet: it waits for a yes | `game/public/films/F1.mp4`, `fall` in `game/src/film.js` |
+| **Realistic look** | Live in all eight chapters and every game since 2027-01-02 | `engine/real.py`, `game/src/greenery.js`, the look switch in `game/src/main.js`, the `E.real` and `REAL` parts of `foliage.js`, `water.js`, `snow.js`, `winter.js`, `trail.js`, `ember.js` and the chapter maps; `dressing.js`, `capybara.js`, `carve.js`, `flow.js`, `fluid.js`, `tools/world`, `game/public/skins`, `game/public/carved.bin` |
 | **Games** | All live. The newest ones still need a real person to play them | `game/src/quests/`, [GAMES.md](GAMES.md) |
 | **Cats** | Complete | [FIRST-LIGHT.md](FIRST-LIGHT.md), `engine/soft.py` |
 
@@ -68,7 +68,8 @@ This repository is public. Keep names, emails, account details, private file pat
 
 ## Handoff
 
-- 2027-01-01, parent: notes started. The realistic look gets its own session and branch.
-- 2027-01-01, realistic look: chosen, and carried through every chapter and game on `claude/realistic-look-6f5b18`. To see it, check out the branch, then `npm ci`, `npm run engine` and `npx vite game --port 5230 --strictPort --host 127.0.0.1`, and open `/?dev=1&at=1` (`at` runs from 0 to 23; add `&look=anime` for the old one). Next: merge it to `main` and rebuild `play/` when the user says so. The films and chapter cards are the last painted things.
-- 2027-01-01, parent: film clips are rendering on the same graphics card as the game, so frame rates measured at the same time read low.
-- 2027-01-02, realistic look: the user asked here for the rock-pushing game in the woods to go. `quests/big-shadows.js` takes its place on this branch, and `blocked-trail.js` is gone. The ten spoken lines that went with the stone are no longer used. No other game was changed. Nine new lines for Ember in it were shown and agreed the same day. They are in [SCRIPT.md](SCRIPT.md) and on the screen, and not recorded: that costs money, so show a price first.
+- 2027-01-02, parent: the realistic look, moving water and Big Shadows are merged into `main` and built into `play/`. New work starts from `main` again.
+- 2027-01-02, parent: chapter 7 would not open. Big Shadows had added a shared shader name, `show`, that the sea of clouds already used. It is now `showOf`, and `tools/cat/shader-names.test.mjs` fails if that happens again. After changing shared shader code, open all 24 places (`/?dev=1&at=0` to `23`), not only the chapter you changed.
+- 2027-01-02, parent: finished chapters are now let go at the page turn (`sized` and `waits` in `main.js`). Before, each one stayed in memory. Anything a chapter hangs on `window` must be taken off again.
+- 2027-01-02, parent: the very first visit takes up to a minute on some chapters while the browser prepares the shaders. Later visits are quick. It was the same before the realistic look.
+- Ember's nine lines in Big Shadows are agreed but not recorded. Recording waits until it is asked for, with a price first.

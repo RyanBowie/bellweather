@@ -109,11 +109,11 @@ vec3 snowy(vec3 P,vec3 N,float vis,float ao,float hollow){
 }
 /*<LIGHT*/
 #endif
-// Ember shining at something (game/src/shadows.js). show is what stands between, photographed from where he is, so its shadow is cut out of the light.
-uniform sampler2D show;uniform mat4 showPV;uniform vec4 showAt;
+// Ember shining at something (game/src/shadows.js). showOf is what stands between, photographed from where he is, so its shadow is cut out of the light.
+uniform sampler2D showOf;uniform mat4 showPV;uniform vec4 showAt;
 vec3 shown(vec3 P,vec3 N){
   if(showAt.w<=0.)return vec3(0.);vec3 v=showAt.xyz-P;float d=length(v);vec4 q=showPV*vec4(P,1.);if(q.w<=.02)return vec3(0.);vec2 uv=q.xy/q.w;float edge=smoothstep(.98,.50,length(uv));if(edge<=0.)return vec3(0.);
-  uv=uv*.5+.5;float far=smoothstep(1.3,2.1,d),s=0.;if(far>0.){for(int i=0;i<10;i++){float a=float(i)*2.39996,r=.0062*sqrt(float(i)+.3)*.33;s+=texture2D(show,uv+vec2(cos(a),sin(a))*r).a;}s=smoothstep(.12,.88,s*.1)*far;}
+  uv=uv*.5+.5;float far=smoothstep(1.3,2.1,d),s=0.;if(far>0.){for(int i=0;i<10;i++){float a=float(i)*2.39996,r=.0062*sqrt(float(i)+.3)*.33;s+=texture2D(showOf,uv+vec2(cos(a),sin(a))*r).a;}s=smoothstep(.12,.88,s*.1)*far;}
   return vec3(1.,.60,.285)*showAt.w*edge*(1.-.97*s)*(.30+.70*max(0.,dot(N,v/d)))/(1.+.085*d*d)*mix(.10,1.,smoothstep(.3,3.2,d));
 }
 '''
@@ -495,7 +495,7 @@ def patches(patch, get):
     patch('anime:ae(window.Bellweather.look==="anime"?1:0)', f'anime:ae(window.Bellweather.look==="anime"&&!{real}?1:0)')
     patch('vec3 misted(vec3 c,vec3 p){\n  if(mist<=0.)return c;', AIR + 'vec3 misted(vec3 c,vec3 p){\n  if(real>0.&&rain<=0.)return through(c,p);\n  if(mist<=0.)return c;')
     patch('vec3 haze(vec3 c, vec3 p){\\n  vec3 path', LIGHT + 'vec3 haze(vec3 c, vec3 p){\\n  if(real>0.&&rain<=0.)return through(c,p);\\n  vec3 path')
-    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),skinA:ae(window.Bellweather.skin?.a||null),skinB:ae(window.Bellweather.skin?.b||null),bed:ae(null),bedAt:ae(new dn(0,0,0,0)),flow:ae(null),flowAt:ae(new dn(0,0,0,0)),drift:ae(new De(0,0)),show:ae(null),showPV:ae(new we),showAt:ae(new dn(0,0,0,0)),')
+    patch('white:ae(0),dawn:ae(0),', f'white:ae(0),dawn:ae(0),real:ae({real}?1:0),risen:ae(1),skinA:ae(window.Bellweather.skin?.a||null),skinB:ae(window.Bellweather.skin?.b||null),bed:ae(null),bedAt:ae(new dn(0,0,0,0)),flow:ae(null),flowAt:ae(new dn(0,0,0,0)),drift:ae(new De(0,0)),showOf:ae(null),showPV:ae(new we),showAt:ae(new dn(0,0,0,0)),')
     patch('void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)', WORLD + 'void main(){\n  float id=floor(tag.x+.5);\n  #if !defined(SOLID)')
     patch('  gl_FragColor=vec4(haze(c,p),1.);\n}`,u1=`', '  c+=albedo*albedo*shown(p,normalize(n));gl_FragColor=vec4(haze(c,p),1.);\n}\n#endif\n`,u1=`')
     a = 'void main(){\n  vec3 dir=normalize(ray);\n  vec2 uv=vec2(atan(dir.x,-dir.z)/6.28318531+.5'
