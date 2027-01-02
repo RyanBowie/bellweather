@@ -1,12 +1,13 @@
 import { marketRun } from '../quests/chase.js';
 import { runStreet } from '../quests/run-street.js';
 import { result, starsFor } from '../quests/score.js';
-import { buildMarket, boats, FISH } from './lantern-market-map.js';
+import { buildMarket, boats, FISH, LITTER } from './lantern-market-map.js';
 import { ribbonStall } from '../quests/ribbons.js';
 import { marketGuide } from '../quests/market-ui.js';
 import { marketBarrel, marketSearch, marketVisits } from '../quests/market-scenes.js';
 import { makeSilhouette } from '../silhouette.js';
 import { regrow, seams, makeGrass } from '../foliage.js';
+import { litter } from '../greenery.js';
 import { skyfish, makeRibbon } from '../engine.js';
 import { makeTrail } from '../trail.js';
 import { makeEyes } from '../eyes.js';
@@ -42,6 +43,7 @@ export const market = {
     this.stall = ribbonStall(E, view, kit, [[29.95, [.62, .02, .03], 'red'], [30.45, [.03, .16, .50], 'blue'], [30.95, [.95, .42, .035], 'gold'], [31.45, [.05, .34, .16], 'green'], [31.95, [.40, .06, .42], 'plum']].map(([s, dye, name], i) => ({ x: -2.02 + .05 * (i % 2), y: 1.72, z: Z0 - s, len: 1.02 + .12 * (i % 3), dye, name, right: name === 'gold', turn: E90 }))); this.stall.show(false);
     this.barrel = marketBarrel(E, kit, place);
     this.shade = makeSilhouette(E, view); this.shade.mesh.position.set(3.86, 0, Z0 - 14.5); this.shade.mesh.rotation.y = -E90;
+    if (E.real) litter(E, view, LITTER, { size: [.026, .052], dyes: [[.24, .070, .022], [.30, .13, .030], [.14, .060, .026], [.36, .24, .09]] });
     view.u.soak.value = 1; regrow(E, view, { from: p => p.z < -10 ? 7 : 4 }); this.grass = makeGrass(E, view, seams(E.stage, [-7, 7, -16, 34], { count: 9000, reach: .22, tall: .85 }));
   },
   // The long street for the run is laid out while the book is still opening, not in the middle of the story.

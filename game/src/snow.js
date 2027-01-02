@@ -89,8 +89,8 @@ export function makeCloudSea(E, view, y, cz) {
     `uniform float show;varying vec3 P;varying float H;float roll(vec2 p){float a=0.,k=1.;p=p*.055+vec2(clock*.006,0.);for(int i=0;i<6;i++){a+=k*abs(2.*vn(p)-1.);k*=.50;p=p*2.1+4.3;}return a*1.45+.28;}
     #ifdef REAL
     // The tops of low cloud: soft heaps, barely shaded, blue in the hollows, and lost in the light far out.
-    float soft(vec2 p){float a=0.,k=1.;p=p*.042+vec2(clock*.005,0.);for(int i=0;i<5;i++){float v=2.*vn(p)-1.;a+=k*(1.-v*v);k*=.47;p=p*2.07+4.3;}return a;}
-    void main(){float d=length(P-cameraPosition),e=.9+d*.02,h=soft(P.xz),gx=soft(P.xz+vec2(e,0.))-h,gz=soft(P.xz+vec2(0.,e))-h;vec3 n=normalize(vec3(-gx*8.5/e,1.,-gz*8.5/e));
+    float heaps(vec2 p){float a=0.,k=1.;p=p*.042+vec2(clock*.005,0.);for(int i=0;i<5;i++){float v=2.*vn(p)-1.;a+=k*(1.-v*v);k*=.47;p=p*2.07+4.3;}return a;}
+    void main(){float d=length(P-cameraPosition),e=.9+d*.02,h=heaps(P.xz),gx=heaps(P.xz+vec2(e,0.))-h,gz=heaps(P.xz+vec2(0.,e))-h;vec3 n=normalize(vec3(-gx*8.5/e,1.,-gz*8.5/e));
       float k=smoothstep(-.10,.85,dot(n,sun)+.34*(h-1.25)),s=max(0.,dot(normalize(P-cameraPosition),sun));
       vec3 lo=mix(vec3(.44,.52,.64),vec3(.245,.265,.385),dawn),hi=mix(vec3(.98,.99,1.),vec3(1.02,.66,.50),dawn),c=mix(lo,hi,k)*(.80+.20*smoothstep(.8,1.7,h));c+=mix(vec3(.10,.09,.07),vec3(.62,.28,.10),dawn)*pow(s,10.);
       float a=show*smoothstep(1.2,9.,d);if(a<.01)discard;gl_FragColor=vec4(through(c,P),a);return;}

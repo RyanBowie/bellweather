@@ -1,11 +1,13 @@
+import { readCarved } from './carve.js';
 // Loads the original Bellweather engine and gives the story a few simple handles on it.
 export async function loadEngine(meter) {
   const file = name => meter ? meter.download(name) : fetch(name).then(r => {
     if (!r.ok) throw new Error('Could not load ' + name);
     return r.blob();
   });
-  const [E, cat] = await Promise.all([script(meter), file('cat.bin')]);
+  const [E, cat, carved] = await Promise.all([script(meter), file('cat.bin'), file('carved.bin')]);
   E.sculpt = readSculpt(await cat.arrayBuffer());
+  E.carved = readCarved(await carved.arrayBuffer());
   E.surfaces = surfaces;
   return E;
 }
@@ -23,14 +25,18 @@ export async function surfaces(old, size, onTexture = () => {}) {
 // Photographed surfaces for the realistic look (tools/world/skins.py): a = colour and cavities, b = lean, roughness.
 // They are read once. Every chapter has a canvas of its own, so each makes its own textures from them.
 const KINDS = 24; let cut = null;
+// Cutting the sheets up and joining their channels is slow, so three helpers share it while the map is being built.
+const HELPER = `onmessage=async({data:{base,size,from,to}})=>{try{
+  const sheets=await Promise.all(['colour','nx','ny','ao','rough'].map(async n=>createImageBitmap(await (await fetch(base+n+'.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})));
+  const n=to-from,a=new Uint8Array(size*size*4*n),b=new Uint8Array(size*size*4*n).fill(255),c=new OffscreenCanvas(size,size).getContext('2d',{willReadFrequently:true}),tile=(im,k)=>{const q=im.width/4;c.drawImage(im,q*(k%4),q*(k>>2),q,q,0,0,size,size);return c.getImageData(0,0,size,size).data};
+  for(let k=from;k<to;k++){const o=(k-from)*size*size*4;a.set(tile(sheets[0],k),o);[[1,b,0],[2,b,1],[4,b,2],[3,a,3]].forEach(([s,out,ch])=>{const d=tile(sheets[s],k);for(let i=0;i<d.length;i+=4)out[o+i+ch]=d[i]})}
+  postMessage({a,b},[a.buffer,b.buffer])}catch(e){postMessage({error:String(e)})}}`;
 async function skins(size) {
   const E = window.Bellweather; E.skin = null; if (!E.real) return;
   if (!cut || cut.size !== size) {
-    const read = n => { const i = new Image(); i.src = 'skins/' + n + '.webp'; return i.decode().then(() => i, () => { throw new Error('The photographed surfaces could not be loaded'); }); }, [colour, nx, ny, ao, rough] = await Promise.all(['colour', 'nx', 'ny', 'ao', 'rough'].map(read));
-    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), a = new Uint8Array(size * size * 4 * KINDS).fill(255), b = new Uint8Array(size * size * 4 * KINDS).fill(255); c.canvas.width = c.canvas.height = size;
-    const tile = (im, k) => { const q = im.width / 4; c.drawImage(im, q * (k % 4), q * (k >> 2), q, q, 0, 0, size, size); return c.getImageData(0, 0, size, size).data; };
-    for (let k = 0; k < KINDS; k++) { const o = k * size * size * 4; a.set(tile(colour, k), o); for (const [im, to, ch] of [[nx, b, 0], [ny, b, 1], [rough, b, 2], [ao, a, 3]]) { const d = tile(im, k); for (let i = 0; i < d.length; i += 4) to[o + i + ch] = d[i]; } if (k % 6 === 5) await new Promise(r => setTimeout(r)); }
-    cut = { size, a, b };
+    const url = URL.createObjectURL(new Blob([HELPER], { type: 'text/javascript' })), base = new URL('skins/', document.baseURI).href, N = size * size * 4, a = new Uint8Array(N * KINDS), b = new Uint8Array(N * KINDS);
+    await Promise.all([0, 8, 16].map(from => new Promise((ok, no) => { const w = new Worker(url), fail = () => { w.terminate(); no(new Error('The photographed surfaces could not be loaded')); }; w.onerror = fail; w.onmessage = ({ data }) => { if (data.error) return fail(); a.set(data.a, from * N); b.set(data.b, from * N); w.terminate(); ok(); }; w.postMessage({ base, size, from, to: from + 8 }); })));
+    URL.revokeObjectURL(url); cut = { size, a, b };
   }
   E.skin = Object.fromEntries(['a', 'b'].map(k => { const t = new E.Layers(cut[k], size, size, KINDS); t.minFilter = 1008; t.magFilter = 1006; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; t.generateMipmaps = true; t.needsUpdate = true; return [k, t]; }));
 }

@@ -202,50 +202,51 @@ void main(){
   #ifndef SOLID
   if(id>=16.){vec4 art=printed(id);if(art.a<.41)discard;base=tag.y<0.?art.rgb:base*art.rgb;rough=.9;}
   #endif
-  float away=1.-smoothstep(26.,60.,dist);vec2 dx=dFdx(st),dy=dFdy(st);bool earth=id==9.||(warm>0.&&id==7.&&up>.2&&albedo.b<albedo.r*1.125);
-  if(paved){rough=.45;}
+  // Each material only says which photograph it wears and how it is laid on. The photographs are read once, below:
+  // asking for them separately in every branch took a graphics card many seconds to prepare.
+  float away=1.-smoothstep(26.,60.,dist),own=fract(dot(albedo,vec3(91.7,37.3,57.1)));vec2 dx=dFdx(st),dy=dFdy(st);bool earth=id==9.||(warm>0.&&id==7.&&up>.2&&albedo.b<albedo.r*1.165);
+  bool flat_=false,round_=false,over_=false;float kA=15.,kB=15.,mA=1.,mB=1.,kw=0.,amount=1.,lean_=1.05;vec2 uv=vec2(0.),ux=dx,uy=dy,flip=vec2(1.);bool turn=false;
+  if(paved)rough=.45;
   else if(earth){
-    // Ground: trodden grit where people go, earth and small leaves beyond it, and stones showing through.
-    Skin a=both(lie(p.xz,1.,1.7),lie(p.xz+5.,19.,1.5),smoothstep(.52,.70,soft(p.xz*.8+31.)*.6+.4*mid.b)*(wild>0.?0.:.8)),b=lie(p.xz+3.,wild>0.?1.:0.,2.1),c=lie(p.xz+9.,wild>0.?20.:2.,wild>0.?2.4:1.5);float m=.62*soft(p.xz*.55)+.38*soft(p.xz*1.9+5.),k1=smoothstep(.40,.56,m+.16*(b.c.g-1.)),k2=smoothstep(wild>0.?.36:.55,wild>0.?.50:.68,soft(p.xz*.38+20.)*.7+.3*mid.g+.12*(c.c.g-1.));
-    Skin s=both(both(a,b,k1),c,k2);if(warm>0.){Skin e=lie(p.xz,19.,1.9);s=both(s,e,smoothstep(-.80,-.95,p.y+.10*(mid.r-.5)));}dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.72+.25*s.r;s.c=mix(vec3(dot(s.c,vec3(.33))),s.c,.8);s.c=pow(s.c,vec3(1.35));dye_=mix(vec3(1.),s.c,away);N=normalize(N+vec3(s.g.x,0.,s.g.y)*1.9*away);
-    if(id==9.){float lum=clamp(dot(albedo,vec3(.3,.5,.2))/.36,.45,1.35);base=mix(mix(vec3(.245,.200,.150),vec3(.185,.150,.115),mid.r),mix(vec3(.190,.235,.095),vec3(.240,.280,.120),broad.r),smoothstep(.42,.62,.42*mid.g+.30*broad.b+.28*c.c.g*.55))*lum;}
+    // Ground: trodden grit where people go, small leaves beyond it, moss in the woods, shingle by the water.
+    over_=true;float m=.62*soft(p.xz*.55)+.38*soft(p.xz*1.9+5.);
+    if(wild>0.){kA=1.;mA=2.3;kB=20.;mB=2.4;kw=smoothstep(.40,.56,m);}
+    else{float shore=smoothstep(-.80,-.95,p.y+.10*(mid.r-.5)),grit=smoothstep(.50,.64,soft(p.xz*.8+31.)*.6+.4*mid.b);kA=1.;mA=1.7;kB=soft(p.xz*.16+9.)<.5&&shore<.5?2.:19.;mB=1.6;kw=max(shore,kB>10.?grit*.85:smoothstep(.44,.60,m));}
+    lean_=1.9;
   }
-  else if(id==-9.||id==7.||id==4.||id==5.){
-    // Stone. Out in the damp it is mossy, in the hills it is split, and everywhere it is its own shade.
-    float own=fract(dot(albedo,vec3(91.7,37.3,57.1))),k=festival<.5?(own<.6?5.:3.):wild>0.||mist>.03?(own<.65?4.:18.):(own<.55?3.:18.);Skin s=around(p,flatN,k,k==18.?1.:k==3.?1.25:1.9,bent);
-    dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.35+.6*s.r;N=normalize(flatN+bent*1.25*away);
+  else if(id==-9.||id==7.||id==4.||id==5.){round_=true;kA=festival<.5?(own<.6?5.:3.):wild>0.||mist>.03?(own<.65?4.:18.):(own<.55?3.:18.);mA=kA==18.?1.:kA==3.?1.25:1.9;lean_=1.25;}
+  else if(id==-3.||id==11.){round_=true;kA=wild>0.||id==11.?7.:8.;mA=1.2;lean_=1.4;}
+  else if(id==3.){
+    // Boards come as a wall of them, of one of three kinds.
+    flat_=true;vec2 at=st*1.7;if(own<.34){turn=true;kA=16.;uv=at.yx/2.+vec2(0.,floor(at.y/2.)*.37);ux=dx.yx*.85;uy=dy.yx*.85;}else{kA=own<.66?17.:9.;uv=at/1.8+vec2(floor(at.y/1.8)*.37,0.);ux=dx*.944;uy=dy*.944;}
   }
-  else if(id==-3.||id==11.){
-    float k=wild>0.||id==11.?7.:8.;vec3 w=flatN*flatN;float f=w.x/(w.x+w.z+.001);vec2 sc=k==7.?vec2(.9,1.8):vec2(1.3);Skin a=look(vec2(p.z,-p.y)/sc,k),b=look(vec2(p.x,-p.y)/sc+.4,k),s=both(b,a,f);
-    dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.9;N=normalize(N+(vec3(0.,-a.g.y,a.g.x)*f+vec3(b.g.x,-b.g.y,0.)*(1.-f))*1.4*away);
+  else if(id==2.){
+    // A beam, a post or a floorboard is one piece, cut from a plank chosen by its own paint.
+    flat_=true;kA=10.;vec2 at=st*2.35;float one=floor(own*9.),q=fract(at.y/.56+.25);if(q<.5)flip.y=-1.;uv=vec2(at.x/1.9+one*.31,(one+.10+.80*abs(q*2.-1.))/9.);ux=dx*vec2(1.237,.904);uy=dy*vec2(1.237,.904);if(albedo.r>albedo.g*2.1)amount=.62;
   }
-  else if(id==3.||id==2.){
-    // Boards come as a wall of them. A beam, a post or a floorboard is one piece, cut from a plank chosen by its own paint.
-    float metres=id==3.?1.7:2.35;vec2 at=st*metres;Skin s;
-    if(id==3.){float own=fract(dot(albedo,vec3(91.7,37.3,57.1)));if(own<.34){s=piece(at.yx/2.+vec2(0.,floor(at.y/2.)*.37),16.,dx.yx*metres/2.,dy.yx*metres/2.);s.g=s.g.yx;}else s=piece(at/1.8+vec2(floor(at.y/1.8)*.37,0.),own<.66?17.:9.,dx*metres/1.8,dy*metres/1.8);}
-    else{float own=floor(fract(dot(albedo,vec3(91.7,37.3,57.1)))*9.),f=abs(fract(at.y/.56+.25)*2.-1.);s=piece(vec2(at.x/1.9+own*.31,(own+.10+.80*f)/9.),10.,dx*vec2(metres/1.9,metres/2.6),dy*vec2(metres/1.9,metres/2.6));if(fract(at.y/.56+.25)<.5)s.g.y=-s.g.y;}
-    dye_=mix(vec3(1.),s.c,away);pit=s.ao;rough=.30+.62*s.r;N=relief(N,s.g*1.05*away);
-  }
-  else if(id==1.||id==6.||id==8.){
-    float metres=id==1.?3.1:id==6.?2.03:1.59;vec2 at=st*metres;
-    if(id==1.){Skin s=both(look(at/1.8,15.),look(at/2.9,23.),smoothstep(.35,.65,broad.g));dye_=mix(vec3(1.),s.c,.8*away);pit=s.ao;rough=.85;N=relief(N,s.g*.9*away);}
-    else if(id==6.){Skin s=around(p,flatN,3.,.9,bent);if(warm>0.&&abs(flatN.y)>.35&&flatN.y<.98){s=look(at/1.5,13.);N=relief(N,s.g*1.2*away);}else N=normalize(N+bent*.7*away);dye_=mix(vec3(1.),s.c,.85*away);pit=s.ao;rough=.35+.45*s.r;}
-    else{
-      // Bright paint on metal is a glaze: fired clay, pooled and crazed, bare at the foot. The rest is iron, and rusts.
-      vec4 t=texture(fine,vec3(at/1.05,4.));float glaze=smoothstep(.24,.36,max(albedo.r,max(albedo.g,albedo.b)));vec3 g1=noiseMap(vec2(p.x+p.z,p.y)*2.3),g2=noiseMap(vec2(p.x-p.z,p.y*.6)*6.1);
-      tone=mix(t.b,.62,glaze);rough=mix(t.a,.16+.12*g2.r,glaze);metal=.35*(1.-glaze);N=relief(N,(t.rg*2.-1.)*mix(.4,.05,glaze));N=normalize(N+(vec3(g1.r,g1.g,g1.b)-.5)*.10*glaze);
-      dye_=mix(vec3(1.),mix(vec3(1.),vec3(.62,.66,.60),smoothstep(.45,.70,g1.g))*(.72+.56*g2.g),glaze);
-    }
-  }
+  else if(id==1.){flat_=true;kA=broad.g<.5?15.:23.;uv=st*(kA==15.?1.72:1.07);ux=dx*1.72;uy=dy*1.72;amount=.8;lean_=.9;}
+  else if(id==6.){if(warm>0.&&abs(flatN.y)>.35&&flatN.y<.98){flat_=true;kA=13.;uv=st*1.353;ux=dx*1.353;uy=dy*1.353;}else{round_=true;kA=3.;mA=.9;lean_=.7;}amount=.85;}
   else if(id==10.||id>=16.){
-    // Cloth: the weave, the way it has hung, and where the weather and the smoke have been at it.
-    float sack=smoothstep(.34,.42,(albedo.r-albedo.b)/(albedo.r+.01))*(1.-smoothstep(.58,.64,(albedo.r-albedo.b)/(albedo.r+.01)))*step(albedo.b,albedo.g);Skin s=look(st*(id==10.?.54:1.)*3.1,sack>.5?21.:14.),d=look(vec2(p.x+p.z,p.y)*.23,15.);float close=1.-smoothstep(3.,11.,dist);dye_=mix(vec3(1.),s.c,close)*mix(vec3(1.),d.c,.30);rough=.92;N=relief(N,s.g*.8*close);
-    if(abs(flatN.y)<.45&&tag.y<.5){float along=p.x*flatN.z-p.z*flatN.x,sag=soft(vec2(along*5.5,p.y*.9))+.5*soft(vec2(along*13.,p.y*1.7+4.));vec3 side_=normalize(vec3(flatN.z,0.,-flatN.x));float e=.03,sag2=soft(vec2((along+e)*5.5,p.y*.9))+.5*soft(vec2((along+e)*13.,p.y*1.7+4.));N=normalize(N-side_*(sag2-sag)/e*.085);pit=.70+.36*sag;}
+    // Cloth: the weave, and the way it has hung. Straw colours are woven coarser.
+    float warmth=(albedo.r-albedo.b)/(albedo.r+.01);flat_=true;kA=warmth>.34&&warmth<.64&&albedo.b<albedo.g?21.:14.;float w=(id==10.?.54:1.)*3.1;uv=st*w;ux=dx*w;uy=dy*w;amount=1.-smoothstep(3.,11.,dist);lean_=.8;
+    if(abs(flatN.y)<.45&&tag.y<.5){float along=p.x*flatN.z-p.z*flatN.x,sag=soft(vec2(along*5.5,p.y*.9)),sag2=soft(vec2((along+.03)*5.5,p.y*.9)),fine_=soft(vec2(along*13.,p.y*1.7+4.))-.5;N=normalize(N-normalize(vec3(flatN.z,0.,-flatN.x))*((sag2-sag)*2.8+fine_*.30));pit=.72+.34*sag+.14*fine_;}
   }
-  else if(id>0.&&id<12.){vec4 t=texture(maps,vec3(st,id));rg=t.rg*2.-1.;tone=t.b;rough=t.a;N=relief(N,rg);}
-  else if(id==-8.){vec3 f1=noiseMap(st*1.6),f2=noiseMap(st*9.);dye_=(.80+.34*f1.g)*(.90+.2*f2.r)*mix(vec3(1.),vec3(.78,.66,.48),.30*smoothstep(.62,.80,f2.b*.6+f2.g*.4));N=relief(N,(f2.rg-.5)*.30);rough=.42;}
-  else if(id==0.&&snow<=0.&&tag.y<.05&&dist<40.){Skin s=around(p,flatN,15.,.95,bent);dye_=mix(vec3(1.),s.c,.42*away);N=normalize(N+bent*.28*away);pit=.5+.5*s.ao;rough=.5+.25*s.r;}
+  else if(id==8.){
+    // Bright paint on metal is a glaze: fired clay, pooled and crazed. The rest is iron, and rusts.
+    vec4 t=texture(fine,vec3(st*1.514,4.));float glaze=smoothstep(.24,.36,max(albedo.r,max(albedo.g,albedo.b)));vec3 g1=noiseMap(vec2(p.x+p.z,p.y)*2.3);
+    tone=mix(t.b,.62,glaze);rough=mix(t.a,.16+.12*g1.r,glaze);metal=.35*(1.-glaze);N=relief(N,(t.rg*2.-1.)*mix(.4,.05,glaze));N=normalize(N+(g1-.5)*.10*glaze);dye_=mix(vec3(1.),mix(vec3(1.),vec3(.62,.66,.60),smoothstep(.45,.70,g1.g))*(.72+.56*g1.b),glaze);
+  }
+  else if(id==-8.){vec3 f2=noiseMap(st*9.);dye_=(.78+.40*f2.g)*mix(vec3(1.),vec3(.78,.66,.48),.30*smoothstep(.62,.80,f2.b*.6+f2.g*.4));N=relief(N,(f2.rg-.5)*.30);rough=.42;}
+  else if(id==0.&&snow<=0.&&tag.y<.24&&dist<40.){round_=true;kA=15.;mA=.95;amount=.42;lean_=.28;}
+  if(flat_||round_||over_){
+    Skin s;if(flat_)s=piece(uv,kA,ux,uy);else if(round_)s=around(p,flatN,kA,mA,bent);else s=both(lie(p.xz,kA,mA),lie(p.xz+3.,kB,mB),kw);
+    s.g*=flip;if(turn)s.g=s.g.yx;if(earth)s.c=pow(mix(vec3(dot(s.c,vec3(.33))),s.c,.8),vec3(1.35));else if(kA==4.||kA==18.)s.c=mix(vec3(dot(s.c,vec3(.33))),s.c,.42);
+    dye_=mix(vec3(1.),s.c,amount*away);pit*=mix(1.,s.ao,amount);rough=earth?.72+.25*s.r:id==10.||id>=16.?.92:id==-3.||id==11.?.9:.32+.62*s.r;
+    if(flat_)N=relief(N,s.g*lean_*away*min(1.,amount*1.3));else if(round_)N=normalize(N+bent*lean_*away);else N=normalize(N+vec3(s.g.x,0.,s.g.y)*lean_*away);
+    if(id==9.){float lum=clamp(dot(albedo,vec3(.3,.5,.2))/.36,.45,1.35);base=mix(mix(vec3(.245,.200,.150),vec3(.185,.150,.115),mid.r),mix(vec3(.190,.235,.095),vec3(.240,.280,.120),broad.r),smoothstep(.42,.62,.42*mid.g+.30*broad.b+.16*s.c.g))*lum;}
+  }
   #endif
+  if(mist>0.&&wild<=0.&&warm<=0.&&id==0.&&tag.y>.1&&tag.y<.24&&albedo.g>albedo.r*1.05){vec2 q=p.xz*26.;float veins=.5*soft(q)+.5*soft(q*2.7+9.);base*=.50+.75*veins;base=mix(base,base*vec3(1.35,1.02,.55),smoothstep(.55,.75,soft(p.xz*3.1)));N=normalize(N+vec3(veins-.5,0.,soft(q+17.)-.5)*.5);rough=.34;}
   // ---- paint and weather
   vec3 al=base*base;float grey=dot(al,vec3(.3,.5,.2));bool wood=id==2.||id==3.||id==11.||id==-3.||id==-5.||id==-4.,stone=paved||id==4.||id==5.||id==7.||id==-9.||id==-6.;
   float side=1.-smoothstep(.23,.46,abs(flatN.y)),open=1.;vec3 drip=noiseMap(vec2(p.x+p.z,p.y*.10)*1.05);
@@ -260,16 +261,20 @@ void main(){
   else if(id==6.)al=vec3(grey)*vec3(.95,1.,1.06)*.50;
   else if(id<16.)al=mix(vec3(grey),al,.62)*.72*(.4+1.35*tone*tone);
   else al=mix(vec3(grey),al,.75)*.72;
+  if(id==17.&&flatN.y<.5){float run=fract(st.x*46.+floor(st.y*40.)*.37),near2=1.-smoothstep(2.,7.,dist);al*=mix(.62,mix(.10,.95,smoothstep(.16,.30,run)*smoothstep(1.,.84,run)),near2);}
   al*=dye_;
   if(side>0.&&id<9.&&id!=0.){float foot=1.-smoothstep(.02,.75,p.y+.35*(drip.b-.5));al*=1.-side*(.34*smoothstep(.44,.74,.7*drip.r+.3*broad.b)+.45*foot);al=mix(al,al*vec3(.72,.95,.58),side*foot*smoothstep(.45,.7,broad.g)*.7);}
   #if !defined(LANE) && !defined(JOINERY)
   if(stone&&!paved&&snow<1.){
     // Read from three sides, so that nothing is drawn out into streaks.
     vec3 tw=flatN*flatN;tw*=tw;tw/=tw.x+tw.y+tw.z;
-    #define ROUND(k) (noiseMap(p.zy*(k))*tw.x+noiseMap(p.xz*(k))*tw.y+noiseMap(p.xy*(k))*tw.z)
-    vec3 g1=ROUND(1.15),g2=ROUND(3.7),g3=near>0.?ROUND(10.3):vec3(.5);al*=.70+.60*g1.b;if(earth)al*=vec3(1.06,.98,.84);
+    vec3 g1=noiseMap(p.zy*1.5)*tw.x+noiseMap(p.xz*1.5)*tw.y+noiseMap(p.xy*1.5)*tw.z,g2=vec3(soft(p.xz*7.+p.y*3.),clamp(dye_.g*.5,0.,1.),soft(p.zy*9.)),g3=g2.zyx;al*=.70+.60*g1.b;if(earth)al*=vec3(1.06,.98,.84);
     if(warm>0.&&!earth)snow=max(snow,smoothstep(.34,.58,flatN.y+.40*(g1.r-.5)+.16*(g2.g-.5))*smoothstep(-.42,-.12,p.y));
+    // Carved stone left out on a mountain keeps a load of snow on every ledge.
+    if(festival<.5&&id==-9.)snow=max(snow,st.x<-50.?smoothstep(.56,.70,-100.-st.x+.16*(g1.r-.5)+.05*(g2.g-.5)):smoothstep(.52,.74,flatN.y+.30*(g1.r-.5)+.10*(g2.g-.5)));
     float moss=(wild>0.?1.:warm>0.?.55:mist>0.?.8:0.)*smoothstep(.50,.66,.46*g1.r+.34*g2.g+.20*broad.r+.13*flatN.y)*smoothstep(-.35,.55,flatN.y);
+    // Far off, the small patches would only show as a net.
+    if(id==7.)moss=mix(moss,.72*smoothstep(-.1,.7,flatN.y),smoothstep(30.,60.,dist));
     al=mix(al,mix(vec3(.020,.034,.009),vec3(.050,.070,.016),g3.g),moss*.92);rough=mix(rough,.97,moss);al*=mix(1.75,1.,festival);
     // The hillside round the hot pools is trodden earth and grit, not stone.
     if(warm>0.&&earth)al*=.62;
@@ -421,7 +426,7 @@ SEA = r"""
   float f=mix(.022,.060,warm)+.94*pow(1.-sat(dot(eye,N)),mix(5.,3.6,warm)),under=9.;
   if(bedAt.w>0.){vec2 b0=(q-bedAt.xy)*bedAt.z;if(min(b0.x,b0.y)>0.&&max(b0.x,b0.y)<1.){
     // The bed: pebbles and silt, seen bent through the surface, and gone within an arm's length in the milky pools.
-    under=texture(bed,vec3(b0,0.)).r;vec2 at=q-eye.xz/max(.35,eye.y)*under*.72+tilt*under*1.6;Skin s=lie(at,19.,1.9);float clear=exp(-under*(warm>0.?4.2:2.3)/max(.42,eye.y));
+    vec2 rim=min(b0,1.-b0);under=mix(3.,texture(bed,vec3(b0,0.)).r,smoothstep(0.,.10,min(rim.x,rim.y)));vec2 at=q-eye.xz/max(.35,eye.y)*under*.72+tilt*under*1.6;Skin s=lie(at,19.,1.9);float clear=exp(-under*(warm>0.?4.2:4.6)/max(.42,eye.y));
     vec3 stones=vec3(.088,.080,.064)*s.c*s.ao*(skylight(vec3(0.,1.,0.))*1.2+near*.55+sunlight()*.45);deep=mix(deep,stones,clear);
     f*=smoothstep(-.01,.05,under);}}
   for(int i=0;i<7;i++){vec4 k=koi[i];vec2 v=q+tilt*.35-k.xy;if(dot(v,v)>1.)continue;float cs=cos(k.z),sn=sin(k.z);vec2 z=vec2(v.x*sn+v.y*cs,v.x*cs-v.y*sn)/k.w;float tail=max(0.,-z.x);z.y+=.16*sin(clock*3.4+float(i)*2.+z.x*5.)*(.25+tail*1.6);
