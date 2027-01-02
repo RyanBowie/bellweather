@@ -32,7 +32,7 @@ This repository is public. Keep names, emails, account details, private file pat
 | --- | --- | --- |
 | **Parent** | Holds the overall picture, starts the others, and joins their work together | `docs/NOTES.md`, `README.md` |
 | **Opening film** | New middle being animated: Ember goes too fast, gets lost in cloud, spirals and lands in the light. To be shown before it goes in | `game/public/films/F1.mp4`, `fall` in `game/src/film.js` |
-| **Realistic look** | Chosen. All eight chapters and the games' own places are done on the branch `claude/realistic-look-6f5b18`, where it is what the game opens with. The live game is still anime until the branch is merged | `engine/real.py`, `game/src/greenery.js`, the look switch in `game/src/main.js`, the `E.real` and `REAL` parts of `foliage.js`, `water.js`, `snow.js`, `winter.js`, `trail.js`, `ember.js` and the chapter maps; `dressing.js`, `capybara.js`, `tools/world/skins.py`, `game/public/skins` |
+| **Realistic look** | Chosen. All eight chapters and the games' own places are done on the branch `claude/realistic-look-6f5b18`, where it is what the game opens with. The live game is still anime until the branch is merged | `engine/real.py`, `game/src/greenery.js`, the look switch in `game/src/main.js`, the `E.real` and `REAL` parts of `foliage.js`, `water.js`, `snow.js`, `winter.js`, `trail.js`, `ember.js` and the chapter maps; `dressing.js`, `capybara.js`, `carve.js`, `flow.js`, `fluid.js`, `tools/world`, `game/public/skins`, `game/public/carved.bin` |
 | **Games** | All live. The newest ones still need a real person to play them | `game/src/quests/`, [GAMES.md](GAMES.md) |
 | **Cats** | Complete | [FIRST-LIGHT.md](FIRST-LIGHT.md), `engine/soft.py` |
 
@@ -51,6 +51,11 @@ This repository is public. Keep names, emails, account details, private file pat
 - A shader that includes `E.common` must not name a function `soft`, `look`, `lie`, `around`, `piece`, `both`, `unpack`, `air`, `snowy` or `through`. It only fails when that thing first comes into view.
 - `dressing.js` holds rocks, shingle and stall clutter. It has its own dice, so adding to it never moves anything else in a map.
 - `bedOf` in `engine.js` gives still water a bed, so its edges go clear.
+- **Water moves.** `fluid.js` works out a current that goes round things and waves that come back off walls, on a 19 m square that follows the player. It runs on a thread of its own (`fluid-worker.js`). `flow.js` tells it what stands in the water, carries the petals and leaves, and passes the answer to the water's shader (`SEA` in `real.py`). A chapter calls `makeFlow` with `solid`, `base` and `pours`; the canal, the woods and the hot springs do.
+- Past the old canal, `sleeping-canal.js` lists what stands in the water by hand, from `course.js` and `long-canal.js`. Move something there and that list has to move too.
+- A test that steps the game in a loop gets no answers from the thread. Set `window.__flowHere = 1` before the page loads and the sums run in place.
+- A surface point's fifth number is the wind. Below nothing, the thing sways, stone included.
+- **The stone cats are carved.** `node tools/world/carve.mjs` writes `game/public/carved.bin` in about half a minute: three fine ones, and two lighter for the row beside the long canal. Run it after changing their shape.
 - Anything painted nearly white and slightly blue is shaded as snow. Keep that paint for snow.
 - Beyond z = 40 and z = -32 a map has no stored lamplight. The long market street is lit by rule (`stalls` in `real.py`).
 - A map that keeps its street at its own height sets `E.flat` each frame, or its reflections lie at the wrong level.
